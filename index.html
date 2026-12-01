@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.84｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.85｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -441,10 +441,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.84 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.85 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.84</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.85</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -6256,7 +6256,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       box.classList.remove("hidden");
       if(stored?.results?.length===7){
         validateCapital1644(stored.results);capitalV8Key=runKey;_lastAiCapitalResultsCache=stored.results;_aiCapitalBestParamsMap=stored.params;_aiCapitalBestStep1Map=stored.step1;capitalFrozen1644=true;preScope1642=null;capitalAiBusy=false;
-        renderAiCapitalCompareCardsOnly();const win=capitalWinnerRow(stored.results);if(autoSwitch && win)await selectAiOptimizedCapitalStrategy(win.strategyKey);
+        if(typeof saveCapitalCards1641==='function')saveCapitalCards1641(stored.results);renderAiCapitalCompareCardsOnly();const win=capitalWinnerRow(stored.results);if(autoSwitch && win)await selectAiOptimizedCapitalStrategy(win.strategyKey);
         recordProfit('capital',capitalProfitWinner(win),priorCapitalProfit);
         showAiProgress('capital',100,'完整相同條件快取 · 無需重新尋優');return;
       }
@@ -12331,7 +12331,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.84';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.85';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <script id="backendAiClient16480">
 (function(){
@@ -12390,7 +12390,9 @@ window.resolveBuyTime16454 = function(t) {
     capitalFrozen1644 = true;
     const box = document.getElementById('simAiStrategyCompareBox');
     if (box) box.classList.remove('hidden');
+    if (typeof saveCapitalCards1641 === 'function') saveCapitalCards1641(d.results);
     if (typeof renderAiCapitalCompareCardsOnly === 'function') renderAiCapitalCompareCardsOnly();
+    if (typeof paintManualCapitalCards === 'function') paintManualCapitalCards();
     const win = d.winner || (typeof capitalWinnerRow === 'function' ? capitalWinnerRow(d.results) : null);
     if (win && typeof selectAiOptimizedCapitalStrategy === 'function') {
       await selectAiOptimizedCapitalStrategy(win.strategyKey);
@@ -12425,7 +12427,8 @@ window.resolveBuyTime16454 = function(t) {
           setStatus(`✅ 後端已完成 (${dt})：${wName}`, '#6ee7b7');
           let appliedId = '';
           try { appliedId = localStorage.getItem('w_backend_ai_job_164') || ''; } catch (_) {}
-          if (st.jobId && st.jobId !== appliedId && !capitalAiBusy && !fullAiBusy && rawAllLoadedStocks.length) {
+          const staleManual16485 = Boolean(st.finishedAt && (!manualCapitalSnapshot || (manualCapitalSnapshot.savedAt || 0) < st.finishedAt));
+          if (st.jobId && (st.jobId !== appliedId || staleManual16485) && !capitalAiBusy && !fullAiBusy && rawAllLoadedStocks.length) {
             await applyBackendResult(st.jobId);
           }
         } else if (st.status === 'error') {
