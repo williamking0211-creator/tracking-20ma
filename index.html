@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.83｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.84｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -441,10 +441,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.83 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.84 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.83</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.84</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -1132,7 +1132,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
                 </label>
                 <label class="inline-flex items-center gap-1 select-none text-amber-200">
                   <span>同日多檔優先順序：</span>
-                  <select id="simPrioritySelect" onchange="capitalFrozen1644=false;runPortfolioCapitalSimulation()"
+                  <select id="simPrioritySelect" autocomplete="off" onchange="capitalFrozen1644=false;saveUserSettingsToStorage(false);runPortfolioCapitalSimulation()"
                           class="bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-amber-300 font-semibold text-[10px] focus:outline-none">
                     <option value="HIGH_PRICE" selected>高價股優先</option>
                     <option value="VOL_RATIO">關鍵K量比%高優先</option>
@@ -6489,7 +6489,7 @@ const key151='w-personal-strategy-v151';
 function saved151Exists(){try{return !!localStorage.getItem(key151);}catch(e){return false;}}
 function freeze151(){for(const id of ['chkAiAutoFullStep1','chkAiCapitalOpt']){const e=document.getElementById(id);if(e)e.checked=false;} _aiFullStep1ModeActive=false;window._skipNextAiCapOptInSim=true;}
 function save151(){if(fullAiBusy||capitalAiBusy){showToast('請等待 AI 尋優完成','warn');return;}const a=dev15Capture();for(const k of Object.keys(a.fields))if(k.startsWith('line'))delete a.fields[k];for(const id of ['chkShowBubbles','chkShowDeduct','autoSyncCheckbox','pnlDateBasisSelect','pnlStartDateInput','pnlEndDateInput','chkShowAiPowerMarkers']){const e=document.getElementById(id);if(e)a.fields[id]=e.type==='checkbox'?e.checked:e.value;}a.filter=currentFilter;a.bubble=bubbleMultThreshold;a.savedAt=Date.now();try{localStorage.setItem(key151,JSON.stringify(a));}catch(e){showToast('儲存失敗：瀏覽器空間不足或禁止儲存','error');return;}freeze151();document.getElementById('savedSettingsBadge').textContent='💾 已儲存 '+new Date(a.savedAt).toLocaleString('zh-TW');applyFiltersAndRender();showToast('個人策略已儲存；不會變更正式 LINE 策略');const badge=document.getElementById("savedSettingsBadge");badge.classList.add("v161saved");setTimeout(()=>badge.classList.remove("v161saved"),3000);}
-function restore151(){try{const a=JSON.parse(localStorage.getItem(key151)||'null');if(!a||!dev15Keys.includes(a.strategy))return;currentExitStrategy=a.strategy;for(const [id,v] of Object.entries(a.fields||{})){if(id.startsWith('line'))continue;const e=document.getElementById(id);if(e){if(e.type==='checkbox')e.checked=!!v;else e.value=v;}}document.querySelectorAll('.sim-sector-chk').forEach(e=>e.checked=(a.sectors||[]).includes(e.value));syncSectorCheckboxes('sim-sector-chk','step1-sector-chk');simManualCloseMap=a.manual||{};if(['ALL','BREAKOUT','CONSOLIDATE','TRACKING','BREAKDOWN'].includes(a.filter)){currentFilter=a.filter;document.querySelectorAll('.filter-card').forEach(e=>{const active=e.id==='tab-'+currentFilter;e.classList.toggle('border-2',active);e.classList.toggle('border-blue-500',active);e.classList.toggle('border',!active);e.classList.toggle('border-slate-800',!active);});}if(Number.isFinite(a.bubble))bubbleMultThreshold=a.bubble;freeze151();document.getElementById('savedSettingsBadge').textContent='💾 已儲存 '+new Date(a.savedAt).toLocaleString('zh-TW');}catch(e){console.warn('個人設定還原失敗',e);}}
+function restore151(){try{const a=JSON.parse(localStorage.getItem(key151)||'null');if(!a||!dev15Keys.includes(a.strategy))return;if(a.fields&&a.fields.simPrioritySelect&&a.fields.simPrioritySelect!=='HIGH_PRICE'&&!localStorage.getItem('w_prio_migrated_16484')){a.fields.simPrioritySelect='HIGH_PRICE';localStorage.setItem(key151,JSON.stringify(a));localStorage.setItem('w_prio_migrated_16484','1');}else if(!localStorage.getItem('w_prio_migrated_16484')){localStorage.setItem('w_prio_migrated_16484','1');}currentExitStrategy=a.strategy;for(const [id,v] of Object.entries(a.fields||{})){if(id.startsWith('line'))continue;const e=document.getElementById(id);if(e){if(e.type==='checkbox')e.checked=!!v;else e.value=v;}}document.querySelectorAll('.sim-sector-chk').forEach(e=>e.checked=(a.sectors||[]).includes(e.value));syncSectorCheckboxes('sim-sector-chk','step1-sector-chk');simManualCloseMap=a.manual||{};if(['ALL','BREAKOUT','CONSOLIDATE','TRACKING','BREAKDOWN'].includes(a.filter)){currentFilter=a.filter;document.querySelectorAll('.filter-card').forEach(e=>{const active=e.id==='tab-'+currentFilter;e.classList.toggle('border-2',active);e.classList.toggle('border-blue-500',active);e.classList.toggle('border',!active);e.classList.toggle('border-slate-800',!active);});}if(Number.isFinite(a.bubble))bubbleMultThreshold=a.bubble;freeze151();document.getElementById('savedSettingsBadge').textContent='💾 已儲存 '+new Date(a.savedAt).toLocaleString('zh-TW');}catch(e){console.warn('個人設定還原失敗',e);}}
 function toggle152(id,b){const e=document.getElementById(id);const show=e.type==='password';e.type=show?'text':'password';b.textContent=show?'隱藏':'顯示 👁';b.setAttribute('aria-pressed',String(show));}
 function visibility151(ok){const b=document.getElementById('devModeIndicator164');if(b){b.classList.toggle('devModeActive164',!!ok);b.setAttribute('aria-pressed',String(!!ok));b.textContent=ok?'🔓 開發者模式 ON':'🔐 開發者登入';b.title=ok?(dev15Monitor?'已登入：本機監控':'已登入：遠端控制'):'一般使用者模式';}updateManualToolbar161();for(const id of ['lineNotifyPanel','dev151Actions','dev151Credentials'])document.getElementById(id).style.setProperty('display',ok?(id==='dev151Credentials'?'grid':'flex'):'none','important');}
 async function change151(){const ids=['dev151NewUser','dev151Old','dev151New','dev151Confirm'];const [user,oldPassword,password,confirmPassword]=ids.map(id=>document.getElementById(id).value);if(password!==confirmPassword||password.length<12){dev15Status('新密碼至少12字且兩次必須相同');return;}try{await dev15Req('credentials',{user,oldPassword,password});ids.forEach(id=>document.getElementById(id).value='');await dev15Logout();document.getElementById('dev15Panel').style.display='';paintOfficial1645();dev15Status('帳密已更新，所有裝置請重新登入（本機需重新開啟監控）');}catch(e){dev15Status('修改失敗：'+e.message);}}
@@ -12331,7 +12331,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.83';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.84';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <script id="backendAiClient16480">
 (function(){
