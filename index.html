@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.85｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.86｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -441,10 +441,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.85 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.86 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.85</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.86</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -4248,6 +4248,25 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       return mins >= (9 * 60) && mins <= (13 * 60 + 35);
     }
 
+    function quoteStyle16486(code, price) {
+      const p = Number(price || 0);
+      if (!(p > 0)) return { cls: 'text-slate-200 font-bold', limit: '' };
+      const st = (typeof rawAllLoadedStocks !== 'undefined' ? rawAllLoadedStocks : []).find(x => String(x.code) === String(code));
+      if (!st) return { cls: 'text-slate-200 font-bold', limit: '' };
+      let prev = Number(st.yestClose || 0);
+      if (Array.isArray(st.realBars) && st.realBars.length >= 2) {
+        const lastB = st.realBars[st.realBars.length - 1];
+        const latestD = st.latestTradeDate || '';
+        prev = (lastB.date === latestD || lastB.date === '今日') ? Number(st.realBars[st.realBars.length - 2].close || prev) : Number(lastB.close || prev);
+      }
+      if (!(prev > 0)) return { cls: 'text-slate-200 font-bold', limit: '' };
+      const lim = (typeof checkLimitUpDown === 'function') ? checkLimitUpDown(p, prev) : (st.todayLimitType || '');
+      if (lim === 'LIMIT_UP') return { cls: 'inline-block bg-rose-600 text-white font-bold px-1.5 py-0.5 rounded shadow', limit: 'LIMIT_UP' };
+      if (lim === 'LIMIT_DOWN') return { cls: 'inline-block bg-emerald-600 text-white font-bold px-1.5 py-0.5 rounded shadow', limit: 'LIMIT_DOWN' };
+      if (p > prev + 0.0001) return { cls: 'text-rose-400 font-bold', limit: 'UP' };
+      if (p < prev - 0.0001) return { cls: 'text-emerald-400 font-bold', limit: 'DOWN' };
+      return { cls: 'text-slate-200 font-bold', limit: 'FLAT' };
+    }
     function getTickFlashAttr(code) {
       const st = priceTickState.get(code);
       if (!st || Date.now() - st.ts > 5000) return "";
@@ -4412,7 +4431,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
           }
           refreshVolumeCells411(changed163);
           const focus=changed163.find(s=>s.code===selectedStockCode);
-          if(focus&&!document.hidden){const badge=document.getElementById('detailLivePriceBadge');if(badge)badge.textContent=focus.todayPrice.toFixed(2);const sub=document.getElementById('detailSubTitle');if(sub&&sub.textContent.includes('今日總量'))sub.textContent=sub.textContent.replace(/今日總量\s+.*$/, '今日總量 '+formatVolDisplay(focus.todayVol));const last=chartState.bars[chartState.bars.length-1];if(last && last.date===focus.latestTradeDate){last.close=focus.todayPrice;last.high=Math.max(last.high,focus.todayHigh);last.low=Math.min(last.low,focus.todayLow);if(focus.todayVol>0)last.vol=focus.todayVol;if(!uiEditing411()&&(!document.documentElement.classList.contains('mobile164')||nowTs-(window._lastMobChart16470||0)>=1000)){window._lastMobChart16470=nowTs;renderCanvasChart();}}}
+          if(focus&&!document.hidden){const badge=document.getElementById('detailLivePriceBadge');if(badge){badge.textContent=focus.todayPrice.toFixed(2);const _qs=quoteStyle16486(focus.code,focus.todayPrice);badge.className=_qs.limit==='LIMIT_UP'?'text-2xl font-black font-mono px-2.5 py-0.5 rounded-lg bg-rose-600 border border-rose-400 text-white shadow':(_qs.limit==='LIMIT_DOWN'?'text-2xl font-black font-mono px-2.5 py-0.5 rounded-lg bg-emerald-600 border border-emerald-400 text-white shadow':`text-2xl font-black font-mono px-2.5 py-0.5 rounded-lg bg-slate-900 border ${_qs.limit==='UP'?'border-rose-500/60 text-rose-400':(_qs.limit==='DOWN'?'border-emerald-500/60 text-emerald-400':'border-slate-700 text-white')}`);}const sub=document.getElementById('detailSubTitle');if(sub&&sub.textContent.includes('今日總量'))sub.textContent=sub.textContent.replace(/今日總量\s+.*$/, '今日總量 '+formatVolDisplay(focus.todayVol));const last=chartState.bars[chartState.bars.length-1];if(last && last.date===focus.latestTradeDate){last.close=focus.todayPrice;last.high=Math.max(last.high,focus.todayHigh);last.low=Math.min(last.low,focus.todayLow);if(focus.todayVol>0)last.vol=focus.todayVol;if(!uiEditing411()&&(!document.documentElement.classList.contains('mobile164')||nowTs-(window._lastMobChart16470||0)>=1000)){window._lastMobChart16470=nowTs;renderCanvasChart();}}}
 
           const tmEl = document.getElementById("detailLiveTimeTag");
           if (tmEl) {
@@ -5070,7 +5089,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
               <td class="py-1.5 px-2 text-right" onclick="event.stopPropagation()">
                 ${pt.isClosed
                   ? `<input type="number" value="${pt.curP}" min="0.01" step="0.05" onchange="updatePortfolioField('${pt.id}', 'exitOrNowPrice', this.value)" class="bg-slate-900 border border-emerald-600/60 rounded px-1 py-0.5 text-[10px] text-emerald-300 w-16 text-right" />`
-                  : `<span class="text-white font-bold" ${getTickFlashAttr(pt.code)}>${pt.curP.toFixed(2)}</span>`
+                  : `<span class="${quoteStyle16486(pt.code, pt.curP).cls}" ${getTickFlashAttr(pt.code)}>${pt.curP.toFixed(2)}</span>`
                 }
               </td>
               <td class="py-1.5 px-2 text-right" onclick="event.stopPropagation()">
@@ -5128,7 +5147,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
               <div class="font-bold text-white">${bt.code} ${bt.name}｜${tradeOrdinal164(bt)}</div>
             </td>
             <td class="py-1.5 px-2 whitespace-nowrap">${bDateSlash}${bTime ? ' ' + bTime : ''} / ${bt.buyPrice.toFixed(2)}</td>
-            <td class="py-1.5 px-2 text-right text-white whitespace-nowrap" ${getTickFlashAttr(bt.code)}>${curPriceStr}</td>
+            <td class="py-1.5 px-2 text-right whitespace-nowrap" ${getTickFlashAttr(bt.code)}><span class="${quoteStyle16486(bt.code, curPriceStr).cls}">${curPriceStr}</span></td>
             <td class="py-1.5 px-2 text-right">${bt.lots}</td>
             <td class="py-1.5 px-2 text-right font-bold ${pCls}">${fmtMoney(bt.netProfit)}</td>
             <td class="py-1.5 px-2 text-right font-bold ${pCls}">${pctVal >= 0 ? '+' : ''}${pctVal.toFixed(2)}%</td>
@@ -8826,8 +8845,9 @@ function lineTradeAmount161(t,close=false){
           yestGainHtml = `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold text-[11px] shadow">▲漲停 +${s.yestGainPct.toFixed(2)}%</span>`;
         }
 
+        const _qCls16486 = Number(s.changePct) > 0 ? 'text-rose-400' : (Number(s.changePct) < 0 ? 'text-emerald-400' : 'text-slate-200');
         let todayPriceCellHtml = `
-          <div class="text-white font-bold">${s.todayPrice.toFixed(2)}</div>
+          <div class="${_qCls16486} font-bold">${s.todayPrice.toFixed(2)}</div>
           <div class="text-[11px] ${pctColor}">${pctSign}${s.changePct}%</div>
         `;
         if (s.todayLimitType === 'LIMIT_UP') {
@@ -9665,7 +9685,12 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
         const liveBadgeEl = document.getElementById("detailLivePriceBadge");
         if (liveBadgeEl) {
           liveBadgeEl.textContent = stock.todayPrice.toFixed(2);
-          liveBadgeEl.className = `text-2xl font-black font-mono px-2.5 py-0.5 rounded-lg bg-slate-900 border ${vsYestUp ? 'border-rose-500/60 text-rose-400' : (vsYestDown ? 'border-emerald-500/60 text-emerald-400' : 'border-slate-700 text-white')}`;
+          const _limD = stock.todayLimitType;
+          liveBadgeEl.className = _limD === 'LIMIT_UP'
+            ? 'text-2xl font-black font-mono px-2.5 py-0.5 rounded-lg bg-rose-600 border border-rose-400 text-white shadow'
+            : (_limD === 'LIMIT_DOWN'
+              ? 'text-2xl font-black font-mono px-2.5 py-0.5 rounded-lg bg-emerald-600 border border-emerald-400 text-white shadow'
+              : `text-2xl font-black font-mono px-2.5 py-0.5 rounded-lg bg-slate-900 border ${vsYestUp ? 'border-rose-500/60 text-rose-400' : (vsYestDown ? 'border-emerald-500/60 text-emerald-400' : 'border-slate-700 text-white')}`);
         }
         const liveChgEl = document.getElementById("detailLiveChangeBadge");
         if (liveChgEl) {
@@ -11718,7 +11743,7 @@ function renderTodayBuy163(){
  const rows = todayBuyRows163(source, lineV14Day());
  const cash=n=>n!=null&&Number.isFinite(Number(n))?'$'+Math.round(Number(n)).toLocaleString('en-US'):'—';
  summary.textContent = poolSummaryText(rows);
- body.replaceChildren(); rows.forEach((t,i)=>{const tr=body.insertRow();const btTime=typeof resolveBuyTime16454==='function'?resolveBuyTime16454(t):(t.buyTime||'時間未記錄');const vals=[`${t.code} ${t.name||''}｜${tradeOrdinal164(t)}`,`${String(t.buyDate||'').replace(/-/g,'/')} ${btTime||'時間未記錄'}`,t.buyPrice,t.lots,t.curP??t.exitOrNowPrice??'—',cash(t.netProfit),Number.isFinite(t.netPct)?t.netPct.toFixed(2)+'%':'—',t.entryReason||t.buyReason||'—',t.isClosed?'已平倉':'續抱中',cash(t.totalCost)];vals.forEach((v,j)=>{const td=tr.insertCell();td.textContent=v??'—';if((j===5||j===6)&&Number.isFinite(t.netProfit))td.style.color=t.netProfit>=0?'#fb7185':'#34d399';});tr.cells[0].style.cursor='pointer';tr.dataset.stockCode164=t.code;tr.id=`todaybuy164-${t.code}-${i}`;tr.onclick=()=>openStockFromSimList(t.code,tr.id);});
+ body.replaceChildren(); rows.forEach((t,i)=>{const tr=body.insertRow();const btTime=typeof resolveBuyTime16454==='function'?resolveBuyTime16454(t):(t.buyTime||'時間未記錄');const vals=[`${t.code} ${t.name||''}｜${tradeOrdinal164(t)}`,`${String(t.buyDate||'').replace(/-/g,'/')} ${btTime||'時間未記錄'}`,t.buyPrice,t.lots,t.curP??t.exitOrNowPrice??'—',cash(t.netProfit),Number.isFinite(t.netPct)?t.netPct.toFixed(2)+'%':'—',t.entryReason||t.buyReason||'—',t.isClosed?'已平倉':'續抱中',cash(t.totalCost)];vals.forEach((v,j)=>{const td=tr.insertCell();td.textContent=v??'—';if(j===4&&typeof quoteStyle16486==='function'){const qs=quoteStyle16486(t.code,v);td.innerHTML=`<span class="${qs.cls}">${v??'—'}</span>`;}if((j===5||j===6)&&Number.isFinite(t.netProfit))td.style.color=t.netProfit>=0?'#fb7185':'#34d399';});tr.cells[0].style.cursor='pointer';tr.dataset.stockCode164=t.code;tr.id=`todaybuy164-${t.code}-${i}`;tr.onclick=()=>openStockFromSimList(t.code,tr.id);});
  if(!rows.length){const td=body.insertRow().insertCell();td.colSpan=10;td.textContent='今日尚無買進交易';}
  if(typeof window.decorateVol411==='function')window.decorateVol411();
 }
@@ -12331,7 +12356,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.85';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.86';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <script id="backendAiClient16480">
 (function(){
