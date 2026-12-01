@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.78｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.79｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -441,10 +441,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.78 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.79 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.78</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.79</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -6191,9 +6191,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       const bestP = _aiCapitalBestParamsMap[strategyKey];
       if (bestP) {
         applyBestParamsToStrategyUI(strategyKey, bestP);
-        if (bestP.priorityMode && document.getElementById("simPrioritySelect")) {
-          document.getElementById("simPrioritySelect").value = bestP.priorityMode;
-        }
+
       }
       rememberAiOfficial164(strategyKey);
       capitalFrozen1644=true;
@@ -6227,7 +6225,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       const runKey=aiV8Key(true);
       aiV8RefreshFull(aiV8Key());
       const mode48=document.getElementById("aiMode48").value;
-      const exactKey16416='rr-floor-v1|'+runKey+'|'+preHash1642([mode48,dev15Keys.map(k=>getExitStrategyConfig(k)),document.getElementById('simPrioritySelect')?.value,capitalEndDate(),_aiFullStep1PerStrategyMap,rawAllLoadedStocks.map(st=>[st.code,st.tickPower,st.volRatio,st.yestGainPct,st.yestMa20])]);
+      const exactKey16416='rr-floor-v2|'+runKey+'|'+preHash1642([mode48,dev15Keys.map(k=>getExitStrategyConfig(k)),document.getElementById('simPrioritySelect')?.value,capitalEndDate(),_aiFullStep1PerStrategyMap,rawAllLoadedStocks.map(st=>[st.code,st.tickPower,st.volRatio,st.yestGainPct,st.yestMa20])]);
       const stored=mode48!=='fresh'&&preShown1642?.exactKey16416===exactKey16416?preShown1642:null; if(mode48==="fresh"){_fullStep1Cache.clear(); _aiFullStep1PerStrategyMap={};for(const st of rawAllLoadedStocks){st._lcMulti163?.clear();st._lcCacheKey=null;st._aiPowerMulti16413?.clear();st._aiPowerPlanSig=null;}} sharedStats16413.hits=0;sharedStats16413.misses=0;
       showAiProgress("capital",0,"準備七大策略");
       try {
@@ -6366,13 +6364,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
             if (betterCapitalTrial(simRes, bestRes)) { bestRes = simRes; bestPatch = testPatch; }
           }
         }
-        // 座標下降微調：測試所有上方參數（初始停損%、進場漲停守低、時間停損、確認K、策略專屬參數、STEP1 細部參數、同日買進優先順序）
-        if (bestRes) {
-          for (const prio of ['HIGH_PRICE', 'VOL_RATIO', 'GAIN_PCT', 'LOW_PRICE']) {
-            const simRes = await simulateWithProgress(d.key, { ...baseCfg, ...bestPatch }, makeOpts(bestS1), prio,bestRes.cachedEvents);
-            if (betterCapitalTrial(simRes,bestRes)) { bestRes = simRes; bestPriority = prio; }
-          }
-        }
+        // 尊重使用者於「04 交易成本及資金風險」所選之同日多檔優先順序，不於 AI 尋優中覆寫
 
         const bestTag = buildExitParamTag(d.key, bestPatch);
         if (bestS1) {
@@ -6434,9 +6426,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
           applyStep1ParamsToUI(_aiCapitalBestStep1Map[winner.strategyKey]);
         }
         applyBestParamsToStrategyUI(winner.strategyKey, _aiCapitalBestParamsMap[winner.strategyKey]);
-        if (winner.bestPriority && document.getElementById("simPrioritySelect")) {
-          document.getElementById("simPrioritySelect").value = winner.bestPriority;
-        }
+
         if (winner.strategyKey !== currentExitStrategy) {
           currentExitStrategy = winner.strategyKey;
         }
@@ -12294,7 +12284,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.78';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.79';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 </body>
 </html>
