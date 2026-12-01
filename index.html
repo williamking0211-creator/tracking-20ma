@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.81｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.82｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -441,10 +441,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.81 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.82 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.81</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.82</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -5762,10 +5762,32 @@ html:not(.mobile164) #historyClosed164 td:last-child{
           }
         });
       };
+      const stockMap16482 = aiRunMemo16416?.stocks || new Map(rawAllLoadedStocks.map(s => [String(s.code), s]));
+      const gapCache16482 = new Map();
+      const prevHighGap164 = (ev) => {
+        const k = `${ev.code}|${ev.buyDate}|${ev.buyPrice}`;
+        if (gapCache16482.has(k)) return gapCache16482.get(k);
+        let gap = 0;
+        const st = stockMap16482.get(String(ev.code));
+        if (st && ev.buyPrice > 0) {
+          const bars = Array.isArray(st.realBars) && st.realBars.length ? st.realBars : buildStockDailyBarsWithToday(st);
+          let prevHigh = 0;
+          const prior = [];
+          for (const b of bars) {
+            const bd = b.date === '今日' ? (st.latestTradeDate || ev.buyDate) : String(b.date || '');
+            if (bd < ev.buyDate) prior.push(Number(b.high || b.close || 0));
+          }
+          const slice = prior.slice(-60);
+          for (const h of slice) if (h > prevHigh) prevHigh = h;
+          if (prevHigh > 0) gap = (prevHigh - ev.buyPrice) / ev.buyPrice;
+        }
+        gapCache16482.set(k, gap);
+        return gap;
+      };
       sortedDates.forEach(d => {
         settle(d);
         const dayBuys = (buysByDate.get(d)||[]).sort((a, b) => {
-          const tie=()=>String(a.uid||a.code).localeCompare(String(b.uid||b.code));
+          const tie=()=> (prevHighGap164(b) - prevHighGap164(a)) || String(a.uid||a.code).localeCompare(String(b.uid||b.code));
           if (priorityMode === "HIGH_PRICE") return (b.buyPrice - a.buyPrice) || ((b.volRatio || 0) - (a.volRatio || 0)) || tie();
           if (priorityMode === "LOW_PRICE") return (a.buyPrice - b.buyPrice) || ((b.volRatio || 0) - (a.volRatio || 0)) || tie();
           if (priorityMode === "GAIN_PCT") return ((b.yestGainPct || 0) - (a.yestGainPct || 0)) || (b.buyPrice - a.buyPrice) || tie();
@@ -12302,7 +12324,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.81';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.82';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <script id="backendAiClient16480">
 (function(){
