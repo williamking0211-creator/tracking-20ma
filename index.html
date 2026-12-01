@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.80｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.81｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -441,10 +441,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.80 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.81 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.80</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.81</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -11747,7 +11747,7 @@ html.mobile164 #capitalOptions164 label{max-width:100%;flex-wrap:wrap}html.mobil
 </style><style>
 #mobileCapitalProgress164{display:none}html.mobile164 #mobileCapitalProgress164[data-visible="1"]{display:block!important;width:100%;flex:0 0 100%;box-sizing:border-box;padding:10px;border:1px solid #a78bfa;border-radius:10px;background:#241345;color:#fff;margin:6px 0;position:relative}#mobileCapitalPct164{font-size:30px;font-weight:800;color:#facc15}#mobileCapitalStage164{font-size:16px;overflow-wrap:anywhere}#mobileCapitalBar164{width:100%;height:14px;accent-color:#a78bfa}
 </style><script>
-(()=>{const label=document.getElementById('lblAiCapitalOpt');if(!label)return;const panel=document.createElement('div');panel.id='mobileCapitalProgress164';panel.setAttribute('aria-live','polite');panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><strong>AI 實戰尋優進度</strong><span id="mobileCapitalPct164">0%</span></div><progress id="mobileCapitalBar164" max="100" value="0"></progress><div id="mobileCapitalStage164"></div>';function place(){if(label.nextElementSibling!==panel)label.after(panel);}place();const obs=new MutationObserver(place);obs.observe(label.parentElement||document.getElementById('capitalSimBody')||document.body,{childList:true,subtree:false});const old=document.getElementById('capitalAiProgress');if(old&&!old.classList.contains('hidden')){const bar=document.getElementById('capitalAiProgressBar');const txt=document.getElementById('capitalAiProgressText');showAiProgress('capital',bar.value,(txt.textContent||'').replace(/^\d+%\s*·\s*/,''));}})();
+(()=>{const label=document.getElementById('lblAiCapitalOpt');if(!label)return;const panel=document.createElement('div');panel.id='mobileCapitalProgress164';panel.setAttribute('aria-live','polite');panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><strong>AI 實戰尋優進度</strong><span id="mobileCapitalPct164">0%</span></div><progress id="mobileCapitalBar164" max="100" value="0"></progress><div id="mobileCapitalStage164"></div>';function place(){if(label.nextElementSibling!==panel)label.after(panel);const bk=document.getElementById('backendAiWrap16480');if(bk&&document.documentElement.classList.contains('mobile164')&&panel.nextElementSibling!==bk)panel.after(bk);}place();const obs=new MutationObserver(place);obs.observe(label.parentElement||document.getElementById('capitalSimBody')||document.body,{childList:true,subtree:false});const old=document.getElementById('capitalAiProgress');if(old&&!old.classList.contains('hidden')){const bar=document.getElementById('capitalAiProgressBar');const txt=document.getElementById('capitalAiProgressText');showAiProgress('capital',bar.value,(txt.textContent||'').replace(/^\d+%\s*·\s*/,''));}})();
 </script>
 <script>
 let historyStrictSell16418=false;
@@ -12302,7 +12302,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.80';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.81';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <script id="backendAiClient16480">
 (function(){
@@ -12355,9 +12355,12 @@ window.resolveBuyTime16454 = function(t) {
       const st = await r.json();
       if (!st?.ok) return;
       if (st.status === 'running') {
+        const pct = Math.max(0, Math.min(100, Math.floor(Number(st.progressPct) || 0)));
+        const stage = st.progressStage || '後端背景運算中';
         setBtnDisabled(true);
-        setStatus(`⏳ 後端背景尋優中：${st.progressPct || 0}%｜${st.progressStage || '運算中'}`, '#fde047');
-        if (!pollTimer16480) pollTimer16480 = setInterval(() => { if (!document.hidden) void checkBackendAiStatus(); }, 3000);
+        setStatus(`⏳ 後端背景尋優中：${pct}%｜${stage}`, '#fde047');
+        if (typeof showAiProgress === 'function') showAiProgress('capital', pct, '🖥️ 後端背景：' + stage);
+        if (!pollTimer16480) pollTimer16480 = setInterval(() => { if (!document.hidden) void checkBackendAiStatus(); }, 2500);
       } else {
         setBtnDisabled(false);
         if (pollTimer16480) { clearInterval(pollTimer16480); pollTimer16480 = null; }
@@ -12406,7 +12409,10 @@ window.resolveBuyTime16454 = function(t) {
     }
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void checkBackendAiStatus(); });
-  setTimeout(() => { void checkBackendAiStatus(); }, 2500);
+  window.addEventListener('pageshow', () => { void checkBackendAiStatus(); });
+  window.addEventListener('focus', () => { void checkBackendAiStatus(); });
+  void checkBackendAiStatus();
+  setTimeout(() => { void checkBackendAiStatus(); }, 1200);
   setInterval(() => { if (!document.hidden) void checkBackendAiStatus(); }, 15000);
 })();
 </script>
