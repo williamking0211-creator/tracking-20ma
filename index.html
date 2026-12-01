@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.82｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.83｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -441,10 +441,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.82 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.83 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.82</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.83</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -6600,6 +6600,13 @@ setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);awai
     window.wOfficialMonitorVersion='16.4.16';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
+      if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
+        if(typeof window.reportAiProgress164==='function')try{void window.reportAiProgress164(12,'正在載入全部股票歷史行情...');}catch(_){}
+        const raw=await fetchWithTimeoutRetry(apiUrl+'?_t='+Date.now(),60000,1);
+        const rows=Array.isArray(raw)?raw:raw?.data;
+        if(!Array.isArray(rows)||!rows.length)throw Error('行情尚未載入');
+        rawAllLoadedStocks=rows.map(normalizeStockItem);
+      }
       const p=payload||{};
       capitalFrozen1644=false;preShown1642=null;
       for(const [id,v] of Object.entries(p.fields||{})){const e=document.getElementById(id);if(e){if(e.type==='checkbox')e.checked=!!v;else e.value=v;}}
@@ -12324,11 +12331,35 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.82';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.83';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <script id="backendAiClient16480">
 (function(){
   let pollTimer16480 = null;
+  function ensureBanner16483(){
+    let b = document.getElementById('backendAiBanner16483');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'backendAiBanner16483';
+      b.style.cssText = 'position:sticky;top:6px;z-index:9999;margin:6px auto;padding:10px 14px;border-radius:10px;border:2px solid #38bdf8;background:rgba(15,23,42,0.96);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,0.45);display:none;max-width:960px';
+      b.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><strong style="font-size:14px;color:#7dd3fc">🖥️ 後端 AI 背景尋優進度</strong><span id="backendAiBannerPct16483" style="font-size:20px;font-weight:900;color:#fde047">0%</span></div><progress id="backendAiBannerBar16483" max="100" value="0" style="width:100%;height:10px;border-radius:6px;accent-color:#38bdf8"></progress><div id="backendAiBannerStage16483" style="font-size:12px;color:#e2e8f0;margin-top:4px"></div>';
+      const main = document.querySelector('main') || document.body;
+      main.prepend(b);
+    }
+    return b;
+  }
+  function showBanner16483(show, pct, stage, color){
+    const b = ensureBanner16483();
+    b.style.display = show ? 'block' : 'none';
+    if (!show) return;
+    const n = Math.max(0, Math.min(100, Math.floor(Number(pct) || 0)));
+    const pEl = document.getElementById('backendAiBannerPct16483');
+    const bar = document.getElementById('backendAiBannerBar16483');
+    const stEl = document.getElementById('backendAiBannerStage16483');
+    if (pEl) { pEl.textContent = n + '%'; if (color) pEl.style.color = color; }
+    if (bar) bar.value = n;
+    if (stEl) stEl.textContent = stage || '';
+  }
   function setStatus(txt, color){
     const el = document.getElementById('backendAiStatus164');
     if (el) { el.textContent = txt; if (color) el.style.color = color; }
@@ -12381,10 +12412,12 @@ window.resolveBuyTime16454 = function(t) {
         const stage = st.progressStage || '後端背景運算中';
         setBtnDisabled(true);
         setStatus(`⏳ 後端背景尋優中：${pct}%｜${stage}`, '#fde047');
+        showBanner16483(true, pct, stage, '#fde047');
         if (typeof showAiProgress === 'function') showAiProgress('capital', pct, '🖥️ 後端背景：' + stage);
-        if (!pollTimer16480) pollTimer16480 = setInterval(() => { if (!document.hidden) void checkBackendAiStatus(); }, 2500);
+        if (!pollTimer16480) pollTimer16480 = setInterval(() => { if (!document.hidden) void checkBackendAiStatus(); }, 2000);
       } else {
         setBtnDisabled(false);
+        showBanner16483(false, 0, '');
         if (pollTimer16480) { clearInterval(pollTimer16480); pollTimer16480 = null; }
         if (st.status === 'done' && st.hasResult) {
           const dt = st.finishedAt ? new Date(st.finishedAt).toLocaleTimeString('zh-TW', { hour12: false }) : '';
