@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.79｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.80｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -441,10 +441,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.79 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.80 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.79</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.80</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -2885,6 +2885,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     function canEnter16416(st,opts,key){const memo=aiRunMemo16416;if(!memo)return true;let m=memo.eligibility.get(st);if(!m){m=new Map();memo.eligibility.set(st,m);}if(m.has(key))return m.get(key);const bars=buildStockDailyBarsWithToday(st);let eligible=false;for(let i=1;i<bars.length-1;i++)if(checkBarPassesStep1Filter(bars,i,opts)){eligible=true;break;}m.set(key,eligible);memo.stats.checks++;return eligible;}
 
     function showAiProgress(kind, pct, label) {
+      if(kind==='capital'&&typeof window.reportAiProgress164==='function')try{void window.reportAiProgress164(pct,label);}catch(_){}
       if(kind==='capital'&&preScope1642)preReport1642(pct,label);
       const root = document.getElementById(kind + 'AiProgress');
       if (!root) return;
@@ -6575,6 +6576,17 @@ setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);awai
 
     let lineV14Snapshot=null, lineV14Busy=false;
     window.wOfficialMonitorVersion='16.4.16';
+    window.wBackendAiCapital164=async function(payload){
+      apiUrl='http://127.0.0.1:3000/stocks';
+      const p=payload||{};
+      capitalFrozen1644=false;preShown1642=null;
+      for(const [id,v] of Object.entries(p.fields||{})){const e=document.getElementById(id);if(e){if(e.type==='checkbox')e.checked=!!v;else e.value=v;}}
+      if(Array.isArray(p.sectors)){document.querySelectorAll('.sim-sector-chk').forEach(e=>e.checked=p.sectors.includes(e.value));syncSectorCheckboxes('sim-sector-chk','step1-sector-chk');}
+      if(p.manual&&typeof p.manual==='object')simManualCloseMap=p.manual;
+      if(typeof syncPre1642==='function')try{syncPre1642();}catch(_){}
+      await runAiCapitalStrategyOptimizer(true);
+      return {results:_lastAiCapitalResultsCache||[],params:_aiCapitalBestParamsMap||{},step1:_aiCapitalBestStep1Map||{},winner:capitalWinnerRow(_lastAiCapitalResultsCache||[]),exactKey16416:preShown1642?.exactKey16416||''};
+    };
     window.wOfficialMonitor16416=async function(profile){
       if(!isOfficialEngine16416)throw Error('正式監控僅限本機後台');
       if(!profile||!dev15Keys.includes(profile.strategy))throw Error('正式策略無效');
@@ -11953,6 +11965,12 @@ function refreshVolumeCells411(changed){const map=new Map((changed||rawAllLoaded
     move(byId('simTrimTopWinnersSelect')?.closest('label'),byId('ufRule16417'),'ufSetting');
     move(byId('aiMode48')?.closest('label'),byId('ufAi16417'),'ufSetting');
     move(byId('lblAiCapitalOpt'),byId('ufAi16417'),'ufSetting');
+    const bkWrap=document.createElement('div');
+    bkWrap.id='backendAiWrap16480';
+    bkWrap.className='ufSetting';
+    bkWrap.style.cssText='display:flex;flex-direction:column;gap:6px;margin-top:4px';
+    bkWrap.innerHTML='<button type="button" id="btnBackendAiCapital164" onclick="startBackendAiCapital164()" style="width:100%;padding:10px 12px;border-radius:8px;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;font-weight:800;font-size:13px;border:1px solid #7dd3fc;cursor:pointer">🖥️ 交給後端背景尋優（可切App／關網頁）</button><div id="backendAiStatus164" style="font-size:12px;color:#93c5fd;line-height:1.4">待機中：送出後可切換 App，算完自動 TG 通知並同步畫面</div>';
+    byId('ufAi16417').append(bkWrap);
     // The primary Apply button remains the same business-logic function (applyPre1642).
     const summary=smart.querySelector('.sfSummary'),actions=smart.querySelector('.sfActions'),progress=smart.querySelector('.sfProgress');
     move(summary,byId('ufBottom16417'));
@@ -12284,7 +12302,113 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.79';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.80';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+</script>
+<script id="backendAiClient16480">
+(function(){
+  let pollTimer16480 = null;
+  function setStatus(txt, color){
+    const el = document.getElementById('backendAiStatus164');
+    if (el) { el.textContent = txt; if (color) el.style.color = color; }
+  }
+  function setBtnDisabled(dis){
+    const btn = document.getElementById('btnBackendAiCapital164');
+    if (btn) { btn.disabled = !!dis; btn.style.opacity = dis ? '0.6' : '1'; }
+  }
+  async function applyBackendResult(jobId){
+    const u = apiUrl.replace(/\/stocks(\?.*)?$/, '/ai-capital/result');
+    const r = await fetch(u + '?_t=' + Date.now(), { headers: { 'ngrok-skip-browser-warning': 'true' }, cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d?.ok || !Array.isArray(d.results) || !d.results.length) return;
+    if (d.requestPayload?.fields) {
+      for (const [id, v] of Object.entries(d.requestPayload.fields)) {
+        const e = document.getElementById(id);
+        if (e) { if (e.type === 'checkbox') e.checked = !!v; else e.value = v; }
+      }
+    }
+    if (Array.isArray(d.requestPayload?.sectors)) {
+      document.querySelectorAll('.sim-sector-chk').forEach(e => e.checked = d.requestPayload.sectors.includes(e.value));
+      if (typeof syncSectorCheckboxes === 'function') syncSectorCheckboxes('sim-sector-chk', 'step1-sector-chk');
+    }
+    _lastAiCapitalResultsCache = d.results;
+    _aiCapitalBestParamsMap = d.params || {};
+    _aiCapitalBestStep1Map = d.step1 || {};
+    capitalFrozen1644 = true;
+    const box = document.getElementById('simAiStrategyCompareBox');
+    if (box) box.classList.remove('hidden');
+    if (typeof renderAiCapitalCompareCardsOnly === 'function') renderAiCapitalCompareCardsOnly();
+    const win = d.winner || (typeof capitalWinnerRow === 'function' ? capitalWinnerRow(d.results) : null);
+    if (win && typeof selectAiOptimizedCapitalStrategy === 'function') {
+      await selectAiOptimizedCapitalStrategy(win.strategyKey);
+    }
+    if (typeof showAiProgress === 'function') showAiProgress('capital', 100, '已同步後端最佳 AI 尋優結果');
+    try { localStorage.setItem('w_backend_ai_job_164', String(jobId)); } catch (_) {}
+    if (typeof showToast === 'function') showToast('🎉 已自動同步後端最新 AI 尋優結果！', 'success');
+  }
+  async function checkBackendAiStatus(){
+    if (typeof isOfficialEngine16416 !== 'undefined' && isOfficialEngine16416) return;
+    try {
+      const u = apiUrl.replace(/\/stocks(\?.*)?$/, '/ai-capital/status');
+      const r = await fetch(u + '?_t=' + Date.now(), { headers: { 'ngrok-skip-browser-warning': 'true' }, cache: 'no-store' });
+      if (!r.ok) return;
+      const st = await r.json();
+      if (!st?.ok) return;
+      if (st.status === 'running') {
+        setBtnDisabled(true);
+        setStatus(`⏳ 後端背景尋優中：${st.progressPct || 0}%｜${st.progressStage || '運算中'}`, '#fde047');
+        if (!pollTimer16480) pollTimer16480 = setInterval(() => { if (!document.hidden) void checkBackendAiStatus(); }, 3000);
+      } else {
+        setBtnDisabled(false);
+        if (pollTimer16480) { clearInterval(pollTimer16480); pollTimer16480 = null; }
+        if (st.status === 'done' && st.hasResult) {
+          const dt = st.finishedAt ? new Date(st.finishedAt).toLocaleTimeString('zh-TW', { hour12: false }) : '';
+          const wName = st.winner ? (st.winner.label || st.winner.strategyKey) : '';
+          setStatus(`✅ 後端已完成 (${dt})：${wName}`, '#6ee7b7');
+          let appliedId = '';
+          try { appliedId = localStorage.getItem('w_backend_ai_job_164') || ''; } catch (_) {}
+          if (st.jobId && st.jobId !== appliedId && !capitalAiBusy && !fullAiBusy && rawAllLoadedStocks.length) {
+            await applyBackendResult(st.jobId);
+          }
+        } else if (st.status === 'error') {
+          setStatus(`⚠️ 後端尋優失敗：${st.error || '未知錯誤'}`, '#fda4af');
+        }
+      }
+    } catch (_) {}
+  }
+  window.startBackendAiCapital164 = async function(){
+    if (!rawAllLoadedStocks.length) return typeof showToast === 'function' ? showToast('請先等待行情載入', 'info') : null;
+    const ids = ['simInitCapitalInput','simStartDateInput','simEndDateInput','simLotModeSelect','simPerStockBudgetInput','simProfitRuleSelect','simWithdrawValInput','simIncludeFeesChk','simPrioritySelect','simTrimTopWinnersSelect','aiMode48','preBasis1642','preMode1642','preLo1642','preHi1642','priceLo48','priceHi48'];
+    const fields = {};
+    for (const id of ids) {
+      const e = document.getElementById(id);
+      if (e) fields[id] = e.type === 'checkbox' ? e.checked : e.value;
+    }
+    const sectors = [...document.querySelectorAll('.sim-sector-chk:checked')].map(e => e.value);
+    setBtnDisabled(true);
+    setStatus('📤 正在傳送條件給後端電腦...', '#fde047');
+    try {
+      const u = apiUrl.replace(/\/stocks(\?.*)?$/, '/ai-capital/start');
+      const r = await fetch(u, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
+        body: JSON.stringify({ fields, sectors, manual: typeof simManualCloseMap === 'object' ? simManualCloseMap : {} })
+      });
+      if (!r.ok) throw Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (!d?.ok) throw Error(d?.error || '啟動失敗');
+      setStatus('⏳ 已交給後端背景執行！現在可安心切換 App 或關閉網頁，完成後會發 TG 通知。', '#fde047');
+      if (typeof showToast === 'function') showToast('已交給後端執行，完成後會發 TG 並自動同步！', 'success');
+      if (!pollTimer16480) pollTimer16480 = setInterval(() => { if (!document.hidden) void checkBackendAiStatus(); }, 3000);
+    } catch (e) {
+      setBtnDisabled(false);
+      setStatus('❌ 無法啟動後端尋優：' + e.message, '#fda4af');
+    }
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void checkBackendAiStatus(); });
+  setTimeout(() => { void checkBackendAiStatus(); }, 2500);
+  setInterval(() => { if (!document.hidden) void checkBackendAiStatus(); }, 15000);
+})();
 </script>
 </body>
 </html>
