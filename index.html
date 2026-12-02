@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.90｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.91｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.90 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.91 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.90</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.91</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -5665,6 +5665,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
 
     async function onTrimTopWinnersChanged() {
       saveUserSettingsToStorage(false);
+      syncSevenStrategyCardsLive16491();
       paintManualCapitalCards();
       if (capitalAiBusy || fullAiBusy) { pendingTrimRefresh = true; document.getElementById("simVolumeNote164").textContent += " ｜等待目前 AI 運算完成後重算"; return; }
       window._skipNextAiCapOptInSim = true;
@@ -6188,6 +6189,56 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       if(!previous)return true;
       const nextTraded=next.tradeCount>0,previousTraded=previous.tradeCount>0;
       return nextTraded!==previousTraded?nextTraded:next.totalNetProfit>previous.totalNetProfit;
+    }
+    function syncSevenStrategyCardsLive16491() {
+      if (isOfficialEngine16416 || !Array.isArray(_lastAiCapitalResultsCache) || !_lastAiCapitalResultsCache.length || !rawAllLoadedStocks.length) return;
+      const includeFees = document.getElementById("simIncludeFeesChk")?.checked ?? true;
+      const feeRate = includeFees ? 0.001425 * 0.6 : 0;
+      const taxRate = includeFees ? 0.003 : 0;
+      const stMap = new Map(rawAllLoadedStocks.map(s => [String(s.code), s]));
+      let anyUpdated = false;
+      for (const r of _lastAiCapitalResultsCache) {
+        const snap = r?.capitalSnapshot1644;
+        if (!snap || !Array.isArray(snap.boughtTrades)) continue;
+        let totalNet = 0, wins = 0, top = null;
+        for (const bt of snap.boughtTrades) {
+          if (!bt) continue;
+          if (!bt.isClosed && !bt.manualSource) {
+            const st = stMap.get(String(bt.code));
+            const liveP = Number(st?.todayPrice || 0);
+            if (liveP > 0 && liveP !== bt.exitOrNowPrice) {
+              const lots = Number(bt.lots || 1);
+              const sellGross = liveP * 1000 * lots;
+              const sellFee = Math.round(sellGross * feeRate) + Math.round(sellGross * taxRate);
+              bt.curP = liveP;
+              bt.exitOrNowPrice = liveP;
+              bt.netProfit = (sellGross - sellFee) - bt.totalCost;
+              bt.netPct = bt.totalCost > 0 ? (bt.netProfit / bt.totalCost) * 100 : 0;
+            }
+          }
+          const np = Number(bt.netProfit || 0);
+          totalNet += np;
+          if (np > 0) wins++;
+          if (!top || np > Number(top.netProfit || -Infinity)) top = bt;
+        }
+        const cap = Number(snap.initCapital || 1000000);
+        const newNet = Math.round(totalNet);
+        const newEq = Math.round(cap + totalNet);
+        if (r.totalNetProfit !== newNet || r.finalEquity !== newEq) anyUpdated = true;
+        r.totalNetProfit = newNet;
+        r.finalEquity = newEq;
+        r.totalRoiPct = cap > 0 ? (totalNet / cap) * 100 : 0;
+        r.tradeCount = snap.boughtTrades.length;
+        r.winRate = snap.boughtTrades.length ? Math.round((wins / snap.boughtTrades.length) * 100) : 0;
+        r.topTrade = top ? { code: top.code, name: top.name, netProfit: Number(top.netProfit || 0) } : null;
+      }
+      if (anyUpdated) {
+        if (manualCapitalSnapshot && Array.isArray(manualCapitalSnapshot.rows) && manualCapitalSnapshot.rows.length === _lastAiCapitalResultsCache.length) {
+          manualCapitalSnapshot.rows = _lastAiCapitalResultsCache.map(r => ({ strategyKey: r.strategyKey, totalNetProfit: r.totalNetProfit, tradeCount: r.tradeCount }));
+        }
+        renderAiCapitalCompareCardsOnly();
+        paintManualCapitalCards();
+      }
     }
     function renderAiCapitalCompareCardsOnly() {
       const grid = document.getElementById("simAiStrategyCompareGrid");
@@ -12386,7 +12437,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.90';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.91';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <script id="backendAiClient16480">
 (function(){
