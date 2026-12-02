@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.89｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.90｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.89 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.90 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.89</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.90</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -5584,6 +5584,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     function prePriceMatches1642(p,c=preCfg1642){if(!c.priceLo&&!c.priceHi)return true;const v=Number(p);return Number.isFinite(v)&&v>0&&(!c.priceLo||v>=c.priceLo)&&(!c.priceHi||v<=c.priceHi);}
     function preValue1642(stock,c){if(c.basis==='today')return stock.todayVol==null?NaN:Number(stock.todayVol);const bars=buildStockDailyBarsWithToday(stock),day=lineV14Day(),n=Number(c.basis),vs=bars.filter(b=>b.date!=='今日'&&b.date<day).slice(-n).map(b=>b.vol);return vs.length===n&&vs.every(v=>Number.isFinite(v)&&v>=0)?vs.reduce((a,b)=>a+b,0)/n:NaN;}
     function stockMatch48(st,c=preCfg1642){const p=Number(st.todayPrice||st.yestClose);const historical=['today','buy','5','buy5'].includes(String(c.basis));return ((!c.priceLo&&!c.priceHi)||(p>0&&p>=(c.priceLo||0)&&(!c.priceHi||p<=c.priceHi)))&&(historical||preMatches1642(c.mode==='all'?0:preValue1642(st,c),c));}
+    function stockMatchTodayPool16490(st,c=preCfg1642){const p=Number(st.todayPrice||st.yestClose);if(!((!c.priceLo&&!c.priceHi)||(p>0&&p>=(c.priceLo||0)&&(!c.priceHi||p<=c.priceHi))))return false;if(c.mode==='all')return true;const mapped={...c,basis:c.basis==='buy'?'today':(c.basis==='buy5'?'5':c.basis)};return preMatches1642(preValue1642(st,mapped),mapped);}
     // V16.4.18：歷史入場量必須逐筆按買進日驗證，不能用今天的成交量代替。
     function historicalEntryVolume16418(stock,trade,basis){
       if((basis==='today'||basis==='buy')&&Number.isFinite(trade?.entryMarketLots)&&trade.entryMarketLots>=0)return trade.entryMarketLots;
@@ -7300,7 +7301,7 @@ function lineTradeAmount161(t,close=false){
 
       const activeStep1Sectors = getSelectedSimSectors();
       const appliedCodes415 = !isOfficialEngine16416 && capitalFrozen1644 && preShown1642?.codes ? new Set(preShown1642.codes.map(String)) : null;
-      const sectorMatch = s => (appliedCodes415 ? appliedCodes415.has(String(s.code)) : stockMatch48(s)) && (!activeStep1Sectors.length || matchesSimSectorFilter(s,activeStep1Sectors));
+      const sectorMatch = s => (appliedCodes415 ? appliedCodes415.has(String(s.code)) : stockMatchTodayPool16490(s)) && (!activeStep1Sectors.length || matchesSimSectorFilter(s,activeStep1Sectors));
       allStocks = rawAllLoadedStocks.filter(s => sectorMatch(s) && _liveCfg.strategy !== 'AI_POWER_90D' && poolCandidate1646(s,filterOpts,s.closedBreakdownInfo));
       trackingStocks = [];
       breakdownPoolStocks = [];
@@ -12385,7 +12386,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.89';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.90';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <script id="backendAiClient16480">
 (function(){
