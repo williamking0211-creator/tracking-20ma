@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.94｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.95｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.94 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.95 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.94</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.95</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -6168,6 +6168,9 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     async function openAiCapitalTrades164(key, scrollToList = false){
       if(fullAiBusy||capitalAiBusy){showToast('請等待 AI 運算完成','info');return;}
       if(!_aiCapitalBestParamsMap[key]){showToast('尚無有效 AI 策略參數','info');return;}
+      const keepY = window.scrollY;
+      const cmpBox = document.getElementById('simAiStrategyCompareBox');
+      const keepTop = cmpBox ? cmpBox.getBoundingClientRect().top : null;
       document.getElementById('capitalSimBody')?.classList.remove('hidden','v161-fold');
       simTableMode='SIM';
       await selectAiOptimizedCapitalStrategy(key);
@@ -6177,7 +6180,21 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       if(wrap?.classList.contains('hidden'))toggleSimTradesTable();
       wrap?.classList.remove('v161-fold');
       renderSimTradesTableOnly();
-      if(scrollToList)document.getElementById('btnToggleSimTable')?.scrollIntoView({behavior:'smooth',block:'start'});
+      if(scrollToList){
+        document.getElementById('btnToggleSimTable')?.scrollIntoView({behavior:'smooth',block:'start'});
+      }else{
+        const restoreScroll = () => {
+          if(cmpBox && keepTop !== null){
+            const diff = cmpBox.getBoundingClientRect().top - keepTop;
+            if(Math.abs(diff) > 2) window.scrollBy(0, diff);
+          }else{
+            window.scrollTo(0, keepY);
+          }
+        };
+        restoreScroll();
+        requestAnimationFrame(restoreScroll);
+        setTimeout(restoreScroll, 60);
+      }
     }
     function capitalWinnerRow(rows) {
       return rows.reduce((best,row) => row.tradeCount > 0 && betterCapitalTrial(row,best) ? row : best,null);
@@ -6822,11 +6839,14 @@ function lineTradeAmount161(t,close=false){
     }
     async function chooseManualCapitalStrategy(k) {
       if(fullAiBusy||capitalAiBusy)return;
-      if(_lastAiCapitalResultsCache?.some(r=>r.strategyKey===k&&r.capitalSnapshot1644)){await openAiCapitalTrades164(k);return;}
+      if(_lastAiCapitalResultsCache?.some(r=>r.strategyKey===k&&r.capitalSnapshot1644)){await openAiCapitalTrades164(k, false);return;}
+      const keepY = window.scrollY;
       await selectComparisonStrategyCard(k);
       rememberAiOfficial164(k);
       scheduleOfficialSync16419(k);
       paintManualCapitalCards();
+      window.scrollTo(0, keepY);
+      requestAnimationFrame(()=>window.scrollTo(0, keepY));
     }
     function scheduleManualCapitalCards() { paintManualCapitalCards(); }
     // === [MODULE: CAPITAL_SIMULATION] ===
@@ -12472,7 +12492,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.94';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.95';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
