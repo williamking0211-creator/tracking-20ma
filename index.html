@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.93｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.94｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.93 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.94 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.93</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.94</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -10790,7 +10790,9 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
           ctx.strokeStyle = "#fbbf24";
           ctx.lineWidth = 1.5;
           ctx.strokeRect(cx - candleW / 2 - 1, bodyTop - 1, candleW + 2, bodyH + 2);
-          drawNonOverlappingLabel("★突破關鍵K", cx, yLow + 13, 1, "#fbbf24", "bold 9.5px sans-serif");
+          const _lblK1 = (b.ma20 > 0 && b.close > b.ma20) ? `★突破關鍵K 收${b.close.toFixed(2)} > 20MA ${b.ma20.toFixed(2)}` : "★突破關鍵K";
+          if (b.ma20 > 0) { ctx.save(); ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(cx, priceToY(b.ma20), 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+          drawNonOverlappingLabel(_lblK1, cx, yLow + 13, 1, "#fbbf24", "bold 9.5px sans-serif");
         }
 
         if (true) {
@@ -10873,8 +10875,8 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
         }
       });
 
-      if ((aiOnly || showShortMaPeriod === 0) && ma20Points.length >= 2) {
-        ctx.lineWidth = 2.4;
+      if ((aiOnly || showShortMaPeriod === 0 || activeStratCfg.strategy !== 'AI_POWER_90D') && ma20Points.length >= 2) {
+        ctx.lineWidth = showShortMaPeriod > 0 ? 1.8 : 2.4;
         for (let i = 1; i < ma20Points.length; i++) {
           const p0 = ma20Points[i - 1], p1 = ma20Points[i];
           const diff = Number((p1.val - p0.val).toFixed(2));
@@ -10883,6 +10885,21 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
           ctx.stroke();
+        }
+        if (showShortMaPeriod > 0) {
+          const lastM20 = ma20Points[ma20Points.length - 1];
+          let m20LblY = lastM20.y + 3;
+          if (typeof placedRightLabelYs !== 'undefined' && Array.isArray(placedRightLabelYs)) {
+            for (const off of [0, -13, 13, -26, 26, -39, 39]) {
+              const candY = lastM20.y + 3 + off;
+              if (!placedRightLabelYs.some(py => Math.abs(py - candY) < 12)) { m20LblY = candY; break; }
+            }
+            placedRightLabelYs.push(m20LblY);
+          }
+          ctx.fillStyle = "#f59e0b";
+          ctx.font = "bold 9.5px monospace";
+          ctx.textAlign = "left";
+          ctx.fillText(`20MA ${lastM20.val.toFixed(2)}`, width - padRight + 4, m20LblY);
         }
       }
 
@@ -11007,7 +11024,9 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
                 ctx.strokeRect(rx - candleW / 2 - 1, rkTop - 1, candleW + 2, rkH + 2);
                 ctx.restore();
 
-                drawNonOverlappingLabel(`★突破關鍵K(${rb.date.slice(5).replace('-', '/')})`, rx, priceToY(rKeyLow) + 14, 1, "#fde047", "bold 9.5px sans-serif");
+                const _lblK2 = (rb.ma20 > 0 && rb.close > rb.ma20) ? `★突破關鍵K(${rb.date.slice(5).replace('-', '/')}) 收${rb.close.toFixed(2)} > 20MA ${rb.ma20.toFixed(2)}` : `★突破關鍵K(${rb.date.slice(5).replace('-', '/')})`;
+                if (rb.ma20 > 0) { ctx.save(); ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(rx, priceToY(rb.ma20), 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+                drawNonOverlappingLabel(_lblK2, rx, priceToY(rKeyLow) + 14, 1, "#fde047", "bold 9.5px sans-serif");
                 // 關鍵K上線(高點 / 確認買進門檻) & 關鍵K下線(低點)
                 if (rKeyHigh > 0) {
                   drawHorizontalRefLine(ctx, rKeyHigh, priceToY(rKeyHigh), "#38bdf8", "關鍵高(確認買>)", rx, width - padRight, [4, 3], 1.4, placedRightLabelYs);
@@ -11125,7 +11144,9 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
               ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.6;
               ctx.strokeRect(kx - candleW / 2 - 1, kTop - 1, candleW + 2, kH + 2);
               ctx.restore();
-              drawNonOverlappingLabel("★突破關鍵K", kx, yKLow + 13, 1, "#fbbf24", "bold 9.5px sans-serif");
+              const _lblK3 = (kBarVis.ma20 > 0 && kBarVis.close > kBarVis.ma20) ? `★突破關鍵K 收${kBarVis.close.toFixed(2)} > 20MA ${kBarVis.ma20.toFixed(2)}` : "★突破關鍵K";
+              if (kBarVis.ma20 > 0) { ctx.save(); ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(kx, priceToY(kBarVis.ma20), 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+              drawNonOverlappingLabel(_lblK3, kx, yKLow + 13, 1, "#fbbf24", "bold 9.5px sans-serif");
             }
           }
         });
@@ -12451,7 +12472,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.93';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.94';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
