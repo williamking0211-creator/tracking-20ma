@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.95｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.97｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.95 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.97 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.95</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.97</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -1209,7 +1209,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     <label><input type="checkbox" id="linePROFIT" checked>停利</label>
     <label><input type="checkbox" id="lineLOSS" checked>停損／保本</label>
     <label><input type="checkbox" id="lineKEY" checked>關鍵K</label>
-    <label><input type="checkbox" id="lineREPORT" checked>14:00報告</label>
+    <label><input type="checkbox" id="lineREPORT" checked>13:45報告</label>
   </div>
   <div class="line420Actions"><label class="line420Mode">通知對象 <select id="line155Mode"><option value="personal">僅本人</option><option value="broadcast" selected>全體好友</option></select></label><button type="button" onclick="line155Save()">儲存通知對象</button><button type="button" class="line420Test" onclick="lineTestV14()">測試 LINE</button><button type="button" class="line420Test" style="background:#0369a1;border-color:#38bdf8" onclick="tgTest16463()">測試 TG</button><button type="button" onclick="monitorStatus164()">檢查 LINE 狀態</button><span id="line155Status" class="line420ModeStatus">尚未讀取</span></div>
   <details class="line420Details"><summary>查看 LINE 通知及監控狀態</summary><p id="lineStatus">等待通知測試</p><p id="monitorStatus164">尚未讀取後台狀態</p></details>
@@ -6808,7 +6808,7 @@ function lineTradeAmount161(t,close=false){
         }
         for(const k of snap.keys)add('KEY',k.code,k.date,'🔥 關鍵K\n'+k.code+' '+k.name+'｜'+k.date+'\n收盤 '+k.price);
         const hm=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
-        if(hm>='14:00'&&document.getElementById('lineREPORT')?.checked){const r=snap.report;const tc=snap.trades.filter(t=>t.isClosed&&t.sellDate===day);const tcPnl=Math.round(tc.reduce((s,t)=>s+Number(t.netProfit||0),0));const realPnl=Math.round(Number(r.realizedProfit||0));const histPnl=realPnl-tcPnl;const sgn=n=>(n>0?'+':'')+n;events.push({id:'REPORT:'+day,text:'📊 實戰模擬每日報告 '+day+'\n'+snap.strategy+'\n今日買進 '+snap.trades.filter(t=>t.buyDate===day).length+' 筆｜平倉 '+tc.length+' 筆\n起始資金 '+r.initCapital+'\n總權益 '+Math.round(r.equity)+'\n今日平倉損益 '+sgn(tcPnl)+'\n歷史平倉損益 '+sgn(histPnl)+'\n已實現損益 '+sgn(realPnl)+'（歷史平倉+當日平倉）\n未實現（估算） '+sgn(Math.round(r.unrealizedProfit||0))+'\n累計報酬 '+r.totalRoiPct.toFixed(2)+'%\n剩餘現金 '+Math.round(r.availableCash)+'\n持倉 '+r.holdingCnt+' 筆'});}
+        if(hm>='13:45'&&document.getElementById('lineREPORT')?.checked){const r=snap.report;const tc=snap.trades.filter(t=>t.isClosed&&t.sellDate===day);const tcPnl=Math.round(tc.reduce((s,t)=>s+Number(t.netProfit||0),0));const realPnl=Math.round(Number(r.realizedProfit||0));const histPnl=realPnl-tcPnl;const sgn=n=>(n>0?'+':'')+n;events.push({id:'REPORT:'+day,text:'📊 實戰模擬每日報告 '+day+'\n'+snap.strategy+'\n今日買進 '+snap.trades.filter(t=>t.buyDate===day).length+' 筆｜平倉 '+tc.length+' 筆\n起始資金 '+r.initCapital+'\n總權益 '+Math.round(r.equity)+'\n今日平倉損益 '+sgn(tcPnl)+'\n歷史平倉損益 '+sgn(histPnl)+'\n已實現損益 '+sgn(realPnl)+'（歷史平倉+當日平倉）\n未實現（估算） '+sgn(Math.round(r.unrealizedProfit||0))+'\n累計報酬 '+r.totalRoiPct.toFixed(2)+'%\n剩餘現金 '+Math.round(r.availableCash)+'\n持倉 '+r.holdingCnt+' 筆'});}
         if(events.length)await lineV14Post({events});
         localStorage.setItem('lineV14Baseline',JSON.stringify({config:snap.config,ids:[...new Set([...(prev?.config===snap.config?prev.ids:[]),...ids])]}));
         lineV14Status(!prev||prev.config!==snap.config?'已建立基準，當日訊號已檢查':'監控中 · '+hm);
@@ -7215,7 +7215,7 @@ function lineTradeAmount161(t,close=false){
       lastSimTradesSnapshot = numberStockTrades164(boughtTrades);
       chartSim164 = {endDate:frozen?.endDate||endDate,strategy:currentExitStrategy,bought:boughtTrades.slice(),skipped:skippedTrades.slice()};
       if(selectedStockCode && !window._markerRedraw164) window._markerRedraw164=requestAnimationFrame(()=>{window._markerRedraw164=0;refreshCapitalChart164();});
-      if(!frozen) lineV14Snapshot = endDate < lineV14Day() ? null : { trades: boughtTrades.map(t=>({...t})), keys: allStocks.map(t=>({code:t.code,name:t.name,date:t.keyKDate,price:t.yestClose})), strategy: stratLabelMap[currentExitStrategy] || currentExitStrategy, config: JSON.stringify([getExitStrategyConfig(),getCurrentFilterOptions(),startDate,endDate,initCapital,lotMode,perStockBudget,withdrawParam,profitRule,includeFees,sectorMode,trimN,volume164,document.getElementById("simPrioritySelect")?.value,simManualCloseMap]), dataDate: rawAllLoadedStocks.reduce((d,t)=>String(t.latestTradeDate||'')>d?String(t.latestTradeDate):d,''), report: {initCapital,totalNetProfit,totalRoiPct,realizedProfit,unrealizedProfit,availableCash,holdingCnt, equity:initCapital+totalNetProfit} };
+      if(!frozen) lineV14Snapshot = endDate < lineV14Day() ? null : { trades: boughtTrades.map(t=>({...t})), keys: allStocks.map(t=>({code:t.code,name:t.name,date:t.keyKDate,price:t.yestClose})), openBreakouts: allStocks.filter(t=>t.status==='BREAKOUT').map(t=>({code:t.code,name:t.name,keyDate:t.keyKDate||'',keyHigh:Number(t.keyHigh||0),open:Number(t.todayOpen||0),price:Number(t.todayPrice||0)})), strategy: stratLabelMap[currentExitStrategy] || currentExitStrategy, config: JSON.stringify([getExitStrategyConfig(),getCurrentFilterOptions(),startDate,endDate,initCapital,lotMode,perStockBudget,withdrawParam,profitRule,includeFees,sectorMode,trimN,volume164,document.getElementById("simPrioritySelect")?.value,simManualCloseMap]), dataDate: rawAllLoadedStocks.reduce((d,t)=>String(t.latestTradeDate||'')>d?String(t.latestTradeDate):d,''), report: {initCapital,totalNetProfit,totalRoiPct,realizedProfit,unrealizedProfit,availableCash,holdingCnt, equity:initCapital+totalNetProfit} };
       const aiCmpBox = document.getElementById("simAiStrategyCompareBox");
       if (aiCmpBox && !aiCmpBox.classList.contains("hidden")) {
         if (window._skipNextAiCapOptInSim) {
@@ -12492,7 +12492,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.95';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.97';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
