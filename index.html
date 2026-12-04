@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.97｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.100｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.97 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.100 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.97</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.100</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -1461,7 +1461,8 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       </div>
 
       <div id="poolFoldBar162" class="px-3 py-2 border-b border-slate-800 flex justify-between items-center text-xs"><span>股池結算及股票清單</span><button type="button" id="poolFoldBtn162" onclick="setPoolFold162(!poolFold162)" aria-expanded="true" class="px-2 py-1 rounded bg-slate-700 text-white">− 收合</button></div>
-      <div id="stockTableContainer" class="overflow-x-auto max-h-[670px]">
+      <div id="nextDayCapitalBanner16499" class="hidden mx-2 mb-2 px-3 py-2 rounded-lg border border-purple-500/40 bg-purple-950/35 text-xs text-purple-100"></div>
+            <div id="stockTableContainer" class="overflow-x-auto max-h-[670px]">
         <table class="w-full text-left border-collapse">
           <thead id="stockTableHead" class="bg-slate-900/95 sticky top-0 z-10 text-[11px] text-slate-400 border-b border-slate-800">
           </thead>
@@ -6849,6 +6850,63 @@ function lineTradeAmount161(t,close=false){
       requestAnimationFrame(()=>window.scrollTo(0, keepY));
     }
     function scheduleManualCapitalCards() { paintManualCapitalCards(); }
+    function buildNextDayCapitalPlan16499(availCash, boughtTrades, lotMode, perStockBudget, feeRate, priorityMode) {
+      const openCodes = new Set((boughtTrades || []).filter(t => !t.isClosed).map(t => String(t.code)));
+      const map = new Map();
+      const ndList = Array.isArray(window.nextDayPools16451?.nextDayWatch) ? window.nextDayPools16451.nextDayWatch : [];
+      for (const w of ndList) {
+        if (!w || w.side !== 'BUY' || openCodes.has(String(w.code))) continue;
+        const st = rawAllLoadedStocks.find(x => String(x.code) === String(w.code));
+        const px = Number(w.close1330 || st?.todayPrice || w.keyHigh || 0);
+        if (!(px > 0)) continue;
+        map.set(String(w.code), {
+          code: String(w.code),
+          name: String(w.name || st?.name || ''),
+          tag: w.state === 'PENDING_NEXT_OPEN' ? '已確認突破・隔日開盤買' : '隔日追蹤・過高買',
+          refPrice: px,
+          triggerPrice: Number(w.keyHigh || px),
+          volRatio: Number(st?.volRatio || 0),
+          gainPct: Number(st?.yestGainPct || 0)
+        });
+      }
+      for (const s of (allStocks || [])) {
+        if (!s || openCodes.has(String(s.code)) || map.has(String(s.code))) continue;
+        if (s.status !== 'TODAY_KEY') continue;
+        const px = Number(s.todayPrice || s.yestClose || 0);
+        if (!(px > 0)) continue;
+        map.set(String(s.code), {
+          code: String(s.code),
+          name: String(s.name || ''),
+          tag: '今日站上20MA關鍵K・明日過高買',
+          refPrice: px,
+          triggerPrice: Number(s.todayHigh || px),
+          volRatio: Number(s.volRatio || 0),
+          gainPct: Number(s.yestGainPct || 0)
+        });
+      }
+      const items = [...map.values()].sort((a, b) => {
+        if (priorityMode === 'LOW_PRICE') return (a.refPrice - b.refPrice) || (b.volRatio - a.volRatio);
+        if (priorityMode === 'GAIN_PCT') return (b.gainPct - a.gainPct) || (b.refPrice - a.refPrice);
+        if (priorityMode === 'VOL_RATIO') return (b.volRatio - a.volRatio) || (b.refPrice - a.refPrice);
+        return (b.refPrice - a.refPrice) || (b.volRatio - a.volRatio);
+      });
+      let remain = Math.max(0, Number(availCash || 0));
+      const planned = items.map(it => {
+        const oneLot = it.refPrice * 1000 * (1 + feeRate);
+        let lots = 1;
+        if (lotMode === 'BUDGET_CAP' && oneLot > 0) lots = Math.max(1, Math.floor(perStockBudget / oneLot));
+        const estCost = Math.round(oneLot * lots);
+        const canAfford = remain >= estCost && estCost > 0;
+        if (canAfford) remain -= estCost;
+        return { ...it, lots, estCost, canAfford };
+      });
+      return {
+        availableCash: Math.round(availCash || 0),
+        remainCash: Math.round(remain),
+        priorityMode,
+        items: planned
+      };
+    }
     // === [MODULE: CAPITAL_SIMULATION] ===
     function runPortfolioCapitalSimulation() {
       scheduleManualCapitalCards();
@@ -7215,7 +7273,25 @@ function lineTradeAmount161(t,close=false){
       lastSimTradesSnapshot = numberStockTrades164(boughtTrades);
       chartSim164 = {endDate:frozen?.endDate||endDate,strategy:currentExitStrategy,bought:boughtTrades.slice(),skipped:skippedTrades.slice()};
       if(selectedStockCode && !window._markerRedraw164) window._markerRedraw164=requestAnimationFrame(()=>{window._markerRedraw164=0;refreshCapitalChart164();});
-      if(!frozen) lineV14Snapshot = endDate < lineV14Day() ? null : { trades: boughtTrades.map(t=>({...t})), keys: allStocks.map(t=>({code:t.code,name:t.name,date:t.keyKDate,price:t.yestClose})), openBreakouts: allStocks.filter(t=>t.status==='BREAKOUT').map(t=>({code:t.code,name:t.name,keyDate:t.keyKDate||'',keyHigh:Number(t.keyHigh||0),open:Number(t.todayOpen||0),price:Number(t.todayPrice||0)})), strategy: stratLabelMap[currentExitStrategy] || currentExitStrategy, config: JSON.stringify([getExitStrategyConfig(),getCurrentFilterOptions(),startDate,endDate,initCapital,lotMode,perStockBudget,withdrawParam,profitRule,includeFees,sectorMode,trimN,volume164,document.getElementById("simPrioritySelect")?.value,simManualCloseMap]), dataDate: rawAllLoadedStocks.reduce((d,t)=>String(t.latestTradeDate||'')>d?String(t.latestTradeDate):d,''), report: {initCapital,totalNetProfit,totalRoiPct,realizedProfit,unrealizedProfit,availableCash,holdingCnt, equity:initCapital+totalNetProfit} };
+      {
+        const _ndEl = document.getElementById('nextDayCapitalBanner16499');
+        if (_ndEl && !isOfficialEngine16416 && currentExitStrategy !== 'AI_POWER_90D' && typeof buildNextDayCapitalPlan16499 === 'function') {
+          const _ndp = buildNextDayCapitalPlan16499(availableCash, boughtTrades, lotMode, perStockBudget, feeRate, priorityMode);
+          if (_ndp.items.length > 0) {
+            const ok = _ndp.items.filter(x => x.canAfford);
+            const skip = _ndp.items.filter(x => !x.canAfford);
+            const okTxt = ok.length ? ok.map(x => `✅ ${x.code} ${x.name}(${x.refPrice.toFixed(1)}/${x.lots}張)`).join('、') : '無';
+            const skTxt = skip.length ? ` ｜ ⚠️ 資金不足候補：${skip.map(x => `${x.code} ${x.name}`).join('、')}` : '';
+            _ndEl.textContent = `🌙 隔日預備買進試算（可用資金 $${_ndp.availableCash.toLocaleString()}）：可買 ${ok.length} 檔 → ${okTxt}${skTxt}`;
+            _ndEl.classList.remove('hidden');
+          } else {
+            _ndEl.classList.add('hidden');
+          }
+        } else if (_ndEl) {
+          _ndEl.classList.add('hidden');
+        }
+      }
+      if(!frozen) lineV14Snapshot = endDate < lineV14Day() ? null : { trades: boughtTrades.map(t=>({...t})), keys: allStocks.map(t=>({code:t.code,name:t.name,date:t.keyKDate,price:t.yestClose})), openBreakouts: allStocks.filter(t=>t.status==='BREAKOUT').map(t=>{const kh=Number(t.yestHigh||t.keyHigh||0);const ld=lineV14Day();const prevB=Array.isArray(t.realBars)?t.realBars.filter(b=>b.date!=='今日'&&b.date<ld).at(-1):null;const prevC=Number(prevB?.close||0);return {code:t.code,name:t.name,keyDate:t.keyKDate||'',keyHigh:kh,prevClose:prevC,prevAboveKeyHigh:Boolean(kh>0&&prevC>kh),open:Number(t.todayOpen||0),price:Number(t.todayPrice||0)};}), gWatch: (isOfficialEngine16416 && currentExitStrategy === 'AI_POWER_90D' && typeof collectStrategyGWatch16498 === 'function') ? collectStrategyGWatch16498(boughtTrades) : [], nextDayPlan: (currentExitStrategy !== 'AI_POWER_90D' && typeof buildNextDayCapitalPlan16499 === 'function') ? buildNextDayCapitalPlan16499(availableCash, boughtTrades, lotMode, perStockBudget, feeRate, priorityMode) : null, strategy: stratLabelMap[currentExitStrategy] || currentExitStrategy, config: JSON.stringify([getExitStrategyConfig(),getCurrentFilterOptions(),startDate,endDate,initCapital,lotMode,perStockBudget,withdrawParam,profitRule,includeFees,sectorMode,trimN,volume164,document.getElementById("simPrioritySelect")?.value,simManualCloseMap]), dataDate: rawAllLoadedStocks.reduce((d,t)=>String(t.latestTradeDate||'')>d?String(t.latestTradeDate):d,''), report: {initCapital,totalNetProfit,totalRoiPct,realizedProfit,unrealizedProfit,availableCash,holdingCnt, equity:initCapital+totalNetProfit} };
       const aiCmpBox = document.getElementById("simAiStrategyCompareBox");
       if (aiCmpBox && !aiCmpBox.classList.contains("hidden")) {
         if (window._skipNextAiCapOptInSim) {
@@ -7347,6 +7423,29 @@ function lineTradeAmount161(t,close=false){
       renderSimTradesTableOnly();
     }
 
+    function collectStrategyGWatch16498(openTrades = []) {
+      const openCodes = new Set((openTrades || []).filter(t => !t.isClosed).map(t => String(t.code)));
+      const sectors = getSelectedSimSectors();
+      const out = [];
+      for (const s of rawAllLoadedStocks) {
+        if (!s || openCodes.has(String(s.code))) continue;
+        if (!stockMatchTodayPool16490(s)) continue;
+        if (sectors.length && !matchesSimSectorFilter(s, sectors)) continue;
+        const plan = s._aiPowerPlanCache || (typeof computeAiPower90Plan === 'function' ? computeAiPower90Plan(s) : null);
+        if (!plan || plan.todayTriggerBuy || (Array.isArray(plan.todayTrapReasons) && plan.todayTrapReasons.length > 0)) continue;
+        const pwr = Number(plan.todayPowerPct || 0);
+        const lb = plan.lastBar;
+        if (pwr < 50 || !lb || !(lb.ma20 > 0) || lb.close < lb.ma20 * 0.985) continue;
+        out.push({
+          code: String(s.code),
+          name: String(s.name || ''),
+          price: Number(s.todayPrice || lb.close || 0),
+          powerPct: pwr,
+          ruleName: String(plan.buyRule?.name || '')
+        });
+      }
+      return out.sort((a, b) => b.powerPct - a.powerPct).slice(0, 20);
+    }
     // === [MODULE: STOCK_FILTER_AND_LIFECYCLE] ===
     function applyFiltersAndRender() {
       const _isMob16470 = document.documentElement.classList.contains('mobile164') || matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -12492,7 +12591,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.97';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.100';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
