@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.104｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.105｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.104 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.105 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.104</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.105</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -1136,6 +1136,8 @@ html:not(.mobile164) #historyClosed164 td:last-child{
                   <select id="simPrioritySelect" autocomplete="off" onchange="capitalFrozen1644=false;saveUserSettingsToStorage(false);runPortfolioCapitalSimulation()"
                           class="bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-amber-300 font-semibold text-[10px] focus:outline-none">
                     <option value="HIGH_PRICE" selected>高價股優先</option>
+                    <option value="HIGH_PRICE_ICT">高價為主＋ICT/SMC流動性優先</option>
+                    <option value="ICT_HIGH_PRICE">ICT/SMC潛在獲利為主＋高價</option>
                     <option value="VOL_RATIO">關鍵K量比%高優先</option>
                     <option value="GAIN_PCT">關鍵K漲幅%高優先</option>
                     <option value="LOW_PRICE">低價股優先</option>
@@ -5756,6 +5758,45 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         return {...t,isClosed:false,isManualClosed:false,sellDate:null,exitOrNowPrice:Number(bar?.close||t.buyPrice),exitReason:'期末續抱',holdingDays:Math.max(1,Math.round((Date.parse(end)-Date.parse(t.buyDate))/86400000)+1)};
       });
     }
+    function calcIctSmcScore164(st, refDate, refPrice) {
+      if (!st || !(refPrice > 0)) return 0;
+      const bars = Array.isArray(st.realBars) && st.realBars.length ? st.realBars : (typeof buildStockDailyBarsWithToday === 'function' ? buildStockDailyBarsWithToday(st) : []);
+      if (!bars.length) return 0;
+      const prior = [];
+      for (const b of bars) {
+        const bd = b.date === '今日' ? (st.latestTradeDate || refDate) : String(b.date || '');
+        if (!refDate || bd < refDate) prior.push(b);
+      }
+      const slice = prior.slice(-60);
+      if (slice.length < 5) return 0;
+      let bslHigh = 0;
+      for (const b of slice) {
+        const h = Number(b.high || b.close || 0);
+        if (h > bslHigh) bslHigh = h;
+      }
+      const erlUpside = bslHigh > refPrice ? Math.min(0.8, (bslHigh - refPrice) / refPrice) : 0;
+      let irlBonus = 0;
+      if (slice.length >= 20) {
+        let priorLow = Infinity;
+        for (let i = Math.max(0, slice.length - 30); i < slice.length - 10; i++) {
+          const l = Number(slice[i].low || slice[i].close || 0);
+          if (l > 0 && l < priorLow) priorLow = l;
+        }
+        if (priorLow < Infinity) {
+          for (let i = Math.max(0, slice.length - 10); i < slice.length; i++) {
+            const l = Number(slice[i].low || 0);
+            const c = Number(slice[i].close || 0);
+            if (l > 0 && l < priorLow && c > priorLow) { irlBonus += 0.08; break; }
+          }
+        }
+      }
+      for (let i = Math.max(2, slice.length - 15); i < slice.length; i++) {
+        const hPrev2 = Number(slice[i - 2].high || 0);
+        const lCur = Number(slice[i].low || 0);
+        if (hPrev2 > 0 && lCur > hPrev2 && refPrice >= hPrev2) { irlBonus += 0.05; break; }
+      }
+      return erlUpside + irlBonus;
+    }
     function allocateCapital1643(effEvents,initCapital,perStockBudget,withdrawParam,lotMode,profitRule,feeRate,taxRate,priorityMode){
       const allDates = new Set();
       effEvents.forEach(e => {
@@ -5823,11 +5864,22 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         gapCache16482.set(k, gap);
         return gap;
       };
+      const ictCache164 = new Map();
+      const getIctScore = (ev) => {
+        const k = `${ev.code}|${ev.buyDate}|${ev.buyPrice}`;
+        if (ictCache164.has(k)) return ictCache164.get(k);
+        const val = calcIctSmcScore164(stockMap16482.get(String(ev.code)), ev.buyDate, ev.buyPrice);
+        ictCache164.set(k, val);
+        return val;
+      };
+      const priceTier164 = (p) => p > 0 ? Math.floor(Math.log(Math.max(1, p)) / Math.log(1.10)) : 0;
       sortedDates.forEach(d => {
         settle(d);
         const dayBuys = (buysByDate.get(d)||[]).sort((a, b) => {
           const tie=()=> (prevHighGap164(b) - prevHighGap164(a)) || String(a.uid||a.code).localeCompare(String(b.uid||b.code));
           if (priorityMode === "HIGH_PRICE") return (b.buyPrice - a.buyPrice) || ((b.volRatio || 0) - (a.volRatio || 0)) || tie();
+          if (priorityMode === "HIGH_PRICE_ICT") return (priceTier164(b.buyPrice) - priceTier164(a.buyPrice)) || (getIctScore(b) - getIctScore(a)) || (b.buyPrice - a.buyPrice) || ((b.volRatio || 0) - (a.volRatio || 0)) || tie();
+          if (priorityMode === "ICT_HIGH_PRICE") return (getIctScore(b) - getIctScore(a)) || (b.buyPrice - a.buyPrice) || ((b.volRatio || 0) - (a.volRatio || 0)) || tie();
           if (priorityMode === "LOW_PRICE") return (a.buyPrice - b.buyPrice) || ((b.volRatio || 0) - (a.volRatio || 0)) || tie();
           if (priorityMode === "GAIN_PCT") return ((b.yestGainPct || 0) - (a.yestGainPct || 0)) || (b.buyPrice - a.buyPrice) || tie();
           return ((b.volRatio || 0) - (a.volRatio || 0)) || (b.buyPrice - a.buyPrice) || tie();
@@ -6884,10 +6936,15 @@ function lineTradeAmount161(t,close=false){
           gainPct: Number(s.yestGainPct || 0)
         });
       }
+      const ndStMap = new Map(rawAllLoadedStocks.map(x => [String(x.code), x]));
+      const ndIct = (it) => calcIctSmcScore164(ndStMap.get(String(it.code)), '', it.refPrice);
+      const ndTier = (p) => p > 0 ? Math.floor(Math.log(Math.max(1, p)) / Math.log(1.10)) : 0;
       const items = [...map.values()].sort((a, b) => {
         if (priorityMode === 'LOW_PRICE') return (a.refPrice - b.refPrice) || (b.volRatio - a.volRatio);
         if (priorityMode === 'GAIN_PCT') return (b.gainPct - a.gainPct) || (b.refPrice - a.refPrice);
         if (priorityMode === 'VOL_RATIO') return (b.volRatio - a.volRatio) || (b.refPrice - a.refPrice);
+        if (priorityMode === 'HIGH_PRICE_ICT') return (ndTier(b.refPrice) - ndTier(a.refPrice)) || (ndIct(b) - ndIct(a)) || (b.refPrice - a.refPrice);
+        if (priorityMode === 'ICT_HIGH_PRICE') return (ndIct(b) - ndIct(a)) || (b.refPrice - a.refPrice) || (b.volRatio - a.volRatio);
         return (b.refPrice - a.refPrice) || (b.volRatio - a.volRatio);
       });
       let remain = Math.max(0, Number(availCash || 0));
@@ -12627,7 +12684,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.104';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.105';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
