@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.103｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.104｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.103 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.104 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.103</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.104</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -7010,10 +7010,14 @@ function lineTradeAmount161(t,close=false){
             const bt = boughtTrades[i];
             if (!bt || bt.manualSource) continue;
             if (String(bt.buyDate || '') === sigDay164 && !officialBuyKeys.has(`${bt.code}|${bt.buyDate}`)) {
+              if (!bt.isClosed) availableCash += Number(bt.totalCost || 0);
+              else availableCash -= Number(bt.netProfit || 0);
               boughtTrades.splice(i, 1);
               continue;
             }
             if (bt.isClosed && String(bt.sellDate || '') === sigDay164 && !officialSellKeys.has(`${bt.code}|${bt.buyDate || ''}`)) {
+              const prevNetProceeds = Number(bt.totalCost || 0) + Number(bt.netProfit || 0);
+              availableCash -= prevNetProceeds;
               const st = stMap164.get(String(bt.code));
               const curP = Number(st?.todayPrice || bt.curP || bt.buyPrice);
               const lots = Number(bt.lots || 1);
@@ -7036,6 +7040,7 @@ function lineTradeAmount161(t,close=false){
             if (match) {
               if (sg.time) match.buyTime = sg.time;
               if (sg.buyPrice > 0) {
+                const oldCost = Number(match.totalCost || 0);
                 const lots = Number(sg.lots || match.lots || 1);
                 const buyGross = sg.buyPrice * lots * 1000;
                 const buyFee = includeFees ? Math.round(buyGross * 0.001425 * 0.6) : 0;
@@ -7045,6 +7050,7 @@ function lineTradeAmount161(t,close=false){
                 match.buyPrice = sg.buyPrice;
                 match.lots = lots;
                 match.totalCost = buyGross + buyFee;
+                if (!match.isClosed) availableCash += (oldCost - match.totalCost);
                 match.netProfit = (sellGross - sellFee) - match.totalCost;
                 match.netPct = match.totalCost > 0 ? (match.netProfit / match.totalCost) * 100 : 0;
               }
@@ -7062,6 +7068,7 @@ function lineTradeAmount161(t,close=false){
               const totalCost = buyGross + buyFee;
               const netProfit = (sellGross - sellFee) - totalCost;
               const netPct = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+              availableCash -= totalCost;
               boughtTrades.push({
                 uid: `sig164_${sg.code}_${sg.buyDate}`,
                 code: String(sg.code),
@@ -7091,49 +7098,57 @@ function lineTradeAmount161(t,close=false){
               const lots = Number(match.lots || 1);
               const sellGross = sg.sellPrice * lots * 1000;
               const sellFee = includeFees ? (Math.round(sellGross * 0.001425 * 0.6) + Math.round(sellGross * 0.003)) : 0;
+              const netProceeds = sellGross - sellFee;
+              availableCash += netProceeds;
               match.isClosed = true;
               match.sellDate = sDate;
               match.sellTime = sg.time || '';
               match.exitOrNowPrice = sg.sellPrice;
               match.curP = sg.sellPrice;
               match.exitReason = sg.exitReason || '官方訊號平倉';
-              match.netProfit = (sellGross - sellFee) - (match.totalCost || (match.buyPrice * lots * 1000));
+              match.netProfit = netProceeds - (match.totalCost || (match.buyPrice * lots * 1000));
               match.netPct = match.totalCost > 0 ? (match.netProfit / match.totalCost) * 100 : 0;
               match.isLockedLineSignal164 = true;
-            } else if (!boughtTrades.some(t => String(t.code) === String(sg.code) && String(t.buyDate) === String(sg.buyDate) && t.isClosed && String(t.sellDate || '') === String(sDate))) {
-              const st = stMap164.get(String(sg.code));
-              const lots = Number(sg.lots || 1);
-              const buyP = Number(sg.buyPrice || sg.sellPrice);
-              const buyGross = buyP * lots * 1000;
-              const buyFee = includeFees ? Math.round(buyGross * 0.001425 * 0.6) : 0;
-              const totalCost = buyGross + buyFee;
-              const sellGross = sg.sellPrice * lots * 1000;
-              const sellFee = includeFees ? (Math.round(sellGross * 0.001425 * 0.6) + Math.round(sellGross * 0.003)) : 0;
-              const netProfit = (sellGross - sellFee) - totalCost;
-              const netPct = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
-              boughtTrades.push({
-                uid: `sig164_sell_${sg.code}_${sg.buyDate}_${sDate}`,
-                code: String(sg.code),
-                name: sg.name || st?.name || '',
-                strategyKey: sg.strategyKey,
-                buyDate: sg.buyDate || sDate,
-                buyTime: '',
-                buyPrice: buyP,
-                sellDate: sDate,
-                sellTime: sg.time || '',
-                lots,
-                totalCost,
-                exitOrNowPrice: sg.sellPrice,
-                curP: sg.sellPrice,
-                netProfit,
-                netPct,
-                isClosed: true,
-                stopLossPrice: sg.stopLossPrice || 0,
-                entryReason: sg.entryReason || '官方訊號買進',
-                exitReason: sg.exitReason || '官方訊號平倉',
-                holdingDays: sg.buyDate ? Math.max(1, Math.round((Date.parse(sDate) - Date.parse(sg.buyDate)) / 86400000) + 1) : 1,
-                isLockedLineSignal164: true
-              });
+            } else {
+              const alreadyClosed = boughtTrades.find(t => String(t.code) === String(sg.code) && String(t.buyDate) === String(sg.buyDate) && t.isClosed && String(t.sellDate || '') === String(sDate));
+              if (alreadyClosed) {
+                if (sg.time && !alreadyClosed.sellTime) alreadyClosed.sellTime = sg.time;
+              } else {
+                const st = stMap164.get(String(sg.code));
+                const lots = Number(sg.lots || 1);
+                const buyP = Number(sg.buyPrice || sg.sellPrice);
+                const buyGross = buyP * lots * 1000;
+                const buyFee = includeFees ? Math.round(buyGross * 0.001425 * 0.6) : 0;
+                const totalCost = buyGross + buyFee;
+                const sellGross = sg.sellPrice * lots * 1000;
+                const sellFee = includeFees ? (Math.round(sellGross * 0.001425 * 0.6) + Math.round(sellGross * 0.003)) : 0;
+                const netProfit = (sellGross - sellFee) - totalCost;
+                const netPct = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+                availableCash += netProfit;
+                boughtTrades.push({
+                  uid: `sig164_sell_${sg.code}_${sg.buyDate}_${sDate}`,
+                  code: String(sg.code),
+                  name: sg.name || st?.name || '',
+                  strategyKey: sg.strategyKey,
+                  buyDate: sg.buyDate || sDate,
+                  buyTime: '',
+                  buyPrice: buyP,
+                  sellDate: sDate,
+                  sellTime: sg.time || '',
+                  lots,
+                  totalCost,
+                  exitOrNowPrice: sg.sellPrice,
+                  curP: sg.sellPrice,
+                  netProfit,
+                  netPct,
+                  isClosed: true,
+                  stopLossPrice: sg.stopLossPrice || 0,
+                  entryReason: sg.entryReason || '官方訊號買進',
+                  exitReason: sg.exitReason || '官方訊號平倉',
+                  holdingDays: sg.buyDate ? Math.max(1, Math.round((Date.parse(sDate) - Date.parse(sg.buyDate)) / 86400000) + 1) : 1,
+                  isLockedLineSignal164: true
+                });
+              }
             }
           }
         }
@@ -7270,6 +7285,26 @@ function lineTradeAmount161(t,close=false){
       if (noteEl) noteEl.textContent = frozen ? `${frozen.startDate} ～ ${frozen.endDate} AI 固定快照（不含手動庫存）｜投入 ${fmtCash(displayCapital)} → 期末淨權益 ${fmtCash(displayCapital+totalNetProfit)}｜${new Date(frozen.savedAt).toLocaleString("zh-TW")}` : `${startDate} ～ ${endDate} 即時模擬（含手動庫存）｜投入 ${fmtCash(initCapital)} → 期末淨權益 ${fmtCash(initCapital + totalNetProfit)}`;
 
       syncSevenStrategyCardsLive16491();
+      if (!isOfficialEngine16416 && Array.isArray(_lastAiCapitalResultsCache) && _lastAiCapitalResultsCache.length) {
+        const activeRow164 = _lastAiCapitalResultsCache.find(r => r && r.strategyKey === currentExitStrategy);
+        if (activeRow164) {
+          const wins164 = boughtTrades.filter(t => Number(t.netProfit || 0) > 0).length;
+          let top164 = null;
+          for (const t of boughtTrades) {
+            if (!top164 || Number(t.netProfit || 0) > Number(top164.netProfit || -Infinity)) top164 = t;
+          }
+          activeRow164.totalNetProfit = Math.round(totalNetProfit);
+          activeRow164.finalEquity = Math.round(displayCapital + totalNetProfit);
+          activeRow164.totalRoiPct = displayCapital > 0 ? (totalNetProfit / displayCapital) * 100 : 0;
+          activeRow164.tradeCount = boughtTrades.length;
+          activeRow164.winRate = boughtTrades.length ? Math.round((wins164 / boughtTrades.length) * 100) : 0;
+          activeRow164.topTrade = top164 ? { code: top164.code, name: top164.name, netProfit: Number(top164.netProfit || 0) } : null;
+          if (manualCapitalSnapshot && Array.isArray(manualCapitalSnapshot.rows) && manualCapitalSnapshot.rows.length === _lastAiCapitalResultsCache.length) {
+            manualCapitalSnapshot.rows = _lastAiCapitalResultsCache.map(r => ({ strategyKey: r.strategyKey, totalNetProfit: r.totalNetProfit, tradeCount: r.tradeCount }));
+          }
+          renderAiCapitalCompareCardsOnly();
+        }
+      }
       paintManualCapitalCards();
       lastSimTradesSnapshot = numberStockTrades164(boughtTrades);
       chartSim164 = {endDate:frozen?.endDate||endDate,strategy:currentExitStrategy,bought:boughtTrades.slice(),skipped:skippedTrades.slice()};
@@ -12592,7 +12627,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.103';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.104';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
