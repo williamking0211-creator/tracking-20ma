@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.100｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.102｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.100 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.102 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.100</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.102</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -5902,7 +5902,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
           seenKey.add(uid);
           const mc = strategyKey === "AI_POWER_90D" ? null : simManualCloseMap[uid];
           events.push({
-            uid, strategyKey, ...(strategyKey==="RR_LADDER"?{rrFloorChanges:tr.rrFloorChanges||[]}:{}), aiTradeNo:tr.aiTradeNo, isManualClosed:!!mc, entryReason:tr.entryReason, initialStopPrice:tr.stopLossPrice, exitReason:tr.exitReason, holdingDays:tr.holdingDays,
+            uid, strategyKey, ...(strategyKey==="RR_LADDER"?{rrFloorChanges:tr.rrFloorChanges||[]}:{}), aiTradeNo:tr.aiTradeNo, isManualClosed:!!mc, entryReason:(tr.entryReason||tr.buyReason||((tr.keyKDate?String(tr.keyKDate).slice(5).replace(/-/g,'/')+' ':'')+'突破20MA關鍵K → 確認K站上關鍵高'+(Number(tr.keyKHigh||tr.keyHigh||s.yestHigh||0)>0?'('+Number(tr.keyKHigh||tr.keyHigh||s.yestHigh).toFixed(2)+')':'')+'買進')), initialStopPrice:tr.stopLossPrice, exitReason:tr.exitReason, holdingDays:tr.holdingDays,
             code: s.code,
             name: s.name,
             entryMarketLots: tr.entryMarketLots, buyDate: tr.buyDate, buyTime:tr.buyTime||tr.entryTime||null, sellTime:tr.sellTime||tr.exitTime||null,
@@ -6667,7 +6667,7 @@ function scheduleOfficialSync16419(key){
 
 function officialChoice164(){if(!pendingOfficial1645||!dev15Keys.includes(pendingOfficial1645.strategy))throw Error('請先在實戰資金模擬試算選擇策略');const current=dev15Capture(),a=JSON.parse(JSON.stringify(pendingOfficial1645));for(const [id,value] of Object.entries(current.fields)){if(id.startsWith('line')||aiOfficialCapitalIds164.has(id)||id.startsWith('simVolume')||id==='smartFilter48'||(a.strategy===current.strategy&&id==='simPrioritySelect'))a.fields[id]=value;}a.sectors=current.sectors;if(a.strategy===current.strategy)a.manual=current.manual;return a;}
 function restoreOfficialVolume164(fields){if(fields.smartFilter48){const c=JSON.parse(fields.smartFilter48);if(!c||!['all','min','max','lt','range'].includes(c.mode)||!['today','1','5','10','20','buy','buy5'].includes(String(c.basis)))throw Error('正式策略的成交量條件無效，請重新發布');preCfg1642=c;}else preCfg1642={mode:'all',basis:'20',lo:500,hi:10000};const ids=['simVolumeMode164','simVolumeBasis164','simVolumeLow164','simVolumeHigh164'];if(!ids.every(id=>fields[id]!==undefined))return;volume164={mode:fields[ids[0]],basis:fields[ids[1]],lo:Number(fields[ids[2]]),hi:Number(fields[ids[3]])};const e=document.getElementById('simVolumeNote164');if(e)e.textContent=volume164.mode==='all'?'不限成交量':'正式成交量條件已套用';}
-async function monitorStatus164(){try{const r=await dev15Req('monitor161');const e=document.getElementById('monitorStatus164');if(e){const local=r.localHtml||{};const detail=local.engineReady===false?'〔本機監控HTML未就緒：'+(local.uiVersion||'未知版本')+'；請將此版 index.html 放入 C:\\Yfinance〕':'';e.textContent='後台：'+(r.status||'等待監控')+detail+' ｜ LINE：'+(r.line?.status||'尚未發送')+' ｜成功 '+(r.line?.accepted||0)+'／失敗 '+(r.line?.failed||0);}}catch(e){const el=document.getElementById('monitorStatus164');if(el)el.textContent='後台狀態讀取失敗：'+e.message;}}
+async function monitorStatus164(){try{const r=await dev15Req('monitor161');const e=document.getElementById('monitorStatus164');if(e){const local=r.localHtml||{};const detail=local.engineReady===false?'〔本機監控HTML未就緒：'+(local.uiVersion||'未知版本')+'；請將此版 index.html 放入 C:\\Yfinance〕':'';e.textContent='後端 '+(r.serverVersion||'舊版')+'｜'+(r.status||'等待監控')+detail+' ｜ 通知：'+(r.line?.status||'尚未發送')+' ｜成功 '+(r.line?.accepted||0)+'／失敗 '+(r.line?.failed||0);}}catch(e){const el=document.getElementById('monitorStatus164');if(el)el.textContent='後台狀態讀取失敗：'+e.message;}}
 const dev15Status=t=>{document.getElementById('dev15Status').textContent=t;paintOfficial1645();};
 // === [MODULE: DEV15_OFFICIAL_MONITOR] ===
 function dev15Capture(){const fields={};for(const id of dev15Ids){const e=document.getElementById(id);if(e)fields[id]=e.type==='checkbox'?e.checked:e.value;}Object.assign(fields,{simVolumeMode164:volume164.mode,simVolumeBasis164:volume164.basis,simVolumeLow164:String(volume164.lo),simVolumeHigh164:String(volume164.hi),smartFilter48:JSON.stringify(preCfg1642)});return {strategy:currentExitStrategy,fields,sectors:getSelectedSimSectors(),manual:simManualCloseMap};}
@@ -12591,7 +12591,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.100';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.102';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
