@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.102｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.103｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.102 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.103 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.102</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.103</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -2439,7 +2439,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
           const _snapTs = manualCapitalSnapshot?.savedAt || 0;
           const _snapDay = _snapTs ? new Date(_snapTs).toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'}) : '';
           const _snapHm = _snapTs ? new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(_snapTs)) : '';
-          if (_snapDay === _day16489 && _snapHm < '13:35' && !window._closeUnfroze16489) {
+          if (_snapDay && (_snapDay < _day16489 || (_snapDay === _day16489 && _snapHm < '13:35')) && !window._closeUnfroze16489) {
             window._closeUnfroze16489 = _day16489;
             capitalFrozen1644 = false;
           }
@@ -6999,138 +6999,6 @@ function lineTradeAmount161(t,close=false){
         availableCash+=-totalCost+(t.isClosed?net:0);
         boughtTrades.push({...t,uid:'manualpool_'+t.id,name:stock?.name||t.name||t.code,strategyKey:currentExitStrategy,exitOrNowPrice:price,totalCost,netProfit:profit,netPct:profit/totalCost*100,entryReason:'手動買進',exitReason:t.isClosed?'手動平倉':'手動持倉',holdingDays:Math.max(1,Math.round((Date.parse(t.sellDate||endDate)-Date.parse(t.buyDate))/86400000)+1),settled:t.isClosed});
       }
-      let realizedProfit = 0;
-      let unrealizedProfit = 0;
-      let holdingCostTotal = 0;
-      let holdingMarketValue = 0;
-      let closedCnt = 0, holdingCnt = 0;
-
-      boughtTrades.forEach(bt => {
-        if (bt.isClosed) {
-          realizedProfit += bt.netProfit;
-          closedCnt++;
-        } else {
-          unrealizedProfit += bt.netProfit;
-          holdingCostTotal += bt.totalCost;
-          holdingMarketValue += (bt.exitOrNowPrice * 1000 * bt.lots);
-          holdingCnt++;
-        }
-      });
-
-      const totalNetProfit = realizedProfit + unrealizedProfit;
-      const displayCapital=frozen?.initCapital??initCapital;
-      const totalRoiPct = displayCapital > 0 ? (totalNetProfit / displayCapital) * 100 : 0;
-
-      const fmtMoney = (v) => `${v >= 0 ? "+" : "-"}$${Math.abs(Math.round(v)).toLocaleString()}`;
-      const fmtCash = (v) => `$${Math.round(v).toLocaleString()}`;
-
-      const flashIfChanged = (el, key, newVal) => {
-        if (!el) return;
-        const prev = simCardPrevVal.get(key);
-        if (prev !== undefined && prev !== newVal) {
-          triggerElementFlash(el, newVal > prev ? "UP" : "DOWN");
-        }
-        simCardPrevVal.set(key, newVal);
-      };
-      const pEl = document.getElementById("simTotalProfitEl");
-      if (pEl) {
-        pEl.textContent = `${fmtMoney(totalNetProfit)} (${totalRoiPct >= 0 ? "+" : ""}${totalRoiPct.toFixed(1)}%)`;
-        pEl.className = `text-sm font-bold mt-0.5 ${totalNetProfit >= 0 ? "text-rose-400" : "text-emerald-400"}`;
-        flashIfChanged(pEl, "simTotal", Math.round(totalNetProfit));
-      }
-      const roiSub = document.getElementById("simRoiSubEl");
-      if (roiSub) roiSub.textContent = `合計 ${boughtTrades.length} 筆交易`;
-
-      const rEl = document.getElementById("simRealizedProfitEl");
-      if (rEl) {
-        rEl.textContent = fmtMoney(realizedProfit);
-        rEl.className = `text-sm font-bold mt-0.5 ${realizedProfit >= 0 ? "text-rose-400" : "text-emerald-400"}`;
-      }
-      const rSub = document.getElementById("simRealizedSubEl");
-      if (rSub) rSub.textContent = `已平倉 ${closedCnt} 檔落袋結算`;
-
-      const uEl = document.getElementById("simUnrealizedProfitEl");
-      if (uEl) {
-        uEl.textContent = fmtMoney(unrealizedProfit);
-        uEl.className = `text-sm font-bold mt-0.5 ${unrealizedProfit >= 0 ? "text-rose-400" : "text-emerald-400"}`;
-        flashIfChanged(uEl, "simUnrealized", Math.round(unrealizedProfit));
-      }
-      const uSub = document.getElementById("simUnrealizedSubEl");
-      if (uSub) uSub.textContent = `續抱中 ${holdingCnt} 檔帳面損益`;
-
-      const cashEl = document.getElementById("simAvailCashEl");
-      if (cashEl) cashEl.textContent = fmtCash(availableCash);
-      const hcEl = document.getElementById("simHoldingCostEl");
-      if (hcEl) hcEl.textContent = `持股成本 ${fmtCash(holdingCostTotal)} (市值 ${fmtCash(holdingMarketValue)})`;
-
-      const vaultEl = document.getElementById("simLockedVaultEl");
-      if (vaultEl) vaultEl.textContent = fmtCash(lockedVault);
-      const vaultRuleEl = document.getElementById("simVaultRuleEl");
-      if (vaultRuleEl) {
-        vaultRuleEl.textContent = profitRule === "REINVEST_ALL"
-          ? "複利滾存：獲利全數再投入"
-          : (profitRule === "NO_REINVEST" ? "獲利 100% 落袋不投入" : (profitRule === "WITHDRAW_PCT" ? `每筆獲利抽回 ${withdrawParam}%` : `目標抽回 ${fmtCash(withdrawParam)}`));
-      }
-
-      const bCntEl = document.getElementById("simBoughtCountEl");
-      if (bCntEl) bCntEl.textContent = `${boughtTrades.length} 檔 (${closedCnt}平倉・${holdingCnt}續抱)`;
-      const sCntEl = document.getElementById("simSkippedCountEl");
-      if (sCntEl) sCntEl.textContent = skippedTrades.length > 0 ? `資金不足跳過 ${skippedTrades.length} 檔 (點擊查看)` : "資金充足・無漏單";
-
-      const skipBadge = document.getElementById("simSkippedSummaryBadge");
-      const skipTbody = document.getElementById("simSkippedTableBody");
-      if (skipBadge && skipTbody) {
-        if (skippedTrades.length === 0) {
-          skipBadge.textContent = "無跳過股票";
-          skipTbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-500">起始資金充足，沒有因資金不足跳過的股票</td></tr>`;
-        } else {
-          const hypoTotal = skippedTrades.reduce((acc, x) => acc + x.hypoProfit, 0);
-          skipBadge.innerHTML = `共 ${skippedTrades.length} 檔 ｜ 若當時買進至今合計：<b class="${hypoTotal >= 0 ? 'text-rose-400' : 'text-emerald-400'}">${fmtMoney(hypoTotal)}</b>`;
-          skipTbody.innerHTML = skippedTrades.map((sk, idx) => {
-            const hCls = sk.hypoProfit >= 0 ? "text-rose-400" : "text-emerald-400";
-            const stBadge = sk.isClosed
-              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">${formatShortDateSlash(sk.sellDate)}已平倉</span>`
-              : `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px]">仍續抱中</span>`;
-            return `
-              <tr id="skip-row-${sk.code}-${idx}" onclick="openStockFromSimList('${sk.code}', 'skip-row-${sk.code}-${idx}')" class="hover:bg-slate-800/60 cursor-pointer transition">
-                <td class="py-1.5 px-1.5 text-center text-slate-400 font-bold">${idx + 1}</td>
-                <td class="py-1.5 px-2">
-                  <div class="font-bold text-white">${sk.code} ${sk.name}</div>
-                  <div class="text-[10px] text-slate-400">${formatShortDateSlash(sk.buyDate)} 錯失</div>
-                </td>
-                <td class="py-1.5 px-2 text-right">${sk.lots}張 / ${sk.buyPrice.toFixed(2)}</td>
-                <td class="py-1.5 px-2 text-right">
-                  <div class="text-amber-300">需 ${fmtCash(sk.reqCost)}</div>
-                  <div class="text-[10px] text-slate-400">當時僅餘 ${fmtCash(sk.cashAtTime)}</div>
-                </td>
-                <td class="py-1.5 px-2 text-right text-white">${sk.exitOrNowPrice.toFixed(2)}</td>
-                <td class="py-1.5 px-2 text-right font-bold ${hCls}">${fmtMoney(sk.hypoProfit)} (${sk.hypoPct >= 0 ? "+" : ""}${sk.hypoPct.toFixed(1)}%)</td>
-                <td class="py-1.5 px-2 text-center">${stBadge}</td>
-              </tr>
-            `;
-          }).join("");
-        }
-      }
-
-      const btnTbl = document.getElementById("btnToggleSimTable");
-      if (btnTbl) btnTbl.textContent = `📋 查看可買進股票明細與每筆損益（已平倉 ${boughtTrades.filter(t=>t.isClosed).length} 筆｜未平倉 ${boughtTrades.filter(t=>!t.isClosed).length} 筆）`;
-
-      const stratLabelMap = {
-        DEFAULT_20MA: 'A. 原版20MA破線',
-        SHORT_MA_TRAIL: `B. 賺達標守${document.getElementById("shortMaPeriodSelect")?.value || 10}MA`,
-        PEAK_TRAILING: `C. 高點回落${document.getElementById("peakDrawdownPctInput")?.value || 8}%`,
-        WHALE_SELL_EXIT: 'D. 高檔爆量賣出',
-        RR_LADDER: `E. 風報比1:${document.getElementById("rrBreakevenRatioInput")?.value || 1}/1:${document.getElementById("rrTier2RatioInput")?.value || 3}`,
-        AI_ADAPTIVE: 'F. 🤖AI自適應',
-        AI_POWER_90D: `G. 🧠AI買賣(${document.getElementById("aiPowerReevalDaysInput")?.value || 90}天)`
-      };
-      const stratBadge = document.getElementById("simActiveStrategyBadge");
-      if (stratBadge) stratBadge.textContent = `目前套用：${stratLabelMap[currentExitStrategy] || currentExitStrategy}`;
-      const noteEl = document.getElementById("simStatusNote");
-      if (noteEl) noteEl.textContent = frozen ? `${frozen.startDate} ～ ${frozen.endDate} AI 固定快照（不含手動庫存）｜投入 ${fmtCash(displayCapital)} → 期末淨權益 ${fmtCash(displayCapital+totalNetProfit)}｜${new Date(frozen.savedAt).toLocaleString("zh-TW")}` : `${startDate} ～ ${endDate} 即時模擬（含手動庫存）｜投入 ${fmtCash(initCapital)} → 期末淨權益 ${fmtCash(initCapital + totalNetProfit)}`;
-
-      syncSevenStrategyCardsLive16491();
-      paintManualCapitalCards();
       if (!isOfficialEngine16416 && Array.isArray(window.officialSignals16461?.items) && window.officialSignals16461.items.length) {
         const sigs = window.officialSignals16461.items.filter(sg => sg && sg.strategyKey === currentExitStrategy && sg.date <= endDate && sg.date >= startDate);
         const stMap164 = new Map(rawAllLoadedStocks.map(s => [String(s.code), s]));
@@ -7270,6 +7138,139 @@ function lineTradeAmount161(t,close=false){
           }
         }
       }
+
+      let realizedProfit = 0;
+      let unrealizedProfit = 0;
+      let holdingCostTotal = 0;
+      let holdingMarketValue = 0;
+      let closedCnt = 0, holdingCnt = 0;
+
+      boughtTrades.forEach(bt => {
+        if (bt.isClosed) {
+          realizedProfit += bt.netProfit;
+          closedCnt++;
+        } else {
+          unrealizedProfit += bt.netProfit;
+          holdingCostTotal += bt.totalCost;
+          holdingMarketValue += (bt.exitOrNowPrice * 1000 * bt.lots);
+          holdingCnt++;
+        }
+      });
+
+      const totalNetProfit = realizedProfit + unrealizedProfit;
+      const displayCapital=frozen?.initCapital??initCapital;
+      const totalRoiPct = displayCapital > 0 ? (totalNetProfit / displayCapital) * 100 : 0;
+
+      const fmtMoney = (v) => `${v >= 0 ? "+" : "-"}$${Math.abs(Math.round(v)).toLocaleString()}`;
+      const fmtCash = (v) => `$${Math.round(v).toLocaleString()}`;
+
+      const flashIfChanged = (el, key, newVal) => {
+        if (!el) return;
+        const prev = simCardPrevVal.get(key);
+        if (prev !== undefined && prev !== newVal) {
+          triggerElementFlash(el, newVal > prev ? "UP" : "DOWN");
+        }
+        simCardPrevVal.set(key, newVal);
+      };
+      const pEl = document.getElementById("simTotalProfitEl");
+      if (pEl) {
+        pEl.textContent = `${fmtMoney(totalNetProfit)} (${totalRoiPct >= 0 ? "+" : ""}${totalRoiPct.toFixed(1)}%)`;
+        pEl.className = `text-sm font-bold mt-0.5 ${totalNetProfit >= 0 ? "text-rose-400" : "text-emerald-400"}`;
+        flashIfChanged(pEl, "simTotal", Math.round(totalNetProfit));
+      }
+      const roiSub = document.getElementById("simRoiSubEl");
+      if (roiSub) roiSub.textContent = `合計 ${boughtTrades.length} 筆交易`;
+
+      const rEl = document.getElementById("simRealizedProfitEl");
+      if (rEl) {
+        rEl.textContent = fmtMoney(realizedProfit);
+        rEl.className = `text-sm font-bold mt-0.5 ${realizedProfit >= 0 ? "text-rose-400" : "text-emerald-400"}`;
+      }
+      const rSub = document.getElementById("simRealizedSubEl");
+      if (rSub) rSub.textContent = `已平倉 ${closedCnt} 檔落袋結算`;
+
+      const uEl = document.getElementById("simUnrealizedProfitEl");
+      if (uEl) {
+        uEl.textContent = fmtMoney(unrealizedProfit);
+        uEl.className = `text-sm font-bold mt-0.5 ${unrealizedProfit >= 0 ? "text-rose-400" : "text-emerald-400"}`;
+        flashIfChanged(uEl, "simUnrealized", Math.round(unrealizedProfit));
+      }
+      const uSub = document.getElementById("simUnrealizedSubEl");
+      if (uSub) uSub.textContent = `續抱中 ${holdingCnt} 檔帳面損益`;
+
+      const cashEl = document.getElementById("simAvailCashEl");
+      if (cashEl) cashEl.textContent = fmtCash(availableCash);
+      const hcEl = document.getElementById("simHoldingCostEl");
+      if (hcEl) hcEl.textContent = `持股成本 ${fmtCash(holdingCostTotal)} (市值 ${fmtCash(holdingMarketValue)})`;
+
+      const vaultEl = document.getElementById("simLockedVaultEl");
+      if (vaultEl) vaultEl.textContent = fmtCash(lockedVault);
+      const vaultRuleEl = document.getElementById("simVaultRuleEl");
+      if (vaultRuleEl) {
+        vaultRuleEl.textContent = profitRule === "REINVEST_ALL"
+          ? "複利滾存：獲利全數再投入"
+          : (profitRule === "NO_REINVEST" ? "獲利 100% 落袋不投入" : (profitRule === "WITHDRAW_PCT" ? `每筆獲利抽回 ${withdrawParam}%` : `目標抽回 ${fmtCash(withdrawParam)}`));
+      }
+
+      const bCntEl = document.getElementById("simBoughtCountEl");
+      if (bCntEl) bCntEl.textContent = `${boughtTrades.length} 檔 (${closedCnt}平倉・${holdingCnt}續抱)`;
+      const sCntEl = document.getElementById("simSkippedCountEl");
+      if (sCntEl) sCntEl.textContent = skippedTrades.length > 0 ? `資金不足跳過 ${skippedTrades.length} 檔 (點擊查看)` : "資金充足・無漏單";
+
+      const skipBadge = document.getElementById("simSkippedSummaryBadge");
+      const skipTbody = document.getElementById("simSkippedTableBody");
+      if (skipBadge && skipTbody) {
+        if (skippedTrades.length === 0) {
+          skipBadge.textContent = "無跳過股票";
+          skipTbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-500">起始資金充足，沒有因資金不足跳過的股票</td></tr>`;
+        } else {
+          const hypoTotal = skippedTrades.reduce((acc, x) => acc + x.hypoProfit, 0);
+          skipBadge.innerHTML = `共 ${skippedTrades.length} 檔 ｜ 若當時買進至今合計：<b class="${hypoTotal >= 0 ? 'text-rose-400' : 'text-emerald-400'}">${fmtMoney(hypoTotal)}</b>`;
+          skipTbody.innerHTML = skippedTrades.map((sk, idx) => {
+            const hCls = sk.hypoProfit >= 0 ? "text-rose-400" : "text-emerald-400";
+            const stBadge = sk.isClosed
+              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">${formatShortDateSlash(sk.sellDate)}已平倉</span>`
+              : `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px]">仍續抱中</span>`;
+            return `
+              <tr id="skip-row-${sk.code}-${idx}" onclick="openStockFromSimList('${sk.code}', 'skip-row-${sk.code}-${idx}')" class="hover:bg-slate-800/60 cursor-pointer transition">
+                <td class="py-1.5 px-1.5 text-center text-slate-400 font-bold">${idx + 1}</td>
+                <td class="py-1.5 px-2">
+                  <div class="font-bold text-white">${sk.code} ${sk.name}</div>
+                  <div class="text-[10px] text-slate-400">${formatShortDateSlash(sk.buyDate)} 錯失</div>
+                </td>
+                <td class="py-1.5 px-2 text-right">${sk.lots}張 / ${sk.buyPrice.toFixed(2)}</td>
+                <td class="py-1.5 px-2 text-right">
+                  <div class="text-amber-300">需 ${fmtCash(sk.reqCost)}</div>
+                  <div class="text-[10px] text-slate-400">當時僅餘 ${fmtCash(sk.cashAtTime)}</div>
+                </td>
+                <td class="py-1.5 px-2 text-right text-white">${sk.exitOrNowPrice.toFixed(2)}</td>
+                <td class="py-1.5 px-2 text-right font-bold ${hCls}">${fmtMoney(sk.hypoProfit)} (${sk.hypoPct >= 0 ? "+" : ""}${sk.hypoPct.toFixed(1)}%)</td>
+                <td class="py-1.5 px-2 text-center">${stBadge}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
+
+      const btnTbl = document.getElementById("btnToggleSimTable");
+      if (btnTbl) btnTbl.textContent = `📋 查看可買進股票明細與每筆損益（已平倉 ${boughtTrades.filter(t=>t.isClosed).length} 筆｜未平倉 ${boughtTrades.filter(t=>!t.isClosed).length} 筆）`;
+
+      const stratLabelMap = {
+        DEFAULT_20MA: 'A. 原版20MA破線',
+        SHORT_MA_TRAIL: `B. 賺達標守${document.getElementById("shortMaPeriodSelect")?.value || 10}MA`,
+        PEAK_TRAILING: `C. 高點回落${document.getElementById("peakDrawdownPctInput")?.value || 8}%`,
+        WHALE_SELL_EXIT: 'D. 高檔爆量賣出',
+        RR_LADDER: `E. 風報比1:${document.getElementById("rrBreakevenRatioInput")?.value || 1}/1:${document.getElementById("rrTier2RatioInput")?.value || 3}`,
+        AI_ADAPTIVE: 'F. 🤖AI自適應',
+        AI_POWER_90D: `G. 🧠AI買賣(${document.getElementById("aiPowerReevalDaysInput")?.value || 90}天)`
+      };
+      const stratBadge = document.getElementById("simActiveStrategyBadge");
+      if (stratBadge) stratBadge.textContent = `目前套用：${stratLabelMap[currentExitStrategy] || currentExitStrategy}`;
+      const noteEl = document.getElementById("simStatusNote");
+      if (noteEl) noteEl.textContent = frozen ? `${frozen.startDate} ～ ${frozen.endDate} AI 固定快照（不含手動庫存）｜投入 ${fmtCash(displayCapital)} → 期末淨權益 ${fmtCash(displayCapital+totalNetProfit)}｜${new Date(frozen.savedAt).toLocaleString("zh-TW")}` : `${startDate} ～ ${endDate} 即時模擬（含手動庫存）｜投入 ${fmtCash(initCapital)} → 期末淨權益 ${fmtCash(initCapital + totalNetProfit)}`;
+
+      syncSevenStrategyCardsLive16491();
+      paintManualCapitalCards();
       lastSimTradesSnapshot = numberStockTrades164(boughtTrades);
       chartSim164 = {endDate:frozen?.endDate||endDate,strategy:currentExitStrategy,bought:boughtTrades.slice(),skipped:skippedTrades.slice()};
       if(selectedStockCode && !window._markerRedraw164) window._markerRedraw164=requestAnimationFrame(()=>{window._markerRedraw164=0;refreshCapitalChart164();});
@@ -12062,7 +12063,7 @@ function renderHistoryClosed164(){
  const panel=document.getElementById('historyClosed164'),body=document.getElementById('historyClosedBody164'),wrap=document.getElementById('simTradesTableWrap');if(!panel||!body||!wrap)return;
  const hidden=wrap.classList.contains('hidden');panel.classList.toggle('hidden',hidden);if(hidden)return;
  const frozen415=frozenCapital1644();
- const source415=simTableMode==='PORTFOLIO'?lastPortComputedSnapshot:frozen415?numberStockTrades164(frozen415.boughtTrades.map(t=>({...t}))):lastSimTradesSnapshot;
+ const source415=simTableMode==='PORTFOLIO'?lastPortComputedSnapshot:(Array.isArray(lastSimTradesSnapshot)&&lastSimTradesSnapshot.length?lastSimTradesSnapshot:(frozen415?numberStockTrades164(frozen415.boughtTrades.map(t=>({...t}))):[]));
  const today=historyDate412(lineV14Day());
  const include=document.getElementById('historyIncludeToday').checked;
  const money=n=>n!=null&&Number.isFinite(Number(n))?(Number(n)<0?'−$':Number(n)>0?'+$':'$')+Math.round(Math.abs(Number(n))).toLocaleString('en-US'):'—';
@@ -12591,7 +12592,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.102';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.103';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
