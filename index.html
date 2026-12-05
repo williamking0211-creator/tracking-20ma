@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.111｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.112｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.111 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.112 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.111</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.112</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -6245,7 +6245,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       if(!winner)return;
       const money=n=>(n>=0?'+':'-')+'$'+Math.abs(n).toLocaleString();
       showProfitComparison('capital',capitalProfitWinner(winner));
-      document.getElementById('capitalWinnerName').textContent=winner.label;
+      document.getElementById('capitalWinnerName').textContent=(winner.strategyKey?getStrategyDisplayName(winner.strategyKey):String(winner.label||'').replace(/AI買賣90天/g,'AI買賣'));
       document.getElementById('capitalWinnerText164').textContent=`最佳條件：${winner.bestTag}\n淨損益：${money(winner.totalNetProfit)} ｜ 報酬率：${winner.totalRoiPct.toFixed(2)}%\n期末總權益：$${Number(winner.finalEquity||0).toLocaleString()}\n上次 AI 尋優／快取試算結果（非即時，未含手動庫存）`;
       document.getElementById('capitalWinnerLink164').onclick=()=>openAiCapitalTrades164(winner.strategyKey, true);
     }
@@ -6358,7 +6358,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       const fmtMoney = (v) => `${v >= 0 ? "+" : "-"}$${Math.abs(v).toLocaleString()}`;
       if (summary && !winner) summary.textContent="七個策略皆無成交";
       if (summary && winner) {
-        summary.textContent = `🏆 AI推薦最佳策略：${winner.label} [${winner.bestTag}] (${fmtMoney(winner.totalNetProfit)} / ${winner.totalRoiPct >= 0 ? "+" : ""}${winner.totalRoiPct.toFixed(1)}%)`;
+        summary.textContent = `🏆 AI推薦最佳策略：${winner.strategyKey ? getStrategyDisplayName(winner.strategyKey) : String(winner.label||'').replace(/AI買賣90天/g,'AI買賣')} [${winner.bestTag}] (${fmtMoney(winner.totalNetProfit)} / ${winner.totalRoiPct >= 0 ? "+" : ""}${winner.totalRoiPct.toFixed(1)}%)`;
       }
       const quick=document.getElementById('v8CapitalQuickCards');
       grid.innerHTML = results.map(r => {
@@ -6371,7 +6371,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         return `
           <div onclick="openAiCapitalTrades164('${r.strategyKey}')" class="cursor-pointer min-w-0 rounded-lg p-3 border transition ${isCur ? 'bg-purple-900/55 border-purple-400 ring-2 ring-purple-400/70' : (isWin ? 'bg-purple-900/35 border-amber-400/80 ring-1 ring-amber-400/50' : 'bg-slate-900/80 border-slate-800 hover:border-slate-600')}">
             <div class="flex flex-wrap items-center justify-between gap-1 font-bold text-slate-200">
-              <span class="break-words">${r.label}</span>
+              <span class="break-words">${r.strategyKey ? getStrategyDisplayName(r.strategyKey) : String(r.label||'').replace(/AI買賣90天/g,'AI買賣')}</span>
               ${isWin ? '<span class="px-1 py-0.2 rounded bg-amber-400 text-slate-950 text-[9px] shrink-0">🏆最大</span>' : ''}
             </div>
             <div class="text-[9.5px] text-cyan-300 font-mono mt-0.5 break-words">最佳出場：${r.bestTag}</div>
@@ -12726,7 +12726,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.111';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.112';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
