@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.106｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.107｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.106 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.107 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.106</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.107</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -4496,8 +4496,8 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     function uiEditing411(){const a=document.activeElement;return !isOfficialEngine16416&&(Date.now()<uiInteractionUntil411 || !!a?.matches('select,input[type="number"],input[type="date"],input[type="range"],input[type="search"],input[type="text"],textarea'));}
     for(const type of ['pointerdown','input','change','keydown']) document.addEventListener(type,e=>{if(e.target.closest?.('input,select,textarea,label,button,summary'))uiInteractionUntil411=Date.now()+900;},true);
     const _isTouchDev16472=()=>document.documentElement.classList.contains('mobile164')||matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-    for(const type of ['touchstart','touchmove','scroll','wheel']) window.addEventListener(type,()=>{if(_isTouchDev16472())uiInteractionUntil411=Math.max(uiInteractionUntil411,Date.now()+1800);},{passive:true,capture:true});
-    setInterval(()=>{if(fullAiBusy||capitalAiBusy||stockSync161)return;const now=Date.now();const isMob=_isTouchDev16472();const flushGap=document.hidden?5000:(isMob?Math.max(1000,perfModes163[perf163]):perfModes163[perf163]);if(wsPending162.size && now-lastFlush163 >= flushGap && !(isMob&&uiEditing411())){lastFlush163=now;const rows=[...wsPending162.values()];wsPending162.clear();applyQuoteRows162(rows);}const stratGap=isMob?15000:5000;if(dirty163&&now-lastStrategy163>=stratGap&&!document.hidden&&!uiEditing411()){dirty163=false;lastStrategy163=now;applyFiltersAndRender();}},250);
+    for(const type of ['touchstart','touchmove','scroll','wheel']) window.addEventListener(type,()=>{uiInteractionUntil411=Math.max(uiInteractionUntil411,Date.now()+(_isTouchDev16472()?1800:1200));},{passive:true,capture:true});
+    setInterval(()=>{if(fullAiBusy||capitalAiBusy||stockSync161)return;const now=Date.now();const isMob=_isTouchDev16472();const flushGap=document.hidden?5000:(isMob?Math.max(1000,perfModes163[perf163]):perfModes163[perf163]);if(wsPending162.size && now-lastFlush163 >= flushGap && !uiEditing411()){lastFlush163=now;const rows=[...wsPending162.values()];wsPending162.clear();applyQuoteRows162(rows);}const stratGap=isMob?15000:5000;if(dirty163&&now-lastStrategy163>=stratGap&&!document.hidden&&!uiEditing411()){dirty163=false;lastStrategy163=now;applyFiltersAndRender();}},250);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastStrategy163=0;});
     setInterval(()=>{if(focusedDailyQueued164&&!fullAiBusy&&!capitalAiBusy&&!isFocusedPolling){focusedDailyQueued164=false;void pollFocusedStockLivePrice(true);}},2000);
     async function pollFocusedStockLivePrice(forceDaily=false) {
@@ -4571,7 +4571,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       if (true) {
         // 全體清單每 1.5 秒自動抓輕量 /quotes，不需點擊任何股票，有跳動就自動更新並閃底！
         focusedStockTimer = setInterval(() => {
-          wsTick162();
+          if (!document.hidden && !uiEditing411()) wsTick162();
         }, 1000);
       }
     }
@@ -12093,7 +12093,7 @@ window.addEventListener('load',()=>{const b=document.getElementById('simTradesTa
 </script>
 <nav id="nav164" aria-label="手機快捷選單"><button type="button" data-go164="home">⌂ 首頁</button><button type="button" data-go164="chart">📈 K線</button><button type="button" data-go164="hold">📋 持倉</button><button type="button" data-go164="settings">⚙ 設定</button></nav><script>
 (()=>{const root=document.documentElement,select=document.getElementById('layoutSelect164'),status=document.getElementById('layoutStatus164');const mq=matchMedia('(max-width: 767px)'),coarse=matchMedia('(pointer: coarse)');let choice='auto';try{choice=localStorage.getItem('w-layout164')||'auto'}catch(e){}if(!['auto','mobile','desktop'].includes(choice))choice='auto';select.value=choice;let lastMode='';function apply(){const mobile=choice==='mobile'||(choice==='auto'&&(mq.matches||(coarse.matches&&/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent))));const mode=mobile?'mobile':'desktop';root.classList.toggle('mobile164',mobile);root.classList.toggle('desktop164',!mobile);status.textContent=mobile?'目前：手機版':'目前：電腦版';if(mode!==lastMode){lastMode=mode;requestAnimationFrame(()=>{if(typeof renderCanvasChart==='function')try{renderCanvasChart()}catch(e){}})}}select.addEventListener('change',()=>{choice=select.value;try{localStorage.setItem('w-layout164',choice)}catch(e){}apply()});mq.addEventListener('change',apply);coarse.addEventListener('change',apply);apply();
-const ids=['simTradesTableBody','stockTableBody','todayBuyBody163','todayClosedBody162','historyClosedBody164','simSkippedTableBody'];const rwdDecs=[];for(const id of ids){const body=document.getElementById(id),table=body?.closest('table');if(!table)continue;table.classList.add('rwdCards164');let raf=0;function decorate(){raf=0;if(!document.documentElement.classList.contains('mobile164'))return;const heads=[...table.querySelectorAll('thead tr:last-child th')].map(x=>x.textContent.replace(/[▼▲↕]/g,'').trim());for(const row of body.rows){if(row.cells.length!==heads.length)continue;for(let i=0;i<row.cells.length;i++){const cell=row.cells[i];if(cell.dataset.label164!==heads[i])cell.dataset.label164=heads[i];const wide=i===0||/股票|狀態|條件|原因/.test(heads[i]);if(wide){if(cell.dataset.wide164!=='1')cell.dataset.wide164='1';}else if(cell.dataset.wide164)delete cell.dataset.wide164;}}}const sched=()=>{if(document.documentElement.classList.contains('mobile164'))decorate();};const obs=new MutationObserver(sched);obs.observe(body,{childList:true});if(table.tHead)obs.observe(table.tHead,{childList:true,subtree:true});rwdDecs.push(sched);sched();}new MutationObserver(()=>{if(document.documentElement.classList.contains('mobile164'))rwdDecs.forEach(fn=>fn());}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+const ids=['simTradesTableBody','stockTableBody','todayBuyBody163','todayClosedBody162','historyClosedBody164','simSkippedTableBody'];const rwdDecs=[];for(const id of ids){const body=document.getElementById(id),table=body?.closest('table');if(!table)continue;table.classList.add('rwdCards164');let raf=0;function decorate(){raf=0;if(!document.documentElement.classList.contains('mobile164'))return;const heads=[...table.querySelectorAll('thead tr:last-child th')].map(x=>x.textContent.replace(/[▼▲↕]/g,'').trim());for(const row of body.rows){if(row.cells.length!==heads.length)continue;for(let i=0;i<row.cells.length;i++){const cell=row.cells[i];if(cell.dataset.label164!==heads[i])cell.dataset.label164=heads[i];const wide=i===0||/股票|狀態|條件|原因/.test(heads[i]);if(wide){if(cell.dataset.wide164!=='1')cell.dataset.wide164='1';}else if(cell.dataset.wide164)delete cell.dataset.wide164;}}}const sched=()=>{if(document.documentElement.classList.contains('mobile164')&&!raf)raf=requestAnimationFrame(decorate);};const obs=new MutationObserver(sched);obs.observe(body,{childList:true});if(table.tHead)obs.observe(table.tHead,{childList:true,subtree:true});rwdDecs.push(sched);sched();}new MutationObserver(()=>{if(document.documentElement.classList.contains('mobile164'))rwdDecs.forEach(fn=>fn());}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 const scroll=id=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('nav164').addEventListener('click',e=>{const key=e.target.closest('button')?.dataset.go164;if(key==='home')window.scrollTo({top:0,behavior:'smooth'});if(key==='chart')scroll('detailPanelSection');if(key==='hold'){const wrap=document.getElementById('simTradesTableWrap');if(wrap?.classList.contains('hidden'))document.getElementById('btnToggleSimTable')?.click();scroll('btnToggleSimTable')}if(key==='settings')document.getElementById('apiStatusBtn')?.click()});
 })();</script>
 <!-- === [MODULE: MOBILE_RWD_LAYOUT] === -->
@@ -12132,7 +12132,9 @@ html.mobile164 #simTradesTableBody td button{font-size:13px!important;min-height
 html.mobile164 #ohlcHud{height:180px!important}
 html.mobile164 #trackingPoolSummaryBanner table.rwdCards164{min-width:0!important}
 html.mobile164 #mobileHome164 #btnToggleSimTable{font-size:18px!important}
-</style><script>window.addEventListener('load',()=>{const b=document.getElementById('simTradesTableBody');const decorate=()=>{if(!document.documentElement.classList.contains('mobile164'))return;for(const r of b?.rows||[]){if(r.cells.length>=8){const ri=Array.prototype.indexOf.call(b.rows,r)+1;r.cells[0].dataset.rank164='#'+ri;}}};const sched=()=>{if(document.documentElement.classList.contains('mobile164'))decorate();};if(b)new MutationObserver(sched).observe(b,{childList:true});sched();});</script><style id="dense164">
+#stockTableBody tr,#simTradesTableBody tr,#historyClosedBody164 tr,#todayBuyBody163 tr,#todayClosedBody162 tr,#simSkippedTableBody tr{content-visibility:auto;contain-intrinsic-size:auto 68px}
+#tradePools,#simAiStrategyCompareBox,#manualCapitalStrategies,.overflow-x-auto{contain:layout style}
+</style><script>window.addEventListener('load',()=>{const b=document.getElementById('simTradesTableBody');let rRaf=0;const decorate=()=>{rRaf=0;if(!document.documentElement.classList.contains('mobile164'))return;let ri=0;for(const r of b?.rows||[]){ri++;if(r.cells.length>=8)r.cells[0].dataset.rank164='#'+ri;}};const sched=()=>{if(document.documentElement.classList.contains('mobile164')&&!rRaf)rRaf=requestAnimationFrame(decorate);};if(b)new MutationObserver(sched).observe(b,{childList:true});sched();});</script><style id="dense164">
 html.mobile164 #simTradesTableWrap{padding:0!important}html.mobile164 body{padding-left:4px!important;padding-right:4px!important}
 </style><style id="mobileParamsVisible164">
 html.mobile164 #capitalParams164{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
@@ -12699,7 +12701,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.106';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.107';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
