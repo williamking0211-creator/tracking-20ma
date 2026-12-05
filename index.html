@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.109｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.111｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.109 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.111 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.109</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.111</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -500,7 +500,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         </div>
       </div>
 
-      <div id="step1LockNotice16446" class="hidden mb-2 rounded-lg border border-amber-400/70 bg-amber-950/60 px-3 py-2 text-xs text-amber-200 font-semibold flex flex-wrap items-center justify-between gap-2"><span>🔒 目前為「G. 🧠 AI買賣90天」獨立模式，不使用 STEP 1 進場條件（已鎖定）。</span><span class="text-[11px] text-amber-300/90">切換回 A～F 任一策略即可解鎖勾選</span></div>
+      <div id="step1LockNotice16446" class="hidden mb-2 rounded-lg border border-amber-400/70 bg-amber-950/60 px-3 py-2 text-xs text-amber-200 font-semibold flex flex-wrap items-center justify-between gap-2"><span>🔒 目前為「G. 🧠 AI買賣」獨立模式，不使用 STEP 1 進場條件（已鎖定）。</span><span class="text-[11px] text-amber-300/90">切換回 A～F 任一策略即可解鎖勾選</span></div>
       <div id="step1Body16446" class="text-xs text-slate-300 space-y-2.5 transition-opacity">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <span class="text-[11px] text-amber-300 font-medium">• 前日收 ≤ 20MA，關鍵K站上20MA且上漲</span>
@@ -980,7 +980,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
               </span>
               <label class="inline-flex items-center gap-1.5 bg-slate-950 border border-fuchsia-500/40 rounded px-2 py-0.5">
                 <span class="text-fuchsia-300 font-semibold">滾動回測週期：每</span>
-                <input type="number" id="aiPowerReevalDaysInput" value="90" min="15" max="180" step="15" onchange="onExitStrategyChanged()"
+                <input type="number" id="aiPowerReevalDaysInput" value="90" min="5" max="180" step="5" onchange="onExitStrategyChanged()"
                        class="w-11 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-right text-amber-300 font-mono font-bold" />
                 <span class="text-fuchsia-300 font-semibold">天調整一次</span>
               </label>
@@ -1225,7 +1225,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
 </section>
             </div>
 
-<section id="capitalWinner164" hidden style="border:2px solid #facc15;border-radius:12px;padding:12px;background:#38204d;color:#fff;margin:8px 0" aria-live="polite"><b style="color:#facc15;font-size:1.15em">🏆 AI 尋優最佳策略</b><strong id="capitalWinnerName"></strong><div id="capitalWinnerText164" style="white-space:pre-line;margin:8px 0;font-weight:700"></div><div id="capitalProfitCompare" class="profitCompare" hidden></div><button type="button" id="capitalWinnerLink164" style="background:#facc15;color:#20132a;font-weight:800;padding:10px;border-radius:8px;width:100%">📋 查看可買進股票明細與每筆損益</button></section><div id="manualCapitalStrategies" class="rounded-lg border border-slate-700 p-2 space-y-2"><div class="text-xs font-bold text-amber-300">七大策略選擇（AI 快取）</div><div id="manualCapitalGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs"><button type="button" data-strategy="DEFAULT_20MA" onclick="chooseManualCapitalStrategy('DEFAULT_20MA')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>A. 原版20MA破線</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="SHORT_MA_TRAIL" onclick="chooseManualCapitalStrategy('SHORT_MA_TRAIL')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>B. 賺達標守短均</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="PEAK_TRAILING" onclick="chooseManualCapitalStrategy('PEAK_TRAILING')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>C. 高點回落停利</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="WHALE_SELL_EXIT" onclick="chooseManualCapitalStrategy('WHALE_SELL_EXIT')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>D. 高檔爆量賣出</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="RR_LADDER" onclick="chooseManualCapitalStrategy('RR_LADDER')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>E. 風報比階梯</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="AI_ADAPTIVE" onclick="chooseManualCapitalStrategy('AI_ADAPTIVE')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>F. AI自適應</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="AI_POWER_90D" onclick="chooseManualCapitalStrategy('AI_POWER_90D')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>G. AI買賣90天</b><div data-return class="font-mono text-slate-400">等待試算</div></button></div><div id="manualCapitalStatus" class="text-[10px] text-slate-400">不需要開啟 AI 尋優</div></div>
+<section id="capitalWinner164" hidden style="border:2px solid #facc15;border-radius:12px;padding:12px;background:#38204d;color:#fff;margin:8px 0" aria-live="polite"><b style="color:#facc15;font-size:1.15em">🏆 AI 尋優最佳策略</b><strong id="capitalWinnerName"></strong><div id="capitalWinnerText164" style="white-space:pre-line;margin:8px 0;font-weight:700"></div><div id="capitalProfitCompare" class="profitCompare" hidden></div><button type="button" id="capitalWinnerLink164" style="background:#facc15;color:#20132a;font-weight:800;padding:10px;border-radius:8px;width:100%">📋 查看可買進股票明細與每筆損益</button></section><div id="manualCapitalStrategies" class="rounded-lg border border-slate-700 p-2 space-y-2"><div class="text-xs font-bold text-amber-300">七大策略選擇（AI 快取）</div><div id="manualCapitalGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs"><button type="button" data-strategy="DEFAULT_20MA" onclick="chooseManualCapitalStrategy('DEFAULT_20MA')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>A. 原版20MA破線</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="SHORT_MA_TRAIL" onclick="chooseManualCapitalStrategy('SHORT_MA_TRAIL')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>B. 賺達標守短均</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="PEAK_TRAILING" onclick="chooseManualCapitalStrategy('PEAK_TRAILING')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>C. 高點回落停利</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="WHALE_SELL_EXIT" onclick="chooseManualCapitalStrategy('WHALE_SELL_EXIT')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>D. 高檔爆量賣出</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="RR_LADDER" onclick="chooseManualCapitalStrategy('RR_LADDER')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>E. 風報比階梯</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="AI_ADAPTIVE" onclick="chooseManualCapitalStrategy('AI_ADAPTIVE')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>F. AI自適應</b><div data-return class="font-mono text-slate-400">等待試算</div></button><button type="button" data-strategy="AI_POWER_90D" onclick="chooseManualCapitalStrategy('AI_POWER_90D')" class="rounded border border-slate-700 bg-slate-900 p-2 text-left min-w-0 break-words"><b>G. AI買賣</b><div data-return class="font-mono text-slate-400">等待試算</div></button></div><div id="manualCapitalStatus" class="text-[10px] text-slate-400">不需要開啟 AI 尋優</div></div>
             <!-- 🤖 AI 實戰資金六大策略收益對比結果 -->
             <div id="simAiStrategyCompareBox" class="hidden bg-purple-950/30 border border-purple-500/45 rounded-lg p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -2655,7 +2655,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       const rawInitStop = parseFloat(document.getElementById("initStopBufferPctInput")?.value ?? "2.0");
       const initStopBufferPct = isNaN(rawInitStop) ? 2.0 : Math.min(15, Math.max(0, rawInitStop));
       const entryLimitUpStopAtLow = document.getElementById("chkEntryLimitUpStopAtLow")?.checked ?? true;
-      const aiPowerReevalDays = Math.max(15, Math.min(180, parseInt(document.getElementById("aiPowerReevalDaysInput")?.value || "90", 10) || 90));
+      const aiPowerReevalDays = Math.max(5, Math.min(180, parseInt(document.getElementById("aiPowerReevalDaysInput")?.value || "90", 10) || 90));
       const aiPowerMaxStopPct = Math.max(2, Math.min(15, parseFloat(document.getElementById("aiPowerMaxStopPctInput")?.value || "6") || 6));
       const rawAtrM = document.getElementById("aiPowerAtrMultSelect")?.value;
       const aiPowerAtrMult = rawAtrM === undefined ? 1.5 : Math.max(0, Math.min(4, parseFloat(rawAtrM) || 0));
@@ -3522,7 +3522,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         { key: 'WHALE_SELL_EXIT', label: 'D. 高檔爆量賣出' },
         { key: 'RR_LADDER', label: `E. 風報比1:${document.getElementById("rrBreakevenRatioInput")?.value || 1}/1:${document.getElementById("rrTier2RatioInput")?.value || 3}` },
         { key: 'AI_ADAPTIVE', label: 'F. 🤖AI自適應' },
-        { key: 'AI_POWER_90D', label: 'G. 🧠AI買賣90天' }
+        { key: 'AI_POWER_90D', label: 'G. 🧠AI買賣' }
       ];
 
       const useTimeStop = document.getElementById("chkTimeStop")?.checked || false;
@@ -6139,7 +6139,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         'WHALE_SELL_EXIT': 'D. 高檔爆量賣出',
         'RR_LADDER': 'E. 風報比階梯',
         'AI_ADAPTIVE': 'F. 🤖AI自適應',
-        'AI_POWER_90D': 'G. 🧠AI買賣90天'
+        'AI_POWER_90D': 'G. 🧠AI買賣'
       };
       return m[strategyKey] || strategyKey;
     }
@@ -6504,7 +6504,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         { key: 'WHALE_SELL_EXIT', label: 'D. 高檔爆量賣出' },
         { key: 'RR_LADDER', label: 'E. 風報比階梯' },
         { key: 'AI_ADAPTIVE', label: 'F. 🤖AI自適應' },
-        { key: 'AI_POWER_90D', label: 'G. 🧠AI買賣90天' }
+        { key: 'AI_POWER_90D', label: 'G. 🧠AI買賣' }
       ];
 
       _aiCapitalBestParamsMap = {};
@@ -12726,7 +12726,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.109';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.111';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
