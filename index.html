@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.108｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.109｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.108 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.109 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.108</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.109</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -4280,24 +4280,38 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       return mins >= (9 * 60) && mins <= (13 * 60 + 35);
     }
 
-    function quoteStyle16486(code, price) {
+    function quoteStyle16486(code, price, onDate = '') {
       const p = Number(price || 0);
-      if (!(p > 0)) return { cls: 'text-slate-200 font-bold', limit: '' };
+      if (!(p > 0)) return { cls: 'text-slate-200 font-bold', limit: '', pct: null, pctText: '', pctBadge: '' };
       const st = (typeof rawAllLoadedStocks !== 'undefined' ? rawAllLoadedStocks : []).find(x => String(x.code) === String(code));
-      if (!st) return { cls: 'text-slate-200 font-bold', limit: '' };
+      if (!st) return { cls: 'text-slate-200 font-bold', limit: '', pct: null, pctText: '', pctBadge: '' };
       let prev = Number(st.yestClose || 0);
+      const targetD = String(onDate || '').slice(0, 10);
       if (Array.isArray(st.realBars) && st.realBars.length >= 2) {
-        const lastB = st.realBars[st.realBars.length - 1];
-        const latestD = st.latestTradeDate || '';
-        prev = (lastB.date === latestD || lastB.date === '今日') ? Number(st.realBars[st.realBars.length - 2].close || prev) : Number(lastB.close || prev);
+        if (targetD && targetD < (st.latestTradeDate || '')) {
+          let prevB = null;
+          for (const b of st.realBars) {
+            const bd = b.date === '今日' ? (st.latestTradeDate || '') : String(b.date || '').slice(0, 10);
+            if (bd && bd < targetD) prevB = b;
+          }
+          prev = prevB ? Number(prevB.close || 0) : 0;
+        } else {
+          const lastB = st.realBars[st.realBars.length - 1];
+          const latestD = st.latestTradeDate || '';
+          prev = (lastB.date === latestD || lastB.date === '今日') ? Number(st.realBars[st.realBars.length - 2].close || prev) : Number(lastB.close || prev);
+        }
       }
-      if (!(prev > 0)) return { cls: 'text-slate-200 font-bold', limit: '' };
+      if (!(prev > 0)) return { cls: 'text-slate-200 font-bold', limit: '', pct: null, pctText: '', pctBadge: '' };
+      const pct = ((p - prev) / prev) * 100;
+      const pctText = (pct > 0.005 ? '+' : '') + pct.toFixed(2) + '%';
+      const pctCls = pct > 0.005 ? 'text-rose-400' : (pct < -0.005 ? 'text-emerald-400' : 'text-slate-400');
       const lim = (typeof checkLimitUpDown === 'function') ? checkLimitUpDown(p, prev) : (st.todayLimitType || '');
-      if (lim === 'LIMIT_UP') return { cls: 'inline-block bg-rose-600 text-white font-bold px-1.5 py-0.5 rounded shadow', limit: 'LIMIT_UP' };
-      if (lim === 'LIMIT_DOWN') return { cls: 'inline-block bg-emerald-600 text-white font-bold px-1.5 py-0.5 rounded shadow', limit: 'LIMIT_DOWN' };
-      if (p > prev + 0.0001) return { cls: 'text-rose-400 font-bold', limit: 'UP' };
-      if (p < prev - 0.0001) return { cls: 'text-emerald-400 font-bold', limit: 'DOWN' };
-      return { cls: 'text-slate-200 font-bold', limit: 'FLAT' };
+      const pctBadge = `<span class="ml-1 text-[10px] font-semibold ${lim === 'LIMIT_UP' ? 'text-rose-300' : (lim === 'LIMIT_DOWN' ? 'text-emerald-300' : pctCls)}">${pctText}</span>`;
+      if (lim === 'LIMIT_UP') return { cls: 'inline-block bg-rose-600 text-white font-bold px-1.5 py-0.5 rounded shadow', limit: 'LIMIT_UP', pct, pctText, pctBadge };
+      if (lim === 'LIMIT_DOWN') return { cls: 'inline-block bg-emerald-600 text-white font-bold px-1.5 py-0.5 rounded shadow', limit: 'LIMIT_DOWN', pct, pctText, pctBadge };
+      if (p > prev + 0.0001) return { cls: 'text-rose-400 font-bold', limit: 'UP', pct, pctText, pctBadge };
+      if (p < prev - 0.0001) return { cls: 'text-emerald-400 font-bold', limit: 'DOWN', pct, pctText, pctBadge };
+      return { cls: 'text-slate-200 font-bold', limit: 'FLAT', pct, pctText, pctBadge };
     }
     function getTickFlashAttr(code) {
       const st = priceTickState.get(code);
@@ -5126,7 +5140,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
               <td class="py-1.5 px-2 text-right" onclick="event.stopPropagation()">
                 ${pt.isClosed
                   ? `<input type="number" value="${pt.curP}" min="0.01" step="0.05" onchange="updatePortfolioField('${pt.id}', 'exitOrNowPrice', this.value)" class="bg-slate-900 border border-emerald-600/60 rounded px-1 py-0.5 text-[10px] text-emerald-300 w-16 text-right" />`
-                  : `<span class="${quoteStyle16486(pt.code, pt.curP).cls}" ${getTickFlashAttr(pt.code)}>${pt.curP.toFixed(2)}</span>`
+                  : (() => { const qs = quoteStyle16486(pt.code, pt.curP); return `<span class="${qs.cls}" ${getTickFlashAttr(pt.code)}>${pt.curP.toFixed(2)}</span>${qs.pctBadge}`; })()
                 }
               </td>
               <td class="py-1.5 px-2 text-right" onclick="event.stopPropagation()">
@@ -5184,7 +5198,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
               <div class="font-bold text-white">${bt.code} ${bt.name}｜${tradeOrdinal164(bt)}</div>
             </td>
             <td class="py-1.5 px-2 whitespace-nowrap">${bDateSlash}${bTime ? ' ' + bTime : ''} / ${bt.buyPrice.toFixed(2)}</td>
-            <td class="py-1.5 px-2 text-right whitespace-nowrap" ${getTickFlashAttr(bt.code)}><span class="${quoteStyle16486(bt.code, curPriceStr).cls}">${curPriceStr}</span></td>
+            <td class="py-1.5 px-2 text-right whitespace-nowrap" ${getTickFlashAttr(bt.code)}>${(() => { const qs = quoteStyle16486(bt.code, curPriceStr, bt.isClosed ? bt.sellDate : ''); return `<span class="${qs.cls}">${curPriceStr}</span>${qs.pctBadge}`; })()}</td>
             <td class="py-1.5 px-2 text-right">${bt.lots}</td>
             <td class="py-1.5 px-2 text-right font-bold ${pCls}">${fmtMoney(bt.netProfit)}</td>
             <td class="py-1.5 px-2 text-right font-bold ${pCls}">${pctVal >= 0 ? '+' : ''}${pctVal.toFixed(2)}%</td>
@@ -7340,7 +7354,7 @@ function lineTradeAmount161(t,close=false){
                   <div class="text-amber-300">需 ${fmtCash(sk.reqCost)}</div>
                   <div class="text-[10px] text-slate-400">當時僅餘 ${fmtCash(sk.cashAtTime)}</div>
                 </td>
-                <td class="py-1.5 px-2 text-right text-white">${sk.exitOrNowPrice.toFixed(2)}</td>
+                <td class="py-1.5 px-2 text-right whitespace-nowrap">${(() => { const qs = quoteStyle16486(sk.code, sk.exitOrNowPrice, sk.isClosed ? sk.sellDate : ''); return `<span class="${qs.cls}">${sk.exitOrNowPrice.toFixed(2)}</span>${qs.pctBadge}`; })()}</td>
                 <td class="py-1.5 px-2 text-right font-bold ${hCls}">${fmtMoney(sk.hypoProfit)} (${sk.hypoPct >= 0 ? "+" : ""}${sk.hypoPct.toFixed(1)}%)</td>
                 <td class="py-1.5 px-2 text-center">${stBadge}</td>
               </tr>
@@ -8947,7 +8961,7 @@ function lineTradeAmount161(t,close=false){
           return `<tr onclick="selectStock('${item.code}', false, 'POOL')" class="cursor-pointer hover:bg-slate-800/70 transition">
             <td class="py-2 px-2.5 font-bold text-white">${item.code} ${item.name||''}<div class="text-[10px] text-slate-400 font-normal">關鍵K日：${item.keyDate||'—'}</div></td>
             <td class="py-2 px-1.5 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${isBuy?'bg-rose-500/20 text-rose-300 border border-rose-500/40':'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">${isBuy?'買進確認K':'賣出確認K'}</span></td>
-            <td class="py-2 px-1.5 text-right font-mono font-bold text-amber-300">${Number(curPx).toFixed(2)}</td>
+            <td class="py-2 px-1.5 text-right font-mono whitespace-nowrap">${(() => { const qs = quoteStyle16486(item.code, curPx); return `<span class="${qs.cls}">${Number(curPx).toFixed(2)}</span>${qs.pctBadge}`; })()}</td>
             <td class="py-2 px-1.5 text-right font-mono text-sky-300">${isBuy?'高 ':'低 '}${Number(targetPx||0).toFixed(2)}</td>
             <td class="py-2 px-1.5 text-right font-mono text-purple-300">${item.gapPct1320!=null?Number(item.gapPct1320).toFixed(2)+'%':'—'}</td>
             <td class="py-2 px-2.5 text-xs text-slate-200">${stLabel}</td>
@@ -9036,7 +9050,8 @@ function lineTradeAmount161(t,close=false){
           const ptsColor = t.profitPoints > 0 ? "text-rose-400" : (t.profitPoints < 0 ? "text-emerald-400" : "text-slate-300");
           const profitMoney = Math.round(t.profitPoints * 1000);
 
-          let priceDisplayHtml = `<div class="text-white font-bold">${exitOrNowP.toFixed(2)}</div>`;
+          const _pnlQs164 = quoteStyle16486(s.code, exitOrNowP, t.isClosed ? t.sellDate : '');
+          let priceDisplayHtml = `<div><span class="${_pnlQs164.cls}">${exitOrNowP.toFixed(2)}</span>${_pnlQs164.pctBadge}</div>`;
           if (!t.isClosed && s.todayLimitType === 'LIMIT_UP') {
             priceDisplayHtml = `<span class="inline-block bg-rose-600 text-white font-bold px-1.5 py-0.5 rounded text-[11px]">▲漲停 ${exitOrNowP.toFixed(2)}</span>`;
           } else if (!t.isClosed && s.todayLimitType === 'LIMIT_DOWN') {
@@ -12077,7 +12092,7 @@ window.addEventListener('load',()=>{
 <script>
 let poolFold162=false;
 function setPoolFold162(v){poolFold162=!!v;document.getElementById('stockPoolPanel')?.classList.toggle('poolFolded162',poolFold162);const b=document.getElementById('poolFoldBtn162');if(b){b.textContent=poolFold162?'+ 展開':'− 收合';b.setAttribute('aria-expanded',String(!poolFold162));}}
-function renderTodayClosed162(){const body=document.getElementById('todayClosedBody162'), summary=document.getElementById('todayClosedSummary162'), panel=document.getElementById('todayClosed162');if(!body||!summary||!panel)return;panel.classList.toggle('hidden',document.getElementById('simTradesTableWrap').classList.contains('hidden'));const day=lineV14Day(), rows=(simTableMode==='PORTFOLIO'?lastPortComputedSnapshot:lastSimTradesSnapshot).filter(t=>t.isClosed&&t.sellDate===day);const cash=n=>Number.isFinite(Number(n))?'$'+Math.round(Number(n)).toLocaleString('en-US'):'—';summary.textContent=`｜${rows.length} 筆・${rows.reduce((n,t)=>n+(Number(t.lots)||0),0)} 張・淨損益 ${cash(rows.reduce((n,t)=>n+(Number(t.netProfit)||0),0))}`;body.replaceChildren();for(const t of rows){const tr=body.insertRow();const days=t.holdingDays??(t.buyDate?Math.max(1,Math.round((Date.parse(t.sellDate)-Date.parse(t.buyDate))/86400000)+1)+' 日曆日':'—');const values=[t.code+' '+t.name+'｜'+tradeOrdinal164(t),String(t.buyDate||'').replace(/-/g,'/')+' / '+t.buyPrice,String(t.sellDate||'').replace(/-/g,'/')+' / '+(t.curP??t.exitOrNowPrice),t.lots,cash(t.netProfit),Number.isFinite(t.netPct)?t.netPct.toFixed(2)+'%':'—',typeof days==='number'?days+' 交易日':days,t.exitReason||t.customRuleText||'已平倉',t.totalCost==null?'—':cash(t.totalCost)];values.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v??'—';if(i===4||i===5)td.style.color=t.netProfit>=0?'#fb7185':'#34d399';});tr.cells[0].style.cursor='pointer';tr.dataset.stockCode164=t.code;tr.id=`todayclosed164-${t.code}-${rows.indexOf(t)}`;tr.onclick=()=>openStockFromSimList(t.code,tr.id);}if(!rows.length){const td=body.insertRow().insertCell();td.colSpan=9;td.textContent='今日尚無平倉交易';}if(typeof window.decorateVol411==='function')window.decorateVol411();}
+function renderTodayClosed162(){const body=document.getElementById('todayClosedBody162'), summary=document.getElementById('todayClosedSummary162'), panel=document.getElementById('todayClosed162');if(!body||!summary||!panel)return;panel.classList.toggle('hidden',document.getElementById('simTradesTableWrap').classList.contains('hidden'));const day=lineV14Day(), rows=(simTableMode==='PORTFOLIO'?lastPortComputedSnapshot:lastSimTradesSnapshot).filter(t=>t.isClosed&&t.sellDate===day);const cash=n=>Number.isFinite(Number(n))?'$'+Math.round(Number(n)).toLocaleString('en-US'):'—';summary.textContent=`｜${rows.length} 筆・${rows.reduce((n,t)=>n+(Number(t.lots)||0),0)} 張・淨損益 ${cash(rows.reduce((n,t)=>n+(Number(t.netProfit)||0),0))}`;body.replaceChildren();for(const t of rows){const tr=body.insertRow();const days=t.holdingDays??(t.buyDate?Math.max(1,Math.round((Date.parse(t.sellDate)-Date.parse(t.buyDate))/86400000)+1)+' 日曆日':'—');const values=[t.code+' '+t.name+'｜'+tradeOrdinal164(t),String(t.buyDate||'').replace(/-/g,'/')+' / '+t.buyPrice,String(t.sellDate||'').replace(/-/g,'/')+' / '+(t.curP??t.exitOrNowPrice),t.lots,cash(t.netProfit),Number.isFinite(t.netPct)?t.netPct.toFixed(2)+'%':'—',typeof days==='number'?days+' 交易日':days,t.exitReason||t.customRuleText||'已平倉',t.totalCost==null?'—':cash(t.totalCost)];values.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v??'—';if(i===2&&typeof quoteStyle16486==='function'){const pVal=t.curP??t.exitOrNowPrice;const qs=quoteStyle16486(t.code,pVal,t.sellDate||'');td.innerHTML=`${String(t.sellDate||'').replace(/-/g,'/')} / <span class="${qs.cls}">${pVal??'—'}</span>${qs.pctBadge}`;}if(i===4||i===5)td.style.color=t.netProfit>=0?'#fb7185':'#34d399';});tr.cells[0].style.cursor='pointer';tr.dataset.stockCode164=t.code;tr.id=`todayclosed164-${t.code}-${rows.indexOf(t)}`;tr.onclick=()=>openStockFromSimList(t.code,tr.id);}if(!rows.length){const td=body.insertRow().insertCell();td.colSpan=9;td.textContent='今日尚無平倉交易';}if(typeof window.decorateVol411==='function')window.decorateVol411();}
 
 function todayBuyRows163(rows,day){return (rows||[]).filter(t=>String(t.buyDate||'').slice(0,10)===day);}
 function poolSummaryText(rows) {
@@ -12095,7 +12110,7 @@ function renderTodayBuy163(){
  const rows = todayBuyRows163(source, lineV14Day());
  const cash=n=>n!=null&&Number.isFinite(Number(n))?'$'+Math.round(Number(n)).toLocaleString('en-US'):'—';
  summary.textContent = poolSummaryText(rows);
- body.replaceChildren(); rows.forEach((t,i)=>{const tr=body.insertRow();const btTime=typeof resolveBuyTime16454==='function'?resolveBuyTime16454(t):(t.buyTime||'時間未記錄');const vals=[`${t.code} ${t.name||''}｜${tradeOrdinal164(t)}`,`${String(t.buyDate||'').replace(/-/g,'/')} ${btTime||'時間未記錄'}`,t.buyPrice,t.lots,t.curP??t.exitOrNowPrice??'—',cash(t.netProfit),Number.isFinite(t.netPct)?t.netPct.toFixed(2)+'%':'—',t.entryReason||t.buyReason||'—',t.isClosed?'已平倉':'續抱中',cash(t.totalCost)];vals.forEach((v,j)=>{const td=tr.insertCell();td.textContent=v??'—';if(j===4&&typeof quoteStyle16486==='function'){const qs=quoteStyle16486(t.code,v);td.innerHTML=`<span class="${qs.cls}">${v??'—'}</span>`;}if((j===5||j===6)&&Number.isFinite(t.netProfit))td.style.color=t.netProfit>=0?'#fb7185':'#34d399';});tr.cells[0].style.cursor='pointer';tr.dataset.stockCode164=t.code;tr.id=`todaybuy164-${t.code}-${i}`;tr.onclick=()=>openStockFromSimList(t.code,tr.id);});
+ body.replaceChildren(); rows.forEach((t,i)=>{const tr=body.insertRow();const btTime=typeof resolveBuyTime16454==='function'?resolveBuyTime16454(t):(t.buyTime||'時間未記錄');const vals=[`${t.code} ${t.name||''}｜${tradeOrdinal164(t)}`,`${String(t.buyDate||'').replace(/-/g,'/')} ${btTime||'時間未記錄'}`,t.buyPrice,t.lots,t.curP??t.exitOrNowPrice??'—',cash(t.netProfit),Number.isFinite(t.netPct)?t.netPct.toFixed(2)+'%':'—',t.entryReason||t.buyReason||'—',t.isClosed?'已平倉':'續抱中',cash(t.totalCost)];vals.forEach((v,j)=>{const td=tr.insertCell();td.textContent=v??'—';if(j===4&&typeof quoteStyle16486==='function'){const qs=quoteStyle16486(t.code,v);td.innerHTML=`<span class="${qs.cls}">${v??'—'}</span>${qs.pctBadge}`;}if((j===5||j===6)&&Number.isFinite(t.netProfit))td.style.color=t.netProfit>=0?'#fb7185':'#34d399';});tr.cells[0].style.cursor='pointer';tr.dataset.stockCode164=t.code;tr.id=`todaybuy164-${t.code}-${i}`;tr.onclick=()=>openStockFromSimList(t.code,tr.id);});
  if(!rows.length){const td=body.insertRow().insertCell();td.colSpan=10;td.textContent='今日尚無買進交易';}
  if(typeof window.decorateVol411==='function')window.decorateVol411();
 }
@@ -12203,7 +12218,7 @@ function renderHistoryClosed164(){
  document.getElementById('historyStats164').textContent=`符合 ${rows.length} 筆｜獲利 ${wins} 筆｜虧損 ${losses} 筆｜持平 ${rows.length-wins-losses} 筆｜勝率 ${rows.length?(wins/rows.length*100).toFixed(1):'0.0'}%｜交易本金合計 ${money(cost)}｜本金加權報酬率 ${cost>0?(net/cost*100).toFixed(2)+'%':'—'}`;
  body.replaceChildren();
  const num=v=>v!=null&&Number.isFinite(Number(v))?Number(v).toFixed(2):'—';
- rows.slice(0,historyLimit164).forEach(t=>{const tr=body.insertRow();tr.id=`history164-${t.code}-${t.seq}`;tr.dataset.stockCode164=t.code;const vals=[rows.indexOf(t)+1,t.stock,money(t.netProfit),t.pct==null?'—':num(t.pct)+'%',dateOnly164(t.buyDate),num(t.buyPrice),dateOnly164(t.sellDate),num(t.sellPrice),t.holdingDays,t.totalCost==null?'—':'$'+Math.round(Number(t.totalCost)).toLocaleString('en-US'),t.entryVolumeLots==null?'—':t.entryVolumeLots.toLocaleString('zh-TW',{maximumFractionDigits:2}),Number.isFinite(t.volumeBasis16418)?t.volumeBasis16418.toLocaleString('zh-TW',{maximumFractionDigits:2}):'—',t.realTradeNo164,t.lots,t.reason];vals.forEach((v,j)=>{const td=tr.insertCell();td.textContent=v??'—';td.dataset.label164=historyCols164[j][1];if(['stock','reason'].includes(historyCols164[j][0]))td.dataset.wide164='1';if(['entryVolumeLots','volumeBasis16418'].includes(historyCols164[j][0])){td.style.color='#7dd3fc';if(historyCols164[j][0]==='volumeBasis16418'&&preCfg1642.mode!=='all')td.title=smartBasisName16418()+'（本次套用依據）';};if(['netProfit','pct'].includes(historyCols164[j][0]))td.style.color=Number(t.netProfit)>0?'#fb7185':Number(t.netProfit)<0?'#34d399':'#cbd5e1';});tr.cells[1].style.cursor='pointer';tr.cells[1].onclick=()=>openStockFromSimList(t.code,tr.id);});
+ rows.slice(0,historyLimit164).forEach(t=>{const tr=body.insertRow();tr.id=`history164-${t.code}-${t.seq}`;tr.dataset.stockCode164=t.code;const vals=[rows.indexOf(t)+1,t.stock,money(t.netProfit),t.pct==null?'—':num(t.pct)+'%',dateOnly164(t.buyDate),num(t.buyPrice),dateOnly164(t.sellDate),num(t.sellPrice),t.holdingDays,t.totalCost==null?'—':'$'+Math.round(Number(t.totalCost)).toLocaleString('en-US'),t.entryVolumeLots==null?'—':t.entryVolumeLots.toLocaleString('zh-TW',{maximumFractionDigits:2}),Number.isFinite(t.volumeBasis16418)?t.volumeBasis16418.toLocaleString('zh-TW',{maximumFractionDigits:2}):'—',t.realTradeNo164,t.lots,t.reason];vals.forEach((v,j)=>{const td=tr.insertCell();td.textContent=v??'—';if(j===7&&typeof quoteStyle16486==='function'){const qs=quoteStyle16486(t.code,t.sellPrice,dateOnly164(t.sellDate));td.innerHTML=`<span class="${qs.cls}">${v??'—'}</span>${qs.pctBadge}`;}td.dataset.label164=historyCols164[j][1];if(['stock','reason'].includes(historyCols164[j][0]))td.dataset.wide164='1';if(['entryVolumeLots','volumeBasis16418'].includes(historyCols164[j][0])){td.style.color='#7dd3fc';if(historyCols164[j][0]==='volumeBasis16418'&&preCfg1642.mode!=='all')td.title=smartBasisName16418()+'（本次套用依據）';};if(['netProfit','pct'].includes(historyCols164[j][0]))td.style.color=Number(t.netProfit)>0?'#fb7185':Number(t.netProfit)<0?'#34d399':'#cbd5e1';});tr.cells[1].style.cursor='pointer';tr.cells[1].onclick=()=>openStockFromSimList(t.code,tr.id);});
  if(!rows.length){const td=body.insertRow().insertCell();td.colSpan=historyCols164.length;td.textContent='沒有符合條件的歷史平倉交易';}
  document.getElementById('historyMore164').classList.toggle('hidden',rows.length<=historyLimit164);
 }
@@ -12711,7 +12726,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.108';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.109';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
