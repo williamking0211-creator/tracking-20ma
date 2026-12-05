@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.112｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.113｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.112 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.113 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.112</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.113</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -2011,7 +2011,8 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         aiPowerReevalDays: document.getElementById("aiPowerReevalDaysInput")?.value || "90",
         aiPowerMaxStopPct: document.getElementById("aiPowerMaxStopPctInput")?.value || "6",
         aiPowerAtrMult: document.getElementById("aiPowerAtrMultSelect")?.value ?? "1.5",
-        chkShowAiPowerMarkers: document.getElementById("chkShowAiPowerMarkers")?.checked ?? true
+        chkShowAiPowerMarkers: document.getElementById("chkShowAiPowerMarkers")?.checked ?? true,
+        savedAtMs: Date.now()
       };
       safeSetStorage(USER_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
       safeSetStorage("whale_bubble_mult_threshold", String(bubbleMultThreshold));
@@ -2188,7 +2189,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
 
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("apiUrlInput").value = apiUrl;
-      if(!location.pathname.endsWith('/monitor161.html')){loadUserSettingsFromStorage();loadUserPortfolioFromStorage();restore151();}
+      if(!location.pathname.endsWith('/monitor161.html')){loadUserSettingsFromStorage();loadUserPortfolioFromStorage();let _usMs164=0;try{const _us=JSON.parse(safeGetStorage(USER_SETTINGS_STORAGE_KEY,'null'));_usMs164=Number(_us?.savedAtMs||0);}catch(_){}let _v151Ms164=0;try{const _v151=JSON.parse(localStorage.getItem(key151)||'null');_v151Ms164=Number(_v151?.savedAt)||0;}catch(_){}if(!_usMs164||_v151Ms164>_usMs164)restore151();}
       const slider = document.getElementById("bubbleMultSlider");
       if (slider) {
         slider.value = bubbleMultThreshold;
@@ -6672,7 +6673,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     }
 
 
-const dev15Ids=["simVolumeMode164","simVolumeBasis164","simVolumeLow164","simVolumeHigh164","chkMa20Up", "chkSolidRedK", "chkGainRange", "minGainInput", "maxGainInput", "volOperatorSelect", "volThresholdInput", "chkTimeStop", "timeStopDaysInput", "globalExitConfirmMode", "initStopBufferPctInput", "chkEntryLimitUpStopAtLow", "shortMaTriggerPctInput", "shortMaPeriodSelect", "shortMaModeSelect", "breakevenTriggerPctInput", "peakTrailTriggerPctInput", "peakDrawdownPctInput", "whaleTriggerPctInput", "whaleSellMultInput", "rrBreakevenRatioInput", "rrBreakevenBufferPctInput", "rrTier2RatioInput", "rrTier2ActionSelect", "rrLockRatioInput", "rrTrailMaSelect", "rrMaConfirmModeSelect", "aiPowerReevalDaysInput", "simInitCapitalInput", "simStartDateInput", "simEndDateInput", "simLotModeSelect", "simPerStockBudgetInput", "simProfitRuleSelect", "simWithdrawValInput", "simIncludeFeesChk", "simPrioritySelect", "simTrimTopWinnersSelect", "lineEnabled", "lineBUY", "linePROFIT", "lineLOSS", "lineKEY", "lineREPORT"]; const dev15Keys=["DEFAULT_20MA", "SHORT_MA_TRAIL", "PEAK_TRAILING", "WHALE_SELL_EXIT", "RR_LADDER", "AI_ADAPTIVE", "AI_POWER_90D"];
+const dev15Ids=["simVolumeMode164","simVolumeBasis164","simVolumeLow164","simVolumeHigh164","chkMa20Up", "chkSolidRedK", "chkGainRange", "minGainInput", "maxGainInput", "volOperatorSelect", "volThresholdInput", "chkTimeStop", "timeStopDaysInput", "globalExitConfirmMode", "initStopBufferPctInput", "chkEntryLimitUpStopAtLow", "shortMaTriggerPctInput", "shortMaPeriodSelect", "shortMaModeSelect", "breakevenTriggerPctInput", "peakTrailTriggerPctInput", "peakDrawdownPctInput", "whaleTriggerPctInput", "whaleSellMultInput", "rrBreakevenRatioInput", "rrBreakevenBufferPctInput", "rrTier2RatioInput", "rrTier2ActionSelect", "rrLockRatioInput", "rrTrailMaSelect", "rrMaConfirmModeSelect", "aiPowerReevalDaysInput", "aiPowerMaxStopPctInput", "aiPowerAtrMultSelect", "simInitCapitalInput", "simStartDateInput", "simEndDateInput", "simLotModeSelect", "simPerStockBudgetInput", "simProfitRuleSelect", "simWithdrawValInput", "simIncludeFeesChk", "simPrioritySelect", "simTrimTopWinnersSelect", "lineEnabled", "lineBUY", "linePROFIT", "lineLOSS", "lineKEY", "lineREPORT"]; const dev15Keys=["DEFAULT_20MA", "SHORT_MA_TRAIL", "PEAK_TRAILING", "WHALE_SELL_EXIT", "RR_LADDER", "AI_ADAPTIVE", "AI_POWER_90D"];
 const isOfficialEngine16416=location.pathname.endsWith('/monitor161.html');
 let dev15Token='',dev15Base='',dev15Monitor=false,dev15Rev=0,dev15Profile=null;
 
@@ -12726,7 +12727,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.112';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.113';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
