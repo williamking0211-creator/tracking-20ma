@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.107｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.108｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.107 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.108 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.107</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.108</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -1074,7 +1074,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
             <div id="capitalParams164" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
               <label class="flex flex-col gap-1 bg-slate-900/90 border border-slate-800 rounded p-1.5">
                 <span class="text-[10px] text-slate-400">起始資金 (元)</span>
-                <input type="number" id="simInitCapitalInput" value="1000000" min="10000" step="50000" oninput="capitalFrozen1644=false;runPortfolioCapitalSimulation()" onchange="capitalFrozen1644=false;runPortfolioCapitalSimulation()"
+                <input type="number" id="simInitCapitalInput" value="1000000" min="10000" step="50000" oninput="capitalFrozen1644=false;runPortfolioCapitalSimulation()" onchange="capitalFrozen1644=false;scheduleSimRecalc164()"
                        class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-amber-300 font-mono font-bold focus:outline-none focus:border-amber-500" />
               </label>
 
@@ -1091,7 +1091,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
 
               <div class="flex flex-col gap-1 bg-slate-900/90 border border-slate-800 rounded p-1.5 min-w-0">
                 <span class="text-[10px] text-slate-400">單檔買進方式</span>
-                <select id="simLotModeSelect" onchange="capitalFrozen1644=false;runPortfolioCapitalSimulation()"
+                <select id="simLotModeSelect" onchange="capitalFrozen1644=false;scheduleSimRecalc164()"
                         class="w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-white font-semibold focus:outline-none">
                   <option value="LOTS_1" selected>每檔買 1 張</option>
                   <option value="LOTS_2">每檔買 2 張</option>
@@ -1105,21 +1105,21 @@ html:not(.mobile164) #historyClosed164 td:last-child{
                   <option value="LOTS_10">每檔買 10 張</option>
                   <option value="BUDGET_CAP">單檔上限買整張</option>
                 </select>
-                <input type="number" id="simPerStockBudgetInput" value="250000" min="50000" step="50000" oninput="capitalFrozen1644=false;runPortfolioCapitalSimulation()" onchange="capitalFrozen1644=false;runPortfolioCapitalSimulation()"
+                <input type="number" id="simPerStockBudgetInput" value="250000" min="50000" step="50000" oninput="capitalFrozen1644=false;runPortfolioCapitalSimulation()" onchange="capitalFrozen1644=false;scheduleSimRecalc164()"
                        class="hidden w-full bg-slate-950 border border-emerald-500/40 rounded px-2 py-0.5 text-emerald-300 font-mono text-right text-[11px] focus:outline-none" placeholder="單檔上限金額(元)" title="單檔最多投入金額" />
               </div>
 
               <div class="flex flex-col gap-1 bg-slate-900/90 border border-slate-800 rounded p-1.5">
                 <span class="text-[10px] text-slate-400">賺到的錢怎麼處理？</span>
                 <div class="flex items-center gap-1">
-                  <select id="simProfitRuleSelect" onchange="capitalFrozen1644=false;runPortfolioCapitalSimulation()"
+                  <select id="simProfitRuleSelect" onchange="capitalFrozen1644=false;scheduleSimRecalc164()"
                           class="flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-cyan-300 font-semibold focus:outline-none">
                     <option value="REINVEST_ALL" selected>全部繼續投入 (複利)</option>
                     <option value="NO_REINVEST">賺的錢全部不投入 (落袋)</option>
                     <option value="WITHDRAW_PCT">每筆獲利抽回固定 %</option>
                     <option value="WITHDRAW_AMOUNT">抽回指定金額不投入</option>
                   </select>
-                  <input type="number" id="simWithdrawValInput" value="50" min="0" step="10" oninput="capitalFrozen1644=false;runPortfolioCapitalSimulation()" onchange="capitalFrozen1644=false;runPortfolioCapitalSimulation()"
+                  <input type="number" id="simWithdrawValInput" value="50" min="0" step="10" oninput="capitalFrozen1644=false;runPortfolioCapitalSimulation()" onchange="capitalFrozen1644=false;scheduleSimRecalc164()"
                          class="hidden w-20 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-amber-300 font-mono text-right focus:outline-none" />
                 </div>
               </div>
@@ -1128,12 +1128,12 @@ html:not(.mobile164) #historyClosed164 td:last-child{
             <div id="capitalOptions164" class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 px-0.5">
               <div class="flex flex-wrap items-center gap-3">
                 <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                  <input type="checkbox" id="simIncludeFeesChk" checked onchange="capitalFrozen1644=false;runPortfolioCapitalSimulation()" class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0" />
+                  <input type="checkbox" id="simIncludeFeesChk" checked onchange="capitalFrozen1644=false;scheduleSimRecalc164()" class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0" />
                   <span>計入台股手續費(0.1425%×6折) ＋ 賣出證交稅(0.3%)</span>
                 </label>
                 <label class="inline-flex items-center gap-1 select-none text-amber-200">
                   <span>同日多檔優先順序：</span>
-                  <select id="simPrioritySelect" autocomplete="off" onchange="capitalFrozen1644=false;saveUserSettingsToStorage(false);runPortfolioCapitalSimulation()"
+                  <select id="simPrioritySelect" autocomplete="off" onchange="capitalFrozen1644=false;saveUserSettingsToStorage(false);scheduleSimRecalc164()"
                           class="bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-amber-300 font-semibold text-[10px] focus:outline-none">
                     <option value="HIGH_PRICE" selected>高價股優先</option>
                     <option value="HIGH_PRICE_ICT">高價為主＋ICT/SMC流動性優先</option>
@@ -1717,7 +1717,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       <div id="chartContainer" style="height: 540px;" class="relative bg-[#080c14] border-x border-b border-slate-800 rounded-b-xl overflow-hidden flex flex-col">
         <!-- 支援手機「長按」拖拉移動的懸浮圖例 -->
         <div id="floatingLegend" style="top: 8px; left: 10px;" title="電腦可直接拖曳；手機長按 0.35 秒即可抓住移動位置"
-             class="absolute z-20 flex flex-wrap items-center gap-2 text-[10px] text-slate-300 bg-slate-900/90 backdrop-blur-sm border border-slate-700/90 hover:border-blue-400/70 shadow-lg px-2.5 py-1 rounded-md transition-transform">
+             class="absolute z-20 flex flex-wrap items-center gap-2 text-[10px] text-slate-300 bg-slate-900/95 border border-slate-700/90 hover:border-blue-400/70 shadow-lg px-2.5 py-1 rounded-md transition-transform">
           <span class="text-slate-400 font-bold pr-0.5">⋮⋮(長按移動)</span>
           <span class="flex items-center gap-1 font-medium text-pink-300"><span class="w-2.5 h-2.5 rounded-full bg-pink-400/40 border border-pink-300/70 inline-block"></span>大戶買泡泡(內定倍數/張數/金額/均價)</span>
           <span class="flex items-center gap-1 font-medium text-amber-300">★連續大戶買均價</span>
@@ -2150,27 +2150,23 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       } catch (e) {}
     }
 
+    let _step1Timer164 = 0;
     function onStep1SettingChanged() {
       syncStep1ControlsUI();
       saveUserSettingsToStorage(false);
-      applyFiltersAndRender();
-      renderStrategyComparisonSummary(getCurrentFilterOptions());
-      runPortfolioCapitalSimulation();
-      const chkAiCap = document.getElementById("chkAiCapitalOpt");
-      if (chkAiCap && chkAiCap.checked) {
-        /* V16.1: keep saved AI result */
-      }
-      if (selectedStockCode) {
-        const cur = rawAllLoadedStocks.find(s => s.code === selectedStockCode);
-        if (cur) updateDetailPanel(cur, false);
-        else if (window._lastCustomInspectedStock && window._lastCustomInspectedStock.code === selectedStockCode) {
+      if (_step1Timer164) clearTimeout(_step1Timer164);
+      _step1Timer164 = setTimeout(() => {
+        _step1Timer164 = 0;
+        applyFiltersAndRender();
+        renderStrategyComparisonSummary(getCurrentFilterOptions());
+        if (selectedStockCode && !rawAllLoadedStocks.some(s => s.code === selectedStockCode) && window._lastCustomInspectedStock?.code === selectedStockCode) {
           const customS = window._lastCustomInspectedStock;
           const lc = evaluateStockTrackingLifecycle(customS, getCurrentFilterOptions());
           customS.trackingInfo = lc.activeOrTodayExit;
           customS.closedBreakdownInfo = lc.closedBreakdown;
           updateDetailPanel(customS, false);
         }
-      }
+      }, 16);
     }
 
     function syncAiPowerMarkersToggle(checked) {
@@ -3489,9 +3485,12 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       const manualCapChk = document.getElementById('chkAiCapitalOpt');
       if (manualCapChk && manualCapChk.checked) { manualCapChk.checked = false; toggleAiCapitalStrategyOptimizer(); }
       saveUserSettingsToStorage(false);
-      applyFiltersAndRender();
-      renderStrategyComparisonSummary(getCurrentFilterOptions());
-      runPortfolioCapitalSimulation();
+      if (window._exitChgTimer164) clearTimeout(window._exitChgTimer164);
+      window._exitChgTimer164 = setTimeout(() => {
+        window._exitChgTimer164 = 0;
+        applyFiltersAndRender();
+        renderStrategyComparisonSummary(getCurrentFilterOptions());
+      }, 16);
       if (selectedStockCode) {
         const cur = rawAllLoadedStocks.find(s => s.code === selectedStockCode);
         if (cur) updateDetailPanel(cur, false);
@@ -4386,7 +4385,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         const rows = await res.json();
         if (fullAiBusy || capitalAiBusy) return;
         if (!Array.isArray(rows) || rows.length === 0) return;
-
+        if (uiEditing411()) {
+          for (const r of rows) if (r && r.c) wsPending162.set(r.c, r);
+          return;
+        }
         applyQuoteRows162(rows);
       } catch (e) {} finally {
         isAllQuotesPolling = false;
@@ -4494,7 +4496,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     }
     let uiInteractionUntil411=0;
     function uiEditing411(){const a=document.activeElement;return !isOfficialEngine16416&&(Date.now()<uiInteractionUntil411 || !!a?.matches('select,input[type="number"],input[type="date"],input[type="range"],input[type="search"],input[type="text"],textarea'));}
-    for(const type of ['pointerdown','input','change','keydown']) document.addEventListener(type,e=>{if(e.target.closest?.('input,select,textarea,label,button,summary'))uiInteractionUntil411=Date.now()+900;},true);
+    for(const type of ['pointerdown','focusin','input','change','keydown']) document.addEventListener(type,e=>{const el=e.target.closest?.('input,select,textarea,label,button,summary');if(el)uiInteractionUntil411=Date.now()+(el.tagName==='SELECT'?6000:1200);},true);
     const _isTouchDev16472=()=>document.documentElement.classList.contains('mobile164')||matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     for(const type of ['touchstart','touchmove','scroll','wheel']) window.addEventListener(type,()=>{uiInteractionUntil411=Math.max(uiInteractionUntil411,Date.now()+(_isTouchDev16472()?1800:1200));},{passive:true,capture:true});
     setInterval(()=>{if(fullAiBusy||capitalAiBusy||stockSync161)return;const now=Date.now();const isMob=_isTouchDev16472();const flushGap=document.hidden?5000:(isMob?Math.max(1000,perfModes163[perf163]):perfModes163[perf163]);if(wsPending162.size && now-lastFlush163 >= flushGap && !uiEditing411()){lastFlush163=now;const rows=[...wsPending162.values()];wsPending162.clear();applyQuoteRows162(rows);}const stratGap=isMob?15000:5000;if(dirty163&&now-lastStrategy163>=stratGap&&!document.hidden&&!uiEditing411()){dirty163=false;lastStrategy163=now;applyFiltersAndRender();}},250);
@@ -6980,6 +6982,14 @@ function lineTradeAmount161(t,close=false){
       };
     }
     // === [MODULE: CAPITAL_SIMULATION] ===
+    let _simRecalcTimer164 = 0;
+    function scheduleSimRecalc164() {
+      if (_simRecalcTimer164) clearTimeout(_simRecalcTimer164);
+      _simRecalcTimer164 = setTimeout(() => {
+        _simRecalcTimer164 = 0;
+        runPortfolioCapitalSimulation();
+      }, 16);
+    }
     function runPortfolioCapitalSimulation() {
       scheduleManualCapitalCards();
       const capInput = document.getElementById("simInitCapitalInput");
@@ -12701,7 +12711,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.107';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.108';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
