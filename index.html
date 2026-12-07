@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.114｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.117｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.114 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.117 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.114</span></h2><p>登入、策略發布、LINE 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.117</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -1197,11 +1197,11 @@ html:not(.mobile164) #historyClosed164 td:last-child{
               <div class="flex flex-wrap items-center gap-2">
                 <span id="simTrimmedInfoBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded bg-rose-950/60 border border-rose-500/40 text-rose-200"></span>
                 <span id="simStatusNote" class="font-mono text-slate-300"></span>
-              </div><section id="lineNotifyPanel" class="linePanel420" style="display:none" aria-label="LINE 交易通知">
-  <div class="line420Head"><strong>📨 LINE 交易通知</strong><span class="line420Muted">只有正式發布的策略會產生通知</span></div>
+              </div><section id="lineNotifyPanel" class="linePanel420" style="display:none" aria-label="TG 交易通知">
+  <div class="line420Head"><strong>📨 TG 交易通知</strong><span class="line420Muted">只有正式發布的策略會產生通知</span></div>
     <section class="dev420Card" aria-label="策略發布">
-      <h3>LINE 正式策略</h3>
-      <div id="officialChoiceStatus1645" class="dev420StrategyStatus" aria-live="polite">目前實戰選擇與 LINE 已發布策略，請登入後核對。</div>
+      <h3>TG 正式策略</h3>
+      <div id="officialChoiceStatus1645" class="dev420StrategyStatus" aria-live="polite">目前實戰選擇與 TG 已發布策略，請登入後核對。</div>
       <p class="dev420Hint">僅發布成功才變更正式策略；單純讀取不會覆蓋實戰選擇。</p>
       <div id="dev151Actions" style="display:none!important" class="dev420Buttons"><button type="button" class="dev420Publish" onclick="dev15Publish()">發布為正式策略</button><button type="button" onclick="sendStrategyToFriends(this)">發送目前策略給全體好友</button><button type="button" onclick="dev15Pull(true)">讀取正式策略</button><button type="button" onclick="dev15Logout()">登出</button></div>
     <p id="strategyBroadcastStatus" role="status"></p></section>
@@ -1213,14 +1213,14 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     <label><input type="checkbox" id="lineKEY" checked>關鍵K</label>
     <label><input type="checkbox" id="lineREPORT" checked>13:45報告</label>
   </div>
-  <div class="line420Actions"><label class="line420Mode">通知對象 <select id="line155Mode"><option value="personal">僅本人</option><option value="broadcast" selected>全體好友</option></select></label><button type="button" onclick="line155Save()">儲存通知對象</button><button type="button" class="line420Test" onclick="lineTestV14()">測試 LINE</button><button type="button" class="line420Test" style="background:#0369a1;border-color:#38bdf8" onclick="tgTest16463()">測試 TG</button><button type="button" onclick="monitorStatus164()">檢查 LINE 狀態</button><span id="line155Status" class="line420ModeStatus">尚未讀取</span></div>
-  <details class="line420Details"><summary>查看 LINE 通知及監控狀態</summary><p id="lineStatus">等待通知測試</p><p id="monitorStatus164">尚未讀取後台狀態</p></details>
+  <div class="line420Actions"><label class="line420Mode">通知對象 <select id="line155Mode"><option value="personal">僅本人</option><option value="broadcast" selected>全體好友</option></select></label><button type="button" onclick="line155Save()">儲存通知對象</button><button type="button" class="line420Test" style="background:#0369a1;border-color:#38bdf8" onclick="tgTest16463()">測試 TG</button><button type="button" onclick="monitorStatus164()">檢查 TG 狀態</button><span id="line155Status" class="line420ModeStatus">尚未讀取</span></div>
+  <details class="line420Details"><summary>查看 TG 通知及監控狀態</summary><p id="lineStatus">等待通知測試</p><p id="monitorStatus164">尚未讀取後台狀態</p></details>
   <div id="lineTodayLogBox16450" style="margin-top:6px;padding:10px;border-radius:8px;border:1px solid #1e3a5f;background:#0a1526;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-      <strong style="color:#6ee7b7;font-size:13px;">📋 今日已發送 LINE 通知紀錄 <span id="lineTodayCount16450" style="color:#cbd5e1;font-weight:600;">（登入後自動載入）</span></strong>
+      <strong style="color:#6ee7b7;font-size:13px;">📋 今日已發送 TG 通知紀錄 <span id="lineTodayCount16450" style="color:#cbd5e1;font-weight:600;">（登入後自動載入）</span></strong>
       <button type="button" onclick="loadTodayLineLogs16450()" style="background:#1e3a5f;color:#e2e8f0;border:1px solid #3b82f6;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">🔄 重新整理今日紀錄</button>
     </div>
-    <div id="lineTodayList16450" style="max-height:240px;overflow:auto;display:grid;gap:6px;font-size:12px;color:#cbd5e1;">登入後將自動顯示今天發出的 LINE 通知訊息。</div>
+    <div id="lineTodayList16450" style="max-height:240px;overflow:auto;display:grid;gap:6px;font-size:12px;color:#cbd5e1;">登入後將自動顯示今天發出的 TG 通知訊息。</div>
   </div>
 </section>
             </div>
@@ -2155,6 +2155,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     function onStep1SettingChanged() {
       syncStep1ControlsUI();
       saveUserSettingsToStorage(false);
+      if (typeof paintOfficial1645 === 'function') paintOfficial1645();
       if (_step1Timer164) clearTimeout(_step1Timer164);
       _step1Timer164 = setTimeout(() => {
         _step1Timer164 = 0;
@@ -2176,6 +2177,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       if (c1) c1.checked = !!checked;
       if (c2) c2.checked = !!checked;
       saveUserSettingsToStorage(false);
+      if (typeof paintOfficial1645 === 'function') paintOfficial1645();
       renderCanvasChart();
       if (chartState.bars.length > 0) {
         updateHudDisplay(chartState.bars[chartState.bars.length - 1], chartState.bars.length >= 2 ? chartState.bars[chartState.bars.length - 2] : null);
@@ -5462,7 +5464,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         const validSp = Number.isFinite(sp) && sp > 0 ? sp : 0;
         let openRule = '';
         if (!tr.isClosed) {
-          const detailDesc = p?.sellRule?.planDesc && p?.lastBar ? p.sellRule.planDesc(p.lastBar) : (tr.aiSellRule || p?.sellRule?.name || (tr.exitReason && !['等待AI賣點','期末續抱','LINE訊號續抱'].includes(tr.exitReason) ? tr.exitReason : ''));
+          const detailDesc = p?.sellRule?.planDesc && p?.lastBar ? p.sellRule.planDesc(p.lastBar) : (tr.aiSellRule || p?.sellRule?.name || (tr.exitReason && !['等待AI賣點','期末續抱','TG訊號續抱'].includes(tr.exitReason) ? tr.exitReason : ''));
           const stopCond = validSp > 0 ? `收盤≤${validSp.toFixed(2)}停損` : '';
           openRule = [stopCond, detailDesc].filter(Boolean).join('；或 ');
         }
@@ -6680,7 +6682,7 @@ let dev15Token='',dev15Base='',dev15Monitor=false,dev15Rev=0,dev15Profile=null;
 const key151='w-personal-strategy-v151';
 function saved151Exists(){try{return !!localStorage.getItem(key151);}catch(e){return false;}}
 function freeze151(){for(const id of ['chkAiAutoFullStep1','chkAiCapitalOpt']){const e=document.getElementById(id);if(e)e.checked=false;} _aiFullStep1ModeActive=false;window._skipNextAiCapOptInSim=true;}
-function save151(){if(fullAiBusy||capitalAiBusy){showToast('請等待 AI 尋優完成','warn');return;}const a=dev15Capture();for(const k of Object.keys(a.fields))if(k.startsWith('line'))delete a.fields[k];for(const id of ['chkShowBubbles','chkShowDeduct','autoSyncCheckbox','pnlDateBasisSelect','pnlStartDateInput','pnlEndDateInput','chkShowAiPowerMarkers']){const e=document.getElementById(id);if(e)a.fields[id]=e.type==='checkbox'?e.checked:e.value;}a.filter=currentFilter;a.bubble=bubbleMultThreshold;a.savedAt=Date.now();try{localStorage.setItem(key151,JSON.stringify(a));}catch(e){showToast('儲存失敗：瀏覽器空間不足或禁止儲存','error');return;}freeze151();document.getElementById('savedSettingsBadge').textContent='💾 已儲存 '+new Date(a.savedAt).toLocaleString('zh-TW');applyFiltersAndRender();showToast('個人策略已儲存；不會變更正式 LINE 策略');const badge=document.getElementById("savedSettingsBadge");badge.classList.add("v161saved");setTimeout(()=>badge.classList.remove("v161saved"),3000);}
+function save151(){if(fullAiBusy||capitalAiBusy){showToast('請等待 AI 尋優完成','warn');return;}const a=dev15Capture();for(const k of Object.keys(a.fields))if(k.startsWith('line'))delete a.fields[k];for(const id of ['chkShowBubbles','chkShowDeduct','autoSyncCheckbox','pnlDateBasisSelect','pnlStartDateInput','pnlEndDateInput','chkShowAiPowerMarkers']){const e=document.getElementById(id);if(e)a.fields[id]=e.type==='checkbox'?e.checked:e.value;}a.filter=currentFilter;a.bubble=bubbleMultThreshold;a.savedAt=Date.now();try{localStorage.setItem(key151,JSON.stringify(a));}catch(e){showToast('儲存失敗：瀏覽器空間不足或禁止儲存','error');return;}freeze151();document.getElementById('savedSettingsBadge').textContent='💾 已儲存 '+new Date(a.savedAt).toLocaleString('zh-TW');applyFiltersAndRender();showToast('個人策略已儲存；不會變更正式 TG 策略');const badge=document.getElementById("savedSettingsBadge");badge.classList.add("v161saved");setTimeout(()=>badge.classList.remove("v161saved"),3000);}
 function restore151(){try{const a=JSON.parse(localStorage.getItem(key151)||'null');if(!a||!dev15Keys.includes(a.strategy))return;if(a.fields&&a.fields.simPrioritySelect&&a.fields.simPrioritySelect!=='HIGH_PRICE'&&!localStorage.getItem('w_prio_migrated_16484')){a.fields.simPrioritySelect='HIGH_PRICE';localStorage.setItem(key151,JSON.stringify(a));localStorage.setItem('w_prio_migrated_16484','1');}else if(!localStorage.getItem('w_prio_migrated_16484')){localStorage.setItem('w_prio_migrated_16484','1');}currentExitStrategy=a.strategy;for(const [id,v] of Object.entries(a.fields||{})){if(id.startsWith('line'))continue;const e=document.getElementById(id);if(e){if(e.type==='checkbox')e.checked=!!v;else e.value=v;}}document.querySelectorAll('.sim-sector-chk').forEach(e=>e.checked=(a.sectors||[]).includes(e.value));syncSectorCheckboxes('sim-sector-chk','step1-sector-chk');simManualCloseMap=a.manual||{};if(['ALL','BREAKOUT','CONSOLIDATE','TRACKING','BREAKDOWN'].includes(a.filter)){currentFilter=a.filter;document.querySelectorAll('.filter-card').forEach(e=>{const active=e.id==='tab-'+currentFilter;e.classList.toggle('border-2',active);e.classList.toggle('border-blue-500',active);e.classList.toggle('border',!active);e.classList.toggle('border-slate-800',!active);});}if(Number.isFinite(a.bubble))bubbleMultThreshold=a.bubble;freeze151();document.getElementById('savedSettingsBadge').textContent='💾 已儲存 '+new Date(a.savedAt).toLocaleString('zh-TW');}catch(e){console.warn('個人設定還原失敗',e);}}
 function toggle152(id,b){const e=document.getElementById(id);const show=e.type==='password';e.type=show?'text':'password';b.textContent=show?'隱藏':'顯示 👁';b.setAttribute('aria-pressed',String(show));}
 function visibility151(ok){const b=document.getElementById('devModeIndicator164');if(b){b.classList.toggle('devModeActive164',!!ok);b.setAttribute('aria-pressed',String(!!ok));b.textContent=ok?'🔓 開發者模式 ON':'🔐 開發者登入';b.title=ok?(dev15Monitor?'已登入：本機監控':'已登入：遠端控制'):'一般使用者模式';}updateManualToolbar161();for(const id of ['lineNotifyPanel','dev151Actions','dev151Credentials'])document.getElementById(id).style.setProperty('display',ok?(id==='dev151Credentials'?'grid':'flex'):'none','important');}
@@ -6689,17 +6691,35 @@ async function change151(){const ids=['dev151NewUser','dev151Old','dev151New','d
 const aiOfficialKey164='w-ai-official-choice-v1645';
 const aiOfficialCapitalIds164=new Set(['simInitCapitalInput','simStartDateInput','simEndDateInput','simLotModeSelect','simPerStockBudgetInput','simProfitRuleSelect','simWithdrawValInput','simIncludeFeesChk','simTrimTopWinnersSelect']);
 let pendingOfficial1645=null;try{const v=JSON.parse(localStorage.getItem(aiOfficialKey164)||'null');if(v&&dev15Keys.includes(v.strategy))pendingOfficial1645=v;}catch(e){}
+function fmtOfficialParams164(prof){
+ if(!prof||!prof.fields)return '';
+ const f=prof.fields,parts=[];
+ if(prof.strategy==='AI_POWER_90D')parts.push(`${f.aiPowerReevalDaysInput||'90'}天/上限${f.aiPowerMaxStopPctInput||'6'}%/${f.aiPowerAtrMultSelect==='0'?'固定':(f.aiPowerAtrMultSelect||'1.5')+'×ATR'}`);
+ parts.push(`停損${f.initStopBufferPctInput??'2'}%`);
+ parts.push(f.chkTimeStop?`時損${f.timeStopDaysInput||'15'}天`:'無時損');
+ if(f.smartFilter48){try{const sf=JSON.parse(f.smartFilter48);parts.push(sf.mode==='all'?'量不限':`量${sf.mode==='min'?'≥'+sf.lo:(sf.mode==='lt'?'<'+sf.lo:(sf.mode==='max'?'≤'+sf.lo:sf.lo+'~'+sf.hi))}`);if(sf.priceLo||sf.priceHi)parts.push(`價${sf.priceLo||0}~${sf.priceHi||'∞'}`);}catch(_){}}
+ const pMap={HIGH_PRICE:'高價',HIGH_PRICE_ICT:'高價+ICT',ICT_HIGH_PRICE:'ICT+高價',VOL_RATIO:'量比',GAIN_PCT:'漲幅',LOW_PRICE:'低價'};
+ parts.push(pMap[f.simPrioritySelect||'HIGH_PRICE']||f.simPrioritySelect||'高價');
+ return parts.join('｜');
+}
 function paintOfficial1645(){
  const el=document.getElementById('officialChoiceStatus1645');if(!el)return;
- const a=pendingOfficial1645?.strategy,b=dev15Profile?.strategy;
+ let curProf=null;try{curProf=typeof officialChoice164==='function'?officialChoice164():null;}catch(_){curProf=pendingOfficial1645;}
+ if(!curProf)curProf=pendingOfficial1645;
+ const a=curProf?.strategy,b=dev15Profile?.strategy;
  const diff=!!a&&!!b&&a!==b;
- let msg='實戰選擇：'+(a?getStrategyDisplayName(a):'尚未選擇')+' ｜ LINE 後台正式：'+(b?getStrategyDisplayName(b)+' · v'+dev15Rev:'尚未讀取');
- if(officialSyncState16419==='syncing')msg+=' ｜ 正在同步並核對後台…';
- else if(officialSyncState16419==='login')msg+=' ｜ 尚未同步：請先登入開發者';
- else if(officialSyncState16419==='error')msg+=' ｜ ⚠ 同步失敗，正式策略仍以後台為準';
- else if(diff)msg+=' ｜ ⚠ 目前選擇尚未發布';
- else if(a&&b&&a===b)msg+=' ｜ ✓ 策略一致';
- el.textContent=msg;
+ const paramDiff=!!curProf&&!!dev15Profile&&a===b&&!sameOfficialProfile16419(curProf,dev15Profile);
+ const aInfo=a?(getStrategyDisplayName(a)+(curProf?.fields?`（${fmtOfficialParams164(curProf)}）`:'')):'尚未選擇';
+ const bInfo=b?(getStrategyDisplayName(b)+' · v'+dev15Rev+(dev15Profile?.fields?`（${fmtOfficialParams164(dev15Profile)}）`:'')):'尚未讀取';
+ let status='';
+ if(officialSyncState16419==='syncing')status='正在同步並核對後台…';
+ else if(officialSyncState16419==='login')status='尚未同步：請先登入開發者';
+ else if(officialSyncState16419==='error')status='⚠ 同步失敗，正式策略仍以後台為準';
+ else if(diff)status='⚠ 目前選擇尚未發布';
+ else if(paramDiff)status='⚠ 策略相同但參數不同（請按「發布為正式策略」）';
+ else if(a&&b&&a===b)status='✓ 策略與參數完全一致';
+ el.style.whiteSpace='pre-line';
+ el.textContent=`實戰目前：${aInfo}\n後台正式：${bInfo}${status?'\n狀態：'+status:''}`;
 }
 function rememberAiOfficial164(key){const a=dev15Capture();if(a.strategy!==key)return;pendingOfficial1645=JSON.parse(JSON.stringify(a));try{localStorage.setItem(aiOfficialKey164,JSON.stringify(pendingOfficial1645));}catch(e){showToast('實戰策略已留於記憶體，永久儲存失敗','error');}paintOfficial1645();}
 
@@ -6739,11 +6759,11 @@ function scheduleOfficialSync16419(key){
        dev15Profile=checked.profile;dev15Rev=checked.rev||0;
        if(ticket!==officialSyncTicket16419){officialSyncState16419='syncing';paintOfficial1645();return;}
        officialSyncState16419='idle';paintOfficial1645();
-       dev15Status('✅ 已同步 LINE 正式策略：'+getStrategyDisplayName(key)+' · v'+dev15Rev);
+       dev15Status('✅ 已同步 TG 正式策略：'+getStrategyDisplayName(key)+' · v'+dev15Rev);
      }catch(e){
        if(tokenAtStart!==dev15Token||ticket!==officialSyncTicket16419)return;
        officialSyncState16419='error';paintOfficial1645();
-       dev15Status('❌ LINE 正式策略同步失敗：'+e.message+'；請核對後台，或手動按「發布目前策略至 LINE」');
+       dev15Status('❌ TG 正式策略同步失敗：'+e.message+'；請核對後台，或手動按「發布目前策略至 TG」');
      }
    });
  },350);
@@ -6757,7 +6777,7 @@ const dev15Status=t=>{document.getElementById('dev15Status').textContent=t;paint
 function dev15Capture(){const fields={};for(const id of dev15Ids){const e=document.getElementById(id);if(e)fields[id]=e.type==='checkbox'?e.checked:e.value;}Object.assign(fields,{simVolumeMode164:volume164.mode,simVolumeBasis164:volume164.basis,simVolumeLow164:String(volume164.lo),simVolumeHigh164:String(volume164.hi),smartFilter48:JSON.stringify(preCfg1642)});return {strategy:currentExitStrategy,fields,sectors:getSelectedSimSectors(),manual:simManualCloseMap};}
 async function dev15Req(route,body){const r=await fetch(dev15Base+'/dev15/'+route,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+dev15Token},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok){const x=await r.json().catch(()=>({}));throw Error(x.error||('HTTP '+r.status));}return r.json();}
 async function dev153LocalLogin(){const r=await fetch('http://127.0.0.1:3105/local-monitor',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
-async function dev15Login(local){try{dev15Base=local?'http://127.0.0.1:3000':new URL(apiUrl).origin;if(!local&&!dev15Base.startsWith('https://')&&!/^http:\/\/(localhost|127\.0\.0\.1):3000$/.test(dev15Base))throw Error('請使用 HTTPS API');const pass=document.getElementById('dev15Password');const r=local?await dev153LocalLogin():await dev15Req('login',{user:document.getElementById('dev15User').value.trim(),password:pass.value,monitor:false});pass.value='';dev15Token=r.token;dev15Monitor=r.monitor;visibility151(true);await line155Load();await loadTodayLineLogs16450();dev15Rev=0;dev15Profile=null;await dev15Pull(false);dev15Status((local?'本機監控登入':'遠端登入')+'成功；可在實戰資金模擬點選 A～G 自動同步 LINE');if(officialSessionChoice16419&&pendingOfficial1645?.strategy===officialSessionChoice16419&&currentExitStrategy===officialSessionChoice16419)scheduleOfficialSync16419(officialSessionChoice16419);}catch(e){dev15Status(e.message==='HTTP 401'?'登入失敗：帳號或密碼不符。忘記密碼請在本機執行 reset_dev15.cjs。':e.message==='HTTP 429'?'後台仍為舊版本，請更新 V15.3。':'登入失敗：'+e.message);}}
+async function dev15Login(local){try{dev15Base=local?'http://127.0.0.1:3000':new URL(apiUrl).origin;if(!local&&!dev15Base.startsWith('https://')&&!/^http:\/\/(localhost|127\.0\.0\.1):3000$/.test(dev15Base))throw Error('請使用 HTTPS API');const pass=document.getElementById('dev15Password');const r=local?await dev153LocalLogin():await dev15Req('login',{user:document.getElementById('dev15User').value.trim(),password:pass.value,monitor:false});pass.value='';dev15Token=r.token;dev15Monitor=r.monitor;visibility151(true);await line155Load();await loadTodayLineLogs16450();dev15Rev=0;dev15Profile=null;await dev15Pull(false);dev15Status((local?'本機監控登入':'遠端登入')+'成功；可在實戰資金模擬點選 A～G 自動同步 TG');if(officialSessionChoice16419&&pendingOfficial1645?.strategy===officialSessionChoice16419&&currentExitStrategy===officialSessionChoice16419)scheduleOfficialSync16419(officialSessionChoice16419);}catch(e){dev15Status(e.message==='HTTP 401'?'登入失敗：帳號或密碼不符。忘記密碼請在本機執行 reset_dev15.cjs。':e.message==='HTTP 429'?'後台仍為舊版本，請更新 V15.3。':'登入失敗：'+e.message);}}
 async function sendStrategyToFriends(button){
   const status=document.getElementById('strategyBroadcastStatus');
   button.disabled=true;
@@ -6766,7 +6786,7 @@ async function sendStrategyToFriends(button){
     if(fullAiBusy||capitalAiBusy||preRun1642)throw Error('請等待策略運算完成');
     const choice=officialChoice164();
     const name=getStrategyDisplayName(choice.strategy);
-    if(!confirm('發布「'+name+'」並傳送策略通知給 LINE 官方帳號全體好友？'))return;
+    if(!confirm('發布「'+name+'」並傳送策略通知給 TG 通知對象？'))return;
     status.textContent='正在核對正式策略…';
     const selectionStillMatches=()=>sameOfficialProfile16419(choice,officialChoice164());
     clearTimeout(officialSyncTimer16419);
@@ -6776,16 +6796,44 @@ async function sendStrategyToFriends(button){
     if(!selectionStillMatches())throw Error('選擇已變更，請確認後重新發送');
     const published=sameOfficialProfile16419(choice,current.profile)?current:await dev15Req('profile',choice);
     if(!selectionStillMatches())throw Error('選擇已變更，請確認後重新發送');
-    status.textContent='正在送交 LINE…';
+    status.textContent='正在送交 TG…';
     await dev15Req('strategy-announcement',{rev:published.rev,strategy:choice.strategy});await loadTodayLineLogs16450();
-    status.textContent='LINE 已受理全體好友通知：'+name+' · v'+published.rev;
+    status.textContent='TG 已受理通知：'+name+' · v'+published.rev;
     await dev15Pull(false);
   }catch(e){status.textContent='群發未確認：'+e.message;}
   finally{button.disabled=false;}
 }
-async function dev15Publish(){const button=document.querySelector('[onclick="dev15Publish()"]');try{if(!dev15Token)throw Error('請先登入');if(fullAiBusy||capitalAiBusy||preRun1642)throw Error('請等待 AI／篩選完成');const choice=officialChoice164();if(!confirm('發布實戰選擇 '+getStrategyDisplayName(choice.strategy)+' 至正式 LINE 監控？發布本身不會直接群發；後台會依正式策略檢查當日訊號。'))return;if(button)button.disabled=true;const r=await dev15Req('profile',choice);const verified=await dev15Pull(true);if(!verified||verified.rev!==r.rev||verified.profile?.strategy!==choice.strategy||JSON.stringify(verified.profile.fields)!==JSON.stringify(choice.fields))throw Error('發布後未能核對正式策略，請按讀取正式策略確認');await monitorStatus164();officialSyncState16419='idle';dev15Status('已發布並核對 '+getStrategyDisplayName(verified.profile.strategy)+' · v'+verified.rev);}catch(e){dev15Status('發布未確認：'+e.message);}finally{if(button)button.disabled=false;}}
-async function dev15Pull(force){if(!dev15Token)return null;try{const r=await dev15Req('profile');dev15Profile=r.profile||null;dev15Rev=r.rev||0;dev15Status(r.profile?'後台正式 '+getStrategyDisplayName(r.profile.strategy)+' · v'+dev15Rev+'（不改變目前實戰選擇）':'尚無正式策略，請先發布');return r;}catch(e){dev15Status('正式策略讀取失敗：'+e.message);return null;}}
-async function dev15Logout(){officialSyncTicket16419++;if(officialSyncTimer16419)clearTimeout(officialSyncTimer16419);officialSyncState16419='login';try{if(dev15Token)await dev15Req('logout',{});}catch(e){}dev15Token='';dev15Monitor=false;dev15Profile=null;dev15Rev=0;visibility151(false);const ltl=document.getElementById('lineTodayList16450');if(ltl)ltl.textContent='已登出；登入後將顯示今日發送的 LINE 通知訊息。';const ltc=document.getElementById('lineTodayCount16450');if(ltc)ltc.textContent='（已登出）';document.getElementById('dev15Panel').style.display='none';dev15Status('已登出');}
+async function dev15Publish(){const button=document.querySelector('[onclick="dev15Publish()"]');try{if(!dev15Token)throw Error('請先登入');if(fullAiBusy||capitalAiBusy||preRun1642)throw Error('請等待 AI／篩選完成');const choice=officialChoice164();if(!confirm('發布實戰選擇 '+getStrategyDisplayName(choice.strategy)+' 至正式 TG 監控？發布本身不會直接群發；後台會依正式策略檢查當日訊號。'))return;if(button)button.disabled=true;const r=await dev15Req('profile',choice);const verified=await dev15Pull(true);if(!verified||verified.rev!==r.rev||verified.profile?.strategy!==choice.strategy||JSON.stringify(verified.profile.fields)!==JSON.stringify(choice.fields))throw Error('發布後未能核對正式策略，請按讀取正式策略確認');await monitorStatus164();officialSyncState16419='idle';dev15Status('已發布並核對 '+getStrategyDisplayName(verified.profile.strategy)+' · v'+verified.rev);}catch(e){dev15Status('發布未確認：'+e.message);}finally{if(button)button.disabled=false;}}
+async function dev15Pull(force){
+ if(!dev15Token){if(force)alert('請先登入開發者帳號');return null;}
+ const prevRev=dev15Rev, prevProf=dev15Profile?JSON.stringify(dev15Profile):'';
+ const sb=document.getElementById('strategyBroadcastStatus');
+ if(force&&sb)sb.textContent='⏳ 正在讀取後台正式策略…';
+ try{
+  const r=await dev15Req('profile');
+  dev15Profile=r.profile||null;
+  dev15Rev=r.rev||0;
+  const statusMsg=r.profile?'後台正式 '+getStrategyDisplayName(r.profile.strategy)+' · v'+dev15Rev+'（不改變目前實戰選擇）':'尚無正式策略，請先發布';
+  dev15Status(statusMsg);
+  if(force){
+   const nowProf=dev15Profile?JSON.stringify(dev15Profile):'';
+   const sameAsPrev=Boolean(prevProf&&nowProf===prevProf&&prevRev===dev15Rev);
+   let curProf=null;try{curProf=typeof officialChoice164==='function'?officialChoice164():null;}catch(_){}
+   const sameAsUi=Boolean(curProf&&dev15Profile&&sameOfficialProfile16419(curProf,dev15Profile));
+   const pTxt=dev15Profile?fmtOfficialParams164(dev15Profile):'無';
+   const diffNote=!dev15Profile?'後台目前尚無正式策略，請先按「發布為正式策略」。':(sameAsPrev?`策略與上一版本相同（皆為 v${dev15Rev}，無任何變動）。`:`已更新為後台最新正式策略（${prevRev?'v'+prevRev+' → ':''}v${dev15Rev}）。`);
+   const uiNote=dev15Profile?(sameAsUi?'目前網頁實戰參數與後台完全一致。':'⚠ 注意：目前網頁實戰參數與後台不同，若要套用新參數請按「發布為正式策略」。'):'';
+   if(sb)sb.textContent=`✅ 已讀取完成（v${dev15Rev}）：${diffNote}`;
+   alert(`✅ 已讀取後台正式策略\n\n版本：${dev15Profile?getStrategyDisplayName(dev15Profile.strategy)+' · v'+dev15Rev:'尚未發布'}\n參數：${pTxt}\n\n${diffNote}\n${uiNote}`);
+  }
+  return r;
+ }catch(e){
+  dev15Status('正式策略讀取失敗：'+e.message);
+  if(force){if(sb)sb.textContent='❌ 讀取失敗：'+e.message;alert('❌ 讀取後台正式策略失敗：'+e.message);}
+  return null;
+ }
+}
+async function dev15Logout(){officialSyncTicket16419++;if(officialSyncTimer16419)clearTimeout(officialSyncTimer16419);officialSyncState16419='login';try{if(dev15Token)await dev15Req('logout',{});}catch(e){}dev15Token='';dev15Monitor=false;dev15Profile=null;dev15Rev=0;visibility151(false);const ltl=document.getElementById('lineTodayList16450');if(ltl)ltl.textContent='已登出；登入後將顯示今日發送的 TG 通知訊息。';const ltc=document.getElementById('lineTodayCount16450');if(ltc)ltc.textContent='（已登出）';document.getElementById('dev15Panel').style.display='none';dev15Status('已登出');}
 setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
@@ -6843,7 +6891,7 @@ async function loadTodayLineLogs16450(){
     const r=await dev15Req('line-today');
     const items=Array.isArray(r?.items)?r.items:[];
     if(cntEl)cntEl.textContent=`（${r?.date||''} 共 ${items.length} 則）`;
-    if(!items.length){listEl.innerHTML='<div style="color:#94a3b8;padding:6px 2px;">今日尚未發出任何 LINE 通知訊息。</div>';return;}
+    if(!items.length){listEl.innerHTML='<div style="color:#94a3b8;padding:6px 2px;">今日尚未發出任何 TG 通知訊息。</div>';return;}
     const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     listEl.innerHTML=items.map(it=>{
       const badge=(it.channel==='TG'?'<span style="background:#0369a1;color:#bae6fd;border:1px solid #38bdf8;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700;">Telegram</span>':(it.channel==='LINE+TG'?'<span style="background:#0e7490;color:#a5f3fc;border:1px solid #22d3ee;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700;">LINE+TG</span> ':'')+(it.mode==='broadcast'?'<span style="background:#065f46;color:#6ee7b7;border:1px solid #10b981;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700;">全體好友</span>':'<span style="background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700;">僅本人</span>'));
@@ -6851,7 +6899,7 @@ async function loadTodayLineLogs16450(){
     }).join('');
   }catch(e){
     if(cntEl)cntEl.textContent='（讀取失敗）';
-    listEl.textContent='無法讀取今日 LINE 通知紀錄（請確認後台 index.js 已更新至 V16.4.25）：'+e.message;
+    listEl.textContent='無法讀取今日 TG 通知紀錄（請確認後台 index.js 已更新至 V16.4.25）：'+e.message;
   }
 }
 async function line155Save(){try{const mode=document.getElementById('line155Mode').value;if(mode==='broadcast'&&!confirm('全體好友將收到正式交易通知及測試訊息，並消耗訊息額度。確定？'))return;await dev15Req('line-mode',{mode});await line155Load();}catch(e){lineV14Status('儲存失敗：'+e.message);}}
@@ -7182,8 +7230,8 @@ function lineTradeAmount161(t,close=false){
                 netPct,
                 isClosed: false,
                 stopLossPrice: sg.stopLossPrice || 0,
-                entryReason: sg.entryReason || 'LINE訊號買進',
-                exitReason: 'LINE訊號續抱',
+                entryReason: sg.entryReason || 'TG訊號買進',
+                exitReason: 'TG訊號續抱',
                 holdingDays: 1,
                 isLockedLineSignal164: true
               });
@@ -12727,7 +12775,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.114';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.117';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
