@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.117｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.119｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.117 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.119 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.117</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.119</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -2191,7 +2191,17 @@ html:not(.mobile164) #historyClosed164 td:last-child{
 
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("apiUrlInput").value = apiUrl;
-      if(!location.pathname.endsWith('/monitor161.html')){loadUserSettingsFromStorage();loadUserPortfolioFromStorage();let _usMs164=0;try{const _us=JSON.parse(safeGetStorage(USER_SETTINGS_STORAGE_KEY,'null'));_usMs164=Number(_us?.savedAtMs||0);}catch(_){}let _v151Ms164=0;try{const _v151=JSON.parse(localStorage.getItem(key151)||'null');_v151Ms164=Number(_v151?.savedAt)||0;}catch(_){}if(!_usMs164||_v151Ms164>_usMs164)restore151();}
+      if(!location.pathname.endsWith('/monitor161.html')){
+      let _inputSaveT164 = 0;
+      document.addEventListener('input', (e) => {
+        if (e.target && e.target.closest && e.target.closest('#initStopBufferPctInput,#timeStopDaysInput,#aiPowerReevalDaysInput,#aiPowerMaxStopPctInput,#minGainInput,#maxGainInput,#volThresholdInput')) {
+          if (_inputSaveT164) clearTimeout(_inputSaveT164);
+          _inputSaveT164 = setTimeout(() => { _inputSaveT164 = 0; saveUserSettingsToStorage(false); }, 250);
+        }
+      }, true);
+      window.addEventListener('pagehide', () => { try { saveUserSettingsToStorage(false); } catch(_) {} });
+      window.addEventListener('beforeunload', () => { try { saveUserSettingsToStorage(false); } catch(_) {} });
+      loadUserSettingsFromStorage();loadUserPortfolioFromStorage();let _usMs164=0;try{const _us=JSON.parse(safeGetStorage(USER_SETTINGS_STORAGE_KEY,'null'));_usMs164=Number(_us?.savedAtMs||0);}catch(_){}let _v151Ms164=0;try{const _v151=JSON.parse(localStorage.getItem(key151)||'null');_v151Ms164=Number(_v151?.savedAt)||0;}catch(_){}if(!_usMs164||_v151Ms164>_usMs164)restore151();}
       const slider = document.getElementById("bubbleMultSlider");
       if (slider) {
         slider.value = bubbleMultThreshold;
@@ -3492,8 +3502,8 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       window._exitChgTimer164 = setTimeout(() => {
         window._exitChgTimer164 = 0;
         applyFiltersAndRender();
-        renderStrategyComparisonSummary(getCurrentFilterOptions());
-      }, 16);
+        setTimeout(() => renderStrategyComparisonSummary(getCurrentFilterOptions()), 50);
+      }, 80);
       if (selectedStockCode) {
         const cur = rawAllLoadedStocks.find(s => s.code === selectedStockCode);
         if (cur) updateDetailPanel(cur, false);
@@ -3516,7 +3526,8 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     function renderStrategyComparisonSummary(filterOpts, fastHighlightOnly = false) {
       const grid = document.getElementById("strategyCompareGrid");
       const note = document.getElementById("strategyCompareNote");
-      if (!grid || (!isPnlPoolActive() && !window.matchMedia("(max-width: 767px)").matches) || rawAllLoadedStocks.length === 0) return;
+      const _cmpBox164 = document.getElementById("strategyCompareBox");
+      if (!grid || (_cmpBox164 && (_cmpBox164.classList.contains("hidden") || _cmpBox164.classList.contains("v161-fold"))) || (!isPnlPoolActive() && !window.matchMedia("(max-width: 767px)").matches) || rawAllLoadedStocks.length === 0) return;
 
       const list = [
         { key: 'DEFAULT_20MA', label: 'A. 原版20MA破線' },
@@ -4513,7 +4524,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     }
     let uiInteractionUntil411=0;
     function uiEditing411(){const a=document.activeElement;return !isOfficialEngine16416&&(Date.now()<uiInteractionUntil411 || !!a?.matches('select,input[type="number"],input[type="date"],input[type="range"],input[type="search"],input[type="text"],textarea'));}
-    for(const type of ['pointerdown','focusin','input','change','keydown']) document.addEventListener(type,e=>{const el=e.target.closest?.('input,select,textarea,label,button,summary');if(el)uiInteractionUntil411=Date.now()+(el.tagName==='SELECT'?6000:1200);},true);
+    for(const type of ['pointerdown','focusin','input','change','keydown']) document.addEventListener(type,e=>{const el=e.target.closest?.('input,select,textarea,label,button,summary');if(el)uiInteractionUntil411=Date.now()+((el.tagName==='SELECT'||el.tagName==='INPUT')?6000:1200);},true);
     const _isTouchDev16472=()=>document.documentElement.classList.contains('mobile164')||matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     for(const type of ['touchstart','touchmove','scroll','wheel']) window.addEventListener(type,()=>{uiInteractionUntil411=Math.max(uiInteractionUntil411,Date.now()+(_isTouchDev16472()?1800:1200));},{passive:true,capture:true});
     setInterval(()=>{if(fullAiBusy||capitalAiBusy||stockSync161)return;const now=Date.now();const isMob=_isTouchDev16472();const flushGap=document.hidden?5000:(isMob?Math.max(1000,perfModes163[perf163]):perfModes163[perf163]);if(wsPending162.size && now-lastFlush163 >= flushGap && !uiEditing411()){lastFlush163=now;const rows=[...wsPending162.values()];wsPending162.clear();applyQuoteRows162(rows);}const stratGap=isMob?15000:5000;if(dirty163&&now-lastStrategy163>=stratGap&&!document.hidden&&!uiEditing411()){dirty163=false;lastStrategy163=now;applyFiltersAndRender();}},250);
@@ -12775,7 +12786,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.117';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.119';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
@@ -12819,6 +12830,8 @@ window.resolveBuyTime16454 = function(t) {
     if (!r.ok) return;
     const d = await r.json();
     if (!d?.ok || !Array.isArray(d.results) || !d.results.length) return;
+    let _usMs164b = 0; try { const _usb = JSON.parse(safeGetStorage(USER_SETTINGS_STORAGE_KEY, 'null')); _usMs164b = Number(_usb?.savedAtMs || 0); } catch(_) {}
+    if (_usMs164b > Number(d.finishedAt || 0)) { try { localStorage.setItem('w_backend_ai_job_164', String(jobId)); } catch(_) {} return; }
     if (d.requestPayload?.fields) {
       for (const [id, v] of Object.entries(d.requestPayload.fields)) {
         const e = document.getElementById(id);
