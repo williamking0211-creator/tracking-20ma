@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.124｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.125｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.124 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.125 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.124</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.125</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -12819,12 +12819,12 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.124';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.125';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
 (function(){
-  let pollTimer16480 = null;
+  let pollTimer16480 = null, activeRun164125 = false;
   function ensureBanner16483(){
     let b = document.getElementById('backendAiBanner16483');
     if (!b) {
@@ -12885,8 +12885,11 @@ window.resolveBuyTime16454 = function(t) {
     if (typeof renderAiCapitalCompareCardsOnly === 'function') renderAiCapitalCompareCardsOnly();
     if (typeof paintManualCapitalCards === 'function') paintManualCapitalCards();
     const win = d.winner || (typeof capitalWinnerRow === 'function' ? capitalWinnerRow(d.results) : null);
-    if (win && typeof selectAiOptimizedCapitalStrategy === 'function') {
+    if (activeRun164125 && win && typeof selectAiOptimizedCapitalStrategy === 'function') {
+      activeRun164125 = false;
       await selectAiOptimizedCapitalStrategy(win.strategyKey);
+    } else if (typeof runPortfolioCapitalSimulation === 'function') {
+      capitalFrozen1644 = false;
     }
     if (typeof showAiProgress === 'function') showAiProgress('capital', 100, '已同步後端最佳 AI 尋優結果');
     try { localStorage.setItem('w_backend_ai_job_164', String(jobId)); } catch (_) {}
@@ -12901,6 +12904,7 @@ window.resolveBuyTime16454 = function(t) {
       const st = await r.json();
       if (!st?.ok) return;
       if (st.status === 'running') {
+        activeRun164125 = true;
         const pct = Math.max(0, Math.min(100, Math.floor(Number(st.progressPct) || 0)));
         const stage = st.progressStage || '後端背景運算中';
         setBtnDisabled(true);
@@ -12918,8 +12922,7 @@ window.resolveBuyTime16454 = function(t) {
           setStatus(`✅ 後端已完成 (${dt})：${wName}`, '#6ee7b7');
           let appliedId = '';
           try { appliedId = localStorage.getItem('w_backend_ai_job_164') || ''; } catch (_) {}
-          const staleManual16485 = Boolean(st.finishedAt && (!manualCapitalSnapshot || (manualCapitalSnapshot.savedAt || 0) < st.finishedAt));
-          if (st.jobId && (st.jobId !== appliedId || staleManual16485) && !capitalAiBusy && !fullAiBusy && rawAllLoadedStocks.length) {
+          if (st.jobId && (st.jobId !== appliedId || activeRun164125) && !capitalAiBusy && !fullAiBusy && rawAllLoadedStocks.length) {
             await applyBackendResult(st.jobId);
           }
         } else if (st.status === 'error') {
