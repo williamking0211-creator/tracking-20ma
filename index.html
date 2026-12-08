@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.125｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.126｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.125 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.126 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.125</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.126</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -7202,7 +7202,8 @@ function lineTradeAmount161(t,close=false){
             }
           }
         }
-        for (const sg of sigs) {
+        const orderedSigs164 = [...sigs].sort((a, b) => (a.side === 'SELL' ? 0 : 1) - (b.side === 'SELL' ? 0 : 1));
+        for (const sg of orderedSigs164) {
           if (sg.side === 'BUY') {
             const match = boughtTrades.find(t => String(t.code) === String(sg.code) && String(t.buyDate) === String(sg.buyDate));
             if (match) {
@@ -7236,6 +7237,24 @@ function lineTradeAmount161(t,close=false){
               const totalCost = buyGross + buyFee;
               const netProfit = (sellGross - sellFee) - totalCost;
               const netPct = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+              if (availableCash < totalCost) {
+                if (!skippedTrades.some(x => String(x.code) === String(sg.code) && String(x.buyDate) === String(sg.buyDate))) {
+                  skippedTrades.push({
+                    code: String(sg.code),
+                    name: sg.name || st?.name || '',
+                    buyDate: sg.buyDate,
+                    buyPrice: sg.buyPrice,
+                    lots,
+                    reqCost: totalCost,
+                    cashAtTime: Math.max(0, availableCash),
+                    exitOrNowPrice: curP,
+                    hypoProfit: netProfit,
+                    hypoPct: netPct,
+                    isClosed: false
+                  });
+                }
+                continue;
+              }
               availableCash -= totalCost;
               boughtTrades.push({
                 uid: `sig164_${sg.code}_${sg.buyDate}`,
@@ -12819,7 +12838,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.125';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.126';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
