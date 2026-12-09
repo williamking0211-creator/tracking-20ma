@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.135｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.136｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.135 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.136 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.135</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.136</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -6935,7 +6935,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.135';
+    window.wOfficialMonitorVersion='16.4.136';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -9738,6 +9738,87 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
         closedBreakdown:wrap(closed[closed.length-1])};
     }
 
+    let _aiMarketPriorCache164136 = { key: '', byDate: new Map() };
+    function getAiMarketCausalPrior164136(bufPct, maxStopPct, atrMult) {
+      if (!Array.isArray(rawAllLoadedStocks) || rawAllLoadedStocks.length < 15) return null;
+      const sampleStep = Math.max(1, Math.floor(rawAllLoadedStocks.length / 90));
+      const latestD = rawAllLoadedStocks.reduce((m, s) => (String(s.latestTradeDate || '') > m ? String(s.latestTradeDate) : m), '');
+      const cacheKey = `${latestD}|${rawAllLoadedStocks.length}|${bufPct}|${maxStopPct}|${atrMult}`;
+      if (_aiMarketPriorCache164136.key === cacheKey) return _aiMarketPriorCache164136;
+
+      // Build causal cumulative closed-trade stats per rule pair keyed by sellDate (strictly < current date)
+      const pairStatsByDate = new Map();
+      for (let idx = 0; idx < rawAllLoadedStocks.length; idx += sampleStep) {
+        const st = rawAllLoadedStocks[idx];
+        const bars = buildStockDailyBarsWithToday(st);
+        if (!bars || bars.length < 15) continue;
+        const buyPowers = bars.map(b => getBarBuyPowerRatio(b, st));
+        const { buyRules, sellRules } = getAiPowerRuleSets(bars, buyPowers);
+        const calcStop = (i) => {
+          const b = bars[i], sw = Math.min(b.low, bars[i - 1].low || b.low);
+          let eff = maxStopPct;
+          if (atrMult > 0 && b.close > 0) {
+            let s = 0, c = 0;
+            for (let k = Math.max(1, i - 13); k <= i; k++) {
+              const kb = bars[k], pb = bars[k - 1];
+              const tr = Math.max(kb.high - kb.low, Math.abs(kb.high - pb.close), Math.abs(kb.low - pb.close));
+              if (Number.isFinite(tr) && tr >= 0) { s += tr; c++; }
+            }
+            if (c > 0) eff = Math.min(maxStopPct, Math.max(3, ((s / c) / b.close) * 100 * atrMult));
+          }
+          return Math.max(b.close * (1 - eff / 100), sw * (1 - bufPct / 100));
+        };
+        for (let bi = 0; bi < buyRules.length; bi++) {
+          const br = buyRules[bi];
+          for (let si = 0; si < sellRules.length; si++) {
+            const sr = sellRules[si];
+            const pk = bi + '|' + si;
+            let p = null;
+            for (let k = 10; k < bars.length; k++) {
+              const kb = bars[k];
+              if (!p) {
+                if (kb.close > kb.ma20 && kb.close >= kb.open && br.check(k)) {
+                  p = { buyPrice: kb.close, maxHigh: kb.high, initStop: calcStop(k), dynStop: 0 };
+                }
+              } else {
+                if (kb.high > p.maxHigh) p.maxHigh = kb.high;
+                if (p.maxHigh >= p.buyPrice * 1.04) p.dynStop = Math.max(p.dynStop, p.buyPrice * 1.006);
+                if (p.maxHigh >= p.buyPrice * 1.10) p.dynStop = Math.max(p.dynStop, p.maxHigh * 0.94);
+                const effStop = Math.max(p.initStop, p.dynStop);
+                if (sr.check(k, p) || kb.close <= effStop) {
+                  const retPct = ((kb.close - p.buyPrice) / p.buyPrice) * 100;
+                  let dMap = pairStatsByDate.get(kb.date);
+                  if (!dMap) { dMap = new Map(); pairStatsByDate.set(kb.date, dMap); }
+                  let rec = dMap.get(pk);
+                  if (!rec) { rec = { n: 0, w: 0, sumPct: 0 }; dMap.set(pk, rec); }
+                  rec.n++;
+                  if (retPct > 0) rec.w++;
+                  rec.sumPct += retPct;
+                  p = null;
+                }
+              }
+            }
+          }
+        }
+      }
+      // Prefix-sum by sorted date so lookup for any date < barDate is O(1)
+      const sortedDates = [...pairStatsByDate.keys()].sort();
+      const cumByDate = new Map();
+      const running = new Map();
+      for (const d of sortedDates) {
+        const dMap = pairStatsByDate.get(d);
+        for (const [pk, v] of dMap.entries()) {
+          const prev = running.get(pk) || { n: 0, w: 0, sumPct: 0 };
+          running.set(pk, { n: prev.n + v.n, w: prev.w + v.w, sumPct: prev.sumPct + v.sumPct });
+        }
+        const snap = new Map();
+        for (const [pk, v] of running.entries()) snap.set(pk, v);
+        cumByDate.set(d, snap);
+      }
+      _aiMarketPriorCache164136 = { key: cacheKey, sortedDates, byDate: cumByDate };
+      return _aiMarketPriorCache164136;
+    }
+
     function computeAiBuySellPowerOptimalPlan(stock, inputBars = null, cfg = getExitStrategyConfig("AI_POWER_90D")) {
       if (!stock) return null;
       const bars = inputBars || buildStockDailyBarsWithToday(stock);
@@ -9747,13 +9828,26 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
       const maxStopPct = cfg.aiPowerMaxStopPct ?? 6;
       const atrMult = cfg.aiPowerAtrMult ?? 1.5;
       const bufPct = cfg.initStopBufferPct ?? 1.5;
-      const sig = `${stock.code}|wf164133|${reevalDays}|${bufPct}|${maxStopPct}|${atrMult}|${bars.map(b=>[b.date,b.open,b.high,b.low,b.close,b.vol,b.ma5,b.ma10,b.ma20,b.ma5Vol,b.isToday].join(",")).join(";")}|${stock.tickPower?.source}|${stock.tickPower?.outerPct}`;
+      const sig = `${stock.code}|wf164136|${reevalDays}|${bufPct}|${maxStopPct}|${atrMult}|${bars.map(b=>[b.date,b.open,b.high,b.low,b.close,b.vol,b.ma5,b.ma10,b.ma20,b.ma5Vol,b.isToday].join(",")).join(";")}|${stock.tickPower?.source}|${stock.tickPower?.outerPct}`;
       if(!stock._aiPowerMulti16413) Object.defineProperty(stock,'_aiPowerMulti16413',{value:new Map(),configurable:true});
       if(stock._aiPowerMulti16413.has(sig)){sharedStats16413.hits++;return stock._aiPowerMulti16413.get(sig);}
       sharedStats16413.misses++;
 
       const buyPowers = bars.map(b => getBarBuyPowerRatio(b, stock));
       const { buyRules, sellRules } = getAiPowerRuleSets(bars, buyPowers);
+      const marketPrior = typeof rawAllLoadedStocks !== 'undefined' ? getAiMarketCausalPrior164136(bufPct, maxStopPct, atrMult) : null;
+
+      const getMarketStatsBefore = (barDate) => {
+        if (!marketPrior || !marketPrior.sortedDates?.length) return null;
+        const dates = marketPrior.sortedDates;
+        let lo = 0, hi = dates.length - 1, ans = -1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          if (dates[mid] < barDate) { ans = mid; lo = mid + 1; }
+          else hi = mid - 1;
+        }
+        return ans >= 0 ? marketPrior.byDate.get(dates[ans]) : null;
+      };
 
       const calcInitStop = (i) => {
         const b = bars[i];
@@ -9774,60 +9868,86 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
         return Math.max(b.close * (1 - effStopPct / 100), swingLow * (1 - bufPct / 100));
       };
 
-      // Walk-forward causal selector: uses ONLY completed bars [0 .. uptoIdx] (strictly < current bar i)
-      const pickBestPairUpTo = (uptoIdx) => {
+      // Strictly causal entry filter (uses only bar i and i-1)
+      const isCausalEntryHealthy = (i) => {
+        const b = bars[i], pb = bars[i - 1];
+        if (!b || !pb || !(b.close > 0)) return false;
+        if (b.ma20 > 0 && b.close <= b.ma20) return false;
+        if (b.ma20 > 0 && pb.ma20 > 0 && b.ma20 < pb.ma20 * 0.998) return false;
+        if (b.close < b.open) return false;
+        if (pb.ma5Vol > 0 && b.vol < pb.ma5Vol * 0.85) return false;
+        return true;
+      };
+
+      // Walk-forward causal selector: uses ONLY completed bars [0 .. uptoIdx] + market stats strictly < bars[uptoIdx+1].date
+      const pickBestPairUpTo = (uptoIdx, nextBarDate) => {
+        if (uptoIdx < 5) return null;
+        const mktMap = getMarketStatsBefore(nextBarDate);
         let best = null;
-        if (uptoIdx < 5) return { br: buyRules[0], sr: sellRules[0] };
         for (let bi = 0; bi < buyRules.length; bi++) {
           const br = buyRules[bi];
           for (let si = 0; si < sellRules.length; si++) {
             const sr = sellRules[si];
-            let p = null, cnt = 0, wins = 0, totalPts = 0;
+            let p = null, cnt = 0, wins = 0, sumPct = 0, gainPct = 0, lossPct = 0;
             for (let k = 1; k <= uptoIdx; k++) {
               const kb = bars[k];
               if (!p) {
-                if (br.check(k)) {
-                  p = { buyPrice: kb.close, maxHigh: kb.high, initStop: calcInitStop(k) };
+                if (isCausalEntryHealthy(k) && br.check(k)) {
+                  p = { buyPrice: kb.close, maxHigh: kb.high, initStop: calcInitStop(k), dynStop: 0 };
                 }
               } else {
                 if (kb.high > p.maxHigh) p.maxHigh = kb.high;
-                if (sr.check(k, p) || kb.close <= p.initStop) {
-                  const pts = kb.close - p.buyPrice;
-                  totalPts += pts;
+                if (p.maxHigh >= p.buyPrice * 1.04) p.dynStop = Math.max(p.dynStop, p.buyPrice * 1.006);
+                if (p.maxHigh >= p.buyPrice * 1.10) p.dynStop = Math.max(p.dynStop, p.maxHigh * 0.94);
+                const effStop = Math.max(p.initStop, p.dynStop);
+                if (sr.check(k, p) || kb.close <= effStop) {
+                  const retPct = ((kb.close - p.buyPrice) / p.buyPrice) * 100;
+                  sumPct += retPct;
                   cnt++;
-                  if (pts > 0) wins++;
+                  if (retPct > 0) { wins++; gainPct += retPct; } else { lossPct += Math.abs(retPct); }
                   p = null;
                 }
               }
             }
             if (p) {
-              const pts = bars[uptoIdx].close - p.buyPrice;
-              totalPts += pts;
+              const retPct = ((bars[uptoIdx].close - p.buyPrice) / p.buyPrice) * 100;
+              sumPct += retPct;
               cnt++;
-              if (pts > 0) wins++;
+              if (retPct > 0) { wins++; gainPct += retPct; } else { lossPct += Math.abs(retPct); }
             }
-            if (cnt === 0) continue;
-            const winRate = (wins / cnt) * 100;
-            const score = totalPts + (winRate >= 55 ? 2 : 0) - (cnt > 6 ? (cnt - 6) * 0.5 : 0);
-            if (!best || score > best.score) best = { br, sr, score };
+            const mRec = mktMap ? mktMap.get(bi + '|' + si) : null;
+            const mAvgPct = mRec && mRec.n >= 5 ? (mRec.sumPct / mRec.n) : 0;
+            const mWinRate = mRec && mRec.n >= 5 ? (mRec.w / mRec.n) * 100 : 50;
+            if (cnt === 0 && (!mRec || mRec.n < 5)) continue;
+            const sAvgPct = cnt > 0 ? (sumPct / cnt) : mAvgPct;
+            const sWinRate = cnt > 0 ? (wins / cnt) * 100 : mWinRate;
+            const pfBonus = lossPct > 0 ? Math.min(4, gainPct / lossPct) : (gainPct > 0 ? 3 : 0);
+            const stockScore = (cnt > 0 ? (sumPct * 0.7 + sAvgPct * 1.5 + (sWinRate >= 50 ? 2 : -1) + pfBonus) : mAvgPct * 2);
+            const mktScore = (mAvgPct * 3.0 + (mWinRate - 48) * 0.25);
+            const combined = mktMap ? (0.60 * stockScore + 0.40 * mktScore) : stockScore;
+            if (!best || combined > best.score) best = { br, sr, score: combined, sAvgPct, mAvgPct, cnt, sWinRate, mWinRate };
           }
         }
-        return best ? { br: best.br, sr: best.sr } : { br: buyRules[0], sr: sellRules[0] };
+        if (!best) return null;
+        // Skip negative-expectancy regimes (no forced low-quality entries)
+        if (best.cnt >= 2 && best.sAvgPct < -1.0 && best.mAvgPct <= 0) return null;
+        return { br: best.br, sr: best.sr };
       };
 
       const trades = [];
       let pos = null;
       let activePair = null;
       let nextReevalIdx = 10;
+      const stepDays = Math.min(reevalDays, 10);
 
       for (let i = 1; i < bars.length; i++) {
         const b = bars[i];
         if (!pos) {
           if (i >= 10 && (!activePair || i >= nextReevalIdx)) {
-            activePair = pickBestPairUpTo(i - 1);
-            nextReevalIdx = i + reevalDays;
+            activePair = pickBestPairUpTo(i - 1, b.date);
+            nextReevalIdx = i + stepDays;
           }
-          if (i >= 10 && activePair && activePair.br.check(i)) {
+          if (i >= 10 && activePair && isCausalEntryHealthy(i) && activePair.br.check(i)) {
             pos = {
               buyIdx: i,
               buyDate: b.date,
@@ -9836,6 +9956,7 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
               buyPowerPct: Math.round(buyPowers[i] * 100),
               maxHigh: b.high,
               initStop: calcInitStop(i),
+              dynStop: 0,
               buyRuleName: activePair.br.name,
               sellRuleName: activePair.sr.name,
               _br: activePair.br,
@@ -9844,9 +9965,13 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
           }
         } else {
           if (b.high > pos.maxHigh) pos.maxHigh = b.high;
-          const isHardStop = b.close <= pos.initStop;
+          if (pos.maxHigh >= pos.buyPrice * 1.04) pos.dynStop = Math.max(pos.dynStop, pos.buyPrice * 1.006);
+          if (pos.maxHigh >= pos.buyPrice * 1.10) pos.dynStop = Math.max(pos.dynStop, pos.maxHigh * 0.94);
+          const effStop = Math.max(pos.initStop, pos.dynStop);
+          const isHardStop = b.close <= effStop;
           if (pos._sr.check(i, pos) || isHardStop) {
             const pts = Number((b.close - pos.buyPrice).toFixed(2));
+            const stopTag = pos.dynStop > pos.initStop ? '保本/移動鎖利' : '動態停損';
             trades.push({
               buyIdx: pos.buyIdx,
               buyDate: pos.buyDate,
@@ -9854,7 +9979,7 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
               buyPrice: pos.buyPrice,
               buyPowerPct: pos.buyPowerPct,
               maxHigh: pos.maxHigh,
-              initStop: pos.initStop,
+              initStop: effStop,
               buyRuleName: pos.buyRuleName,
               sellRuleName: pos.sellRuleName,
               sellIdx: i,
@@ -9863,7 +9988,7 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
               sellPowerPct: Math.round(buyPowers[i] * 100),
               profitPoints: pts,
               isClosed: true,
-              exitTag: isHardStop ? '動態停損' : pos.sellRuleName
+              exitTag: isHardStop ? stopTag : pos.sellRuleName
             });
             pos = null;
           }
@@ -9880,7 +10005,7 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
           buyPrice: pos.buyPrice,
           buyPowerPct: pos.buyPowerPct,
           maxHigh: pos.maxHigh,
-          initStop: pos.initStop,
+          initStop: Math.max(pos.initStop, pos.dynStop),
           buyRuleName: pos.buyRuleName,
           sellRuleName: pos.sellRuleName,
           sellIdx: bars.length - 1,
@@ -9893,9 +10018,8 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
         });
       }
 
-      if (!activePair) activePair = pickBestPairUpTo(bars.length - 1);
-      const dispBr = pos ? pos._br : activePair.br;
-      const dispSr = pos ? pos._sr : activePair.sr;
+      const dispBr = pos ? pos._br : (activePair ? activePair.br : buyRules[0]);
+      const dispSr = pos ? pos._sr : (activePair ? activePair.sr : sellRules[0]);
       const totalPts = trades.reduce((acc, t) => acc + t.profitPoints, 0);
       const wins = trades.filter(t => t.profitPoints > 0).length;
       const winRate = trades.length ? Math.round((wins / trades.length) * 100) : 0;
@@ -9910,7 +10034,7 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
         score,
         todayPowerPct: Math.round(buyPowers[bars.length - 1] * 100),
         todayTrapReasons: checkAiBuyTrapReasons(bars, bars.length - 1, buyPowers),
-        todayTriggerBuy: dispBr.check(bars.length - 1),
+        todayTriggerBuy: Boolean(activePair && isCausalEntryHealthy(bars.length - 1) && dispBr.check(bars.length - 1)),
         lastBar: lastB
       } : null;
 
@@ -13042,7 +13166,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.135';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.136';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
