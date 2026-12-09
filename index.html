@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.131｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.134｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -418,7 +418,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <button type="button" onclick="save151()" class="px-3 py-2 rounded bg-indigo-700 text-white">💾 儲存目前策略</button><button type="button" onclick="resetDefaults164128()" class="px-3 py-2 rounded text-xs bg-slate-800 border border-amber-500/60 text-amber-200 hover:bg-slate-700 transition" title="清除已儲存的個人快取並還原為系統預設參數">🔄 還原預設值</button><button id="devModeIndicator164" type="button" aria-pressed="false" onclick="const p=document.getElementById('dev15Panel');p.style.display='block';p.scrollIntoView({block:'nearest'});" class="px-3 py-2 rounded text-xs bg-slate-800 border border-indigo-400 text-indigo-200">🔐 開發者登入</button><span id="savedSettingsBadge" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-medium flex items-center gap-1.5" title="所有篩選條件、拉桿參數與日期區間均會自動儲存於瀏覽器，下次開啟自動還原">
+      <button type="button" onclick="save151()" class="px-3 py-2 rounded bg-indigo-700 text-white">💾 儲存目前策略</button><button type="button" onclick="resetDefaults164128()" class="px-3 py-2 rounded text-xs bg-slate-800 border border-amber-500/60 text-amber-200 hover:bg-slate-700 transition" title="清除已儲存的個人快取並還原為系統預設參數">🔄 還原預設值</button><button type="button" onclick="syncOfficialParamsToUi164134()" class="px-3 py-2 rounded text-xs bg-emerald-950/70 border border-emerald-400/70 text-emerald-200 hover:bg-emerald-900/80 transition" title="一鍵將前台所有策略與參數同步為後台正式設定（與 TG 通知完全一致）">📡 同步後台參數</button><button id="devModeIndicator164" type="button" aria-pressed="false" onclick="const p=document.getElementById('dev15Panel');p.style.display='block';p.scrollIntoView({block:'nearest'});" class="px-3 py-2 rounded text-xs bg-slate-800 border border-indigo-400 text-indigo-200">🔐 開發者登入</button><span id="savedSettingsBadge" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-medium flex items-center gap-1.5" title="所有篩選條件、拉桿參數與日期區間均會自動儲存於瀏覽器，下次開啟自動還原">
         💾 尚未手動儲存
       </span>
 
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.131 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.134 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.131</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.134</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -1206,7 +1206,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
       <h3>TG 正式策略</h3>
       <div id="officialChoiceStatus1645" class="dev420StrategyStatus" aria-live="polite">目前實戰選擇與 TG 已發布策略，請登入後核對。</div>
       <p class="dev420Hint">僅發布成功才變更正式策略；單純讀取不會覆蓋實戰選擇。</p>
-      <div id="dev151Actions" style="display:none!important" class="dev420Buttons"><button type="button" class="dev420Publish" onclick="dev15Publish()">發布為正式策略</button><button type="button" onclick="sendStrategyToFriends(this)">發送目前策略給全體好友</button><button type="button" onclick="dev15Pull(true)">讀取正式策略</button><button type="button" onclick="dev15Logout()">登出</button></div>
+      <div id="dev151Actions" style="display:none!important" class="dev420Buttons"><button type="button" class="dev420Publish" onclick="dev15Publish()">發布為正式策略</button><button type="button" onclick="sendStrategyToFriends(this)">發送目前策略給全體好友</button><button type="button" onclick="dev15Pull(true)">讀取正式策略</button><button type="button" onclick="syncOfficialParamsToUi164134()" style="background:#065f46;border-color:#10b981;color:#ecfdf5">同步後台參數到前台</button><button type="button" onclick="dev15Logout()">登出</button></div>
     <p id="strategyBroadcastStatus" role="status"></p></section>
   <div class="line420Options">
     <label><input type="checkbox" id="lineEnabled" checked>啟用</label>
@@ -5993,7 +5993,7 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         const list = [];
         if (strategyKey === 'AI_POWER_90D') {
           const plan=computeAiBuySellPowerOptimalPlan(s,null,cfg);
-          if(plan) list.push(...plan.trades.map((t,i)=>({...t,aiTradeNo:i+1,entryReason:plan.buyRule.name,aiSellRule:plan.sellRule?.name||'',exitReason:t.isClosed?'AI：'+t.exitTag:(plan.sellRule?.name?'賣點：'+plan.sellRule.name:'等待AI賣點'),holdingDays:t.sellIdx-t.buyIdx+1,stopLossPrice:t.initStop,currentPrice:plan.lastBar.close})));
+          if(plan) list.push(...plan.trades.map((t,i)=>({...t,aiTradeNo:i+1,entryReason:t.buyRuleName||plan.buyRule.name,aiSellRule:t.sellRuleName||plan.sellRule?.name||'',exitReason:t.isClosed?'AI：'+t.exitTag:((t.sellRuleName||plan.sellRule?.name)?'賣點：'+(t.sellRuleName||plan.sellRule.name):'等待AI賣點'),holdingDays:t.sellIdx-t.buyIdx+1,stopLossPrice:t.initStop,currentPrice:plan.lastBar.close})));
         } else {
         if (lc.activeOrTodayExit && Array.isArray(lc.activeOrTodayExit.closedTradesHistory)) {
           list.push(...lc.activeOrTodayExit.closedTradesHistory);
@@ -6722,6 +6722,64 @@ async function resetDefaults164128(){
   try{const db=await preDb1642();await new Promise(res=>{const tx=db.transaction('cache','readwrite');tx.objectStore('cache').delete('snapshot');tx.oncomplete=()=>res();tx.onerror=()=>res();tx.onabort=()=>res();});db.close();}catch(_){}
   location.reload();
 }
+async function syncOfficialParamsToUi164134(){
+  if(fullAiBusy||capitalAiBusy){showToast('請等待 AI 尋優完成','warn');return;}
+  try{
+    let data=null;
+    try{
+      const u=apiUrl.replace(/\/stocks(\?.*)?$/,'/official-profile')+'?_t='+Date.now();
+      const r=await fetch(u,{headers:{'ngrok-skip-browser-warning':'true'},cache:'no-store'});
+      if(r.ok)data=await r.json();
+    }catch(_){}
+    if((!data||!data.profile)&&dev15Token){
+      try{data=await dev15Req('profile');}catch(_){}
+    }
+    const prof=data?.profile;
+    if(!prof||!dev15Keys.includes(prof.strategy)){
+      showToast('後台尚未發布正式策略，請先於後台發布','warn');
+      return;
+    }
+    const rev=Number(data?.rev||dev15Rev||0);
+    if(rev>0)dev15Rev=rev;
+    dev15Profile=JSON.parse(JSON.stringify(prof));
+    preShown1642=null;capitalFrozen1644=false;
+    freeze151();
+    try{localStorage.removeItem(key151);}catch(_){}
+    currentExitStrategy=prof.strategy;
+    for(const [id,v] of Object.entries(prof.fields||{})){
+      if(id.startsWith('line')&&!dev15Token)continue;
+      const e=document.getElementById(id);
+      if(e){if(e.type==='checkbox')e.checked=!!v;else e.value=v;}
+    }
+    document.querySelectorAll('.sim-sector-chk').forEach(e=>e.checked=(prof.sectors||[]).includes(e.value));
+    syncSectorCheckboxes('sim-sector-chk','step1-sector-chk');
+    simManualCloseMap=prof.manual&&typeof prof.manual==='object'?JSON.parse(JSON.stringify(prof.manual)):{};
+    try{
+      restoreOfficialVolume164(prof.fields||{});
+      for(const [id,k] of [['preMode1642','mode'],['preBasis1642','basis'],['preLo1642','lo'],['preHi1642','hi'],['priceLo48','priceLo'],['priceHi48','priceHi']]){
+        const el=document.getElementById(id);
+        if(el&&preCfg1642[k]!==undefined)el.value=preCfg1642[k];
+      }
+    }catch(_){}
+    pendingOfficial1645=JSON.parse(JSON.stringify(prof));
+    try{localStorage.setItem(aiOfficialKey164,JSON.stringify(pendingOfficial1645));}catch(_){}
+    if(typeof syncStep1ControlsUI==='function')syncStep1ControlsUI();
+    if(typeof updateExitStrategyUI==='function')updateExitStrategyUI();
+    if(typeof paintOfficial1645==='function')paintOfficial1645();
+    if(typeof saveUserSettingsToStorage==='function')saveUserSettingsToStorage(false);
+    if(typeof window.fetchOfficialSignals16461==='function')await window.fetchOfficialSignals16461();
+    if(Array.isArray(rawAllLoadedStocks)&&rawAllLoadedStocks.length){
+      applyFiltersAndRender();
+      runPortfolioCapitalSimulation();
+    }
+    const msg=`已同步後台正式參數（${getStrategyDisplayName(prof.strategy)}${rev?' · v'+rev:''}），與 TG 通知一致`;
+    const sb=document.getElementById('strategyBroadcastStatus');
+    if(sb)sb.textContent='✅ '+msg;
+    showToast('✅ '+msg);
+  }catch(e){
+    showToast('同步後台參數失敗：'+e.message,'error');
+  }
+}
 function restore151(){try{const a=JSON.parse(localStorage.getItem(key151)||'null');if(!a||!dev15Keys.includes(a.strategy))return;if(!localStorage.getItem('w_prio_migrated_16484')){localStorage.setItem('w_prio_migrated_16484','1');}else if(!localStorage.getItem('w_prio_migrated_16484')){localStorage.setItem('w_prio_migrated_16484','1');}currentExitStrategy=a.strategy;for(const [id,v] of Object.entries(a.fields||{})){if(id.startsWith('line'))continue;const e=document.getElementById(id);if(e){if(e.type==='checkbox')e.checked=!!v;else e.value=v;}}document.querySelectorAll('.sim-sector-chk').forEach(e=>e.checked=(a.sectors||[]).includes(e.value));syncSectorCheckboxes('sim-sector-chk','step1-sector-chk');simManualCloseMap=a.manual||{};if(['ALL','BREAKOUT','CONSOLIDATE','TRACKING','BREAKDOWN'].includes(a.filter)){currentFilter=a.filter;document.querySelectorAll('.filter-card').forEach(e=>{const active=e.id==='tab-'+currentFilter;e.classList.toggle('border-2',active);e.classList.toggle('border-blue-500',active);e.classList.toggle('border',!active);e.classList.toggle('border-slate-800',!active);});}if(Number.isFinite(a.bubble))bubbleMultThreshold=a.bubble;try{restoreOfficialVolume164(a.fields||{});for(const [id,k] of [['preMode1642','mode'],['preBasis1642','basis'],['preLo1642','lo'],['preHi1642','hi'],['priceLo48','priceLo'],['priceHi48','priceHi']]){const el=document.getElementById(id);if(el&&preCfg1642[k]!==undefined)el.value=preCfg1642[k];}}catch(_){}freeze151();document.getElementById('savedSettingsBadge').textContent='💾 已儲存 '+new Date(a.savedAt).toLocaleString('zh-TW');}catch(e){console.warn('個人設定還原失敗',e);}}
 function toggle152(id,b){const e=document.getElementById(id);const show=e.type==='password';e.type=show?'text':'password';b.textContent=show?'隱藏':'顯示 👁';b.setAttribute('aria-pressed',String(show));}
 function visibility151(ok){const b=document.getElementById('devModeIndicator164');if(b){b.classList.toggle('devModeActive164',!!ok);b.setAttribute('aria-pressed',String(!!ok));b.textContent=ok?'🔓 開發者模式 ON':'🔐 開發者登入';b.title=ok?(dev15Monitor?'已登入：本機監控':'已登入：遠端控制'):'一般使用者模式';}updateManualToolbar161();for(const id of ['lineNotifyPanel','dev151Actions','dev151Credentials'])document.getElementById(id).style.setProperty('display',ok?(id==='dev151Credentials'?'grid':'flex'):'none','important');}
@@ -6877,7 +6935,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.131';
+    window.wOfficialMonitorVersion='16.4.134';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -6896,11 +6954,11 @@ setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);awai
       await runAiCapitalStrategyOptimizer(true);
       return {results:_lastAiCapitalResultsCache||[],params:_aiCapitalBestParamsMap||{},step1:_aiCapitalBestStep1Map||{},winner:capitalWinnerRow(_lastAiCapitalResultsCache||[]),exactKey16416:preShown1642?.exactKey16416||''};
     };
-    window.wOfficialMonitor16416=async function(profile){
+    window.wOfficialMonitor16416=async function(profile,officialSigs){
       if(!isOfficialEngine16416)throw Error('正式監控僅限本機後台');
       if(!profile||!dev15Keys.includes(profile.strategy))throw Error('正式策略無效');
       apiUrl='http://127.0.0.1:3000/stocks';
-      currentExitStrategy=profile.strategy;capitalFrozen1644=false;preShown1642=null;
+      currentExitStrategy=profile.strategy;capitalFrozen1644=false;preShown1642=null;window.officialSignals16461={date:lineV14Day(),items:Array.isArray(officialSigs)?officialSigs:[]};
       for(const [id,v] of Object.entries(profile.fields||{})){const e=document.getElementById(id);if(e){if(e.type==='checkbox')e.checked=v;else e.value=v;}}
       document.querySelectorAll('.sim-sector-chk').forEach(e=>e.checked=(profile.sectors||[]).includes(e.value));
       syncSectorCheckboxes('sim-sector-chk','step1-sector-chk');simManualCloseMap=profile.manual||{};
@@ -6911,7 +6969,7 @@ setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);awai
       syncStep1ControlsUI();updateExitStrategyUI();
       lineV14Snapshot=null;applyFiltersAndRender();runPortfolioCapitalSimulation();
       if(!lineV14Snapshot)throw Error('沒有交易快照：請檢查正式策略期末日期及行情');
-      const confirmWatch=(typeof window.collectConfirmKPreClose16451==='function')?window.collectConfirmKPreClose16451():{buyWatch:[],sellWatch:[]};return {...lineV14Snapshot,officialStrategyKey:currentExitStrategy,engineVersion:window.wOfficialMonitorVersion,confirmWatch};
+      const confirmWatch=(typeof window.collectConfirmKPreClose16451==='function')?window.collectConfirmKPreClose16451():{buyWatch:[],sellWatch:[]};return {...lineV14Snapshot,officialStrategyKey:currentExitStrategy,officialParams:fmtOfficialParams164(profile),engineVersion:window.wOfficialMonitorVersion,confirmWatch};
     };
 
     const lineV14Day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -7183,11 +7241,11 @@ function lineTradeAmount161(t,close=false){
         availableCash+=-totalCost+(t.isClosed?net:0);
         boughtTrades.push({...t,uid:'manualpool_'+t.id,name:stock?.name||t.name||t.code,strategyKey:currentExitStrategy,exitOrNowPrice:price,totalCost,netProfit:profit,netPct:profit/totalCost*100,entryReason:'手動買進',exitReason:t.isClosed?'手動平倉':'手動持倉',holdingDays:Math.max(1,Math.round((Date.parse(t.sellDate||endDate)-Date.parse(t.buyDate))/86400000)+1),settled:t.isClosed});
       }
-      if (!isOfficialEngine16416 && Array.isArray(window.officialSignals16461?.items) && window.officialSignals16461.items.length) {
+      if (Array.isArray(window.officialSignals16461?.items) && window.officialSignals16461.items.length) {
         const sigs = window.officialSignals16461.items.filter(sg => sg && sg.strategyKey === currentExitStrategy && sg.date <= endDate && sg.date >= startDate);
         const stMap164 = new Map(rawAllLoadedStocks.map(s => [String(s.code), s]));
         const sigDay164 = String(window.officialSignals16461.date || '');
-        if (sigDay164 && sigs.length) {
+        if (!isOfficialEngine16416 && sigDay164 && sigs.length) {
           const officialBuyKeys = new Set(sigs.filter(x => x.side === 'BUY' && x.date === sigDay164).map(x => `${x.code}|${x.buyDate || sigDay164}`));
           const officialSellKeys = new Set(sigs.filter(x => x.side === 'SELL' && x.date === sigDay164).map(x => `${x.code}|${x.buyDate || ''}`));
           for (let i = boughtTrades.length - 1; i >= 0; i--) {
@@ -7316,6 +7374,20 @@ function lineTradeAmount161(t,close=false){
               const alreadyClosed = boughtTrades.find(t => String(t.code) === String(sg.code) && String(t.buyDate) === String(sg.buyDate) && t.isClosed && String(t.sellDate || '') === String(sDate));
               if (alreadyClosed) {
                 if (sg.time && !alreadyClosed.sellTime) alreadyClosed.sellTime = sg.time;
+                if (sg.sellPrice > 0 && Math.abs(Number(alreadyClosed.exitOrNowPrice || 0) - Number(sg.sellPrice)) > 0.001) {
+                  const lots = Number(alreadyClosed.lots || 1);
+                  const oldNetProceeds = Number(alreadyClosed.totalCost || 0) + Number(alreadyClosed.netProfit || 0);
+                  const sellGross = sg.sellPrice * lots * 1000;
+                  const sellFee = includeFees ? (Math.round(sellGross * 0.001425 * 0.6) + Math.round(sellGross * 0.003)) : 0;
+                  const newNetProceeds = sellGross - sellFee;
+                  availableCash += (newNetProceeds - oldNetProceeds);
+                  alreadyClosed.exitOrNowPrice = sg.sellPrice;
+                  alreadyClosed.curP = sg.sellPrice;
+                  alreadyClosed.netProfit = newNetProceeds - (alreadyClosed.totalCost || (alreadyClosed.buyPrice * lots * 1000));
+                  alreadyClosed.netPct = alreadyClosed.totalCost > 0 ? (alreadyClosed.netProfit / alreadyClosed.totalCost) * 100 : 0;
+                }
+                if (sg.exitReason) alreadyClosed.exitReason = sg.exitReason;
+                alreadyClosed.isLockedLineSignal164 = true;
               } else {
                 const st = stMap164.get(String(sg.code));
                 const lots = Number(sg.lots || 1);
@@ -9607,7 +9679,7 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
       if (!plan || !plan.trades.length) return empty;
       const last = bars[bars.length-1];
       const records = plan.trades.map((t,i) => ({...t, aiTradeNo:i+1, strategyKey:"AI_POWER_90D", keyKIdx:-1, keyKDate:null,
-        entryReason:plan.buyRule.name, exitReason:t.isClosed ? 'AI：'+t.exitTag : '',
+        entryReason:t.buyRuleName||plan.buyRule.name, exitReason:t.isClosed ? 'AI：'+t.exitTag : '',
         stopLossPrice:t.initStop, riskR:Math.max(.01,t.buyPrice-t.initStop),
         shortBdIdx:-1, breakdownIdx:-1, ma20ControlArmed:false,
         currentPrice:last.close, currentMa5:last.ma5||last.close, currentMa10:last.ma10||last.close,
@@ -9627,7 +9699,11 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
       const bars = inputBars || buildStockDailyBarsWithToday(stock);
       if (!bars || bars.length < 10) return null;
 
-      const sig = `${stock.code}|v16456|${cfg.initStopBufferPct}|${cfg.aiPowerMaxStopPct ?? 6}|${cfg.aiPowerAtrMult ?? 1.5}|${bars.map(b=>[b.date,b.open,b.high,b.low,b.close,b.vol,b.ma5,b.ma10,b.ma20,b.ma5Vol,b.isToday].join(",")).join(";")}|${stock.tickPower?.source}|${stock.tickPower?.outerPct}`;
+      const reevalDays = Math.max(5, Math.min(180, parseInt(cfg.aiPowerReevalDays || 20, 10) || 20));
+      const maxStopPct = cfg.aiPowerMaxStopPct ?? 6;
+      const atrMult = cfg.aiPowerAtrMult ?? 1.5;
+      const bufPct = cfg.initStopBufferPct ?? 1.5;
+      const sig = `${stock.code}|wf164133|${reevalDays}|${bufPct}|${maxStopPct}|${atrMult}|${bars.map(b=>[b.date,b.open,b.high,b.low,b.close,b.vol,b.ma5,b.ma10,b.ma20,b.ma5Vol,b.isToday].join(",")).join(";")}|${stock.tickPower?.source}|${stock.tickPower?.outerPct}`;
       if(!stock._aiPowerMulti16413) Object.defineProperty(stock,'_aiPowerMulti16413',{value:new Map(),configurable:true});
       if(stock._aiPowerMulti16413.has(sig)){sharedStats16413.hits++;return stock._aiPowerMulti16413.get(sig);}
       sharedStats16413.misses++;
@@ -9635,96 +9711,164 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
       const buyPowers = bars.map(b => getBarBuyPowerRatio(b, stock));
       const { buyRules, sellRules } = getAiPowerRuleSets(bars, buyPowers);
 
-      let bestPlan = null;
-      buyRules.forEach(br => {
-        sellRules.forEach(sr => {
-          const trades = [];
-          let pos = null;
-          for (let i = 1; i < bars.length; i++) {
-            const b = bars[i];
-            if (!pos) {
-              if (br.check(i)) {
-                const swingLow = Math.min(b.low, bars[i - 1].low || b.low);
-                const maxStopPct = cfg.aiPowerMaxStopPct ?? 6;
-                const atrMult = cfg.aiPowerAtrMult ?? 1.5;
-                let effStopPct = maxStopPct;
-                if (atrMult > 0 && b.close > 0) {
-                  let trSum = 0, trCnt = 0;
-                  for (let k = Math.max(1, i - 13); k <= i; k++) {
-                    const kb = bars[k], pb = bars[k - 1];
-                    const tr = Math.max(kb.high - kb.low, Math.abs(kb.high - pb.close), Math.abs(kb.low - pb.close));
-                    if (Number.isFinite(tr) && tr >= 0) { trSum += tr; trCnt++; }
-                  }
-                  if (trCnt > 0) {
-                    const atrPct = ((trSum / trCnt) / b.close) * 100;
-                    effStopPct = Math.min(maxStopPct, Math.max(3, atrPct * atrMult));
-                  }
+      const calcInitStop = (i) => {
+        const b = bars[i];
+        const swingLow = Math.min(b.low, bars[i - 1].low || b.low);
+        let effStopPct = maxStopPct;
+        if (atrMult > 0 && b.close > 0) {
+          let trSum = 0, trCnt = 0;
+          for (let k = Math.max(1, i - 13); k <= i; k++) {
+            const kb = bars[k], pb = bars[k - 1];
+            const tr = Math.max(kb.high - kb.low, Math.abs(kb.high - pb.close), Math.abs(kb.low - pb.close));
+            if (Number.isFinite(tr) && tr >= 0) { trSum += tr; trCnt++; }
+          }
+          if (trCnt > 0) {
+            const atrPct = ((trSum / trCnt) / b.close) * 100;
+            effStopPct = Math.min(maxStopPct, Math.max(3, atrPct * atrMult));
+          }
+        }
+        return Math.max(b.close * (1 - effStopPct / 100), swingLow * (1 - bufPct / 100));
+      };
+
+      // Walk-forward causal selector: uses ONLY completed bars [0 .. uptoIdx] (strictly < current bar i)
+      const pickBestPairUpTo = (uptoIdx) => {
+        let best = null;
+        if (uptoIdx < 5) return { br: buyRules[0], sr: sellRules[0] };
+        for (let bi = 0; bi < buyRules.length; bi++) {
+          const br = buyRules[bi];
+          for (let si = 0; si < sellRules.length; si++) {
+            const sr = sellRules[si];
+            let p = null, cnt = 0, wins = 0, totalPts = 0;
+            for (let k = 1; k <= uptoIdx; k++) {
+              const kb = bars[k];
+              if (!p) {
+                if (br.check(k)) {
+                  p = { buyPrice: kb.close, maxHigh: kb.high, initStop: calcInitStop(k) };
                 }
-                pos = {
-                  buyIdx: i,
-                  buyDate: b.date,
-                  entryMarketLots: b.vol,
-                  buyPrice: b.close,
-                  buyPowerPct: Math.round(buyPowers[i] * 100),
-                  maxHigh: b.high,
-                  initStop: Math.max(b.close * (1 - effStopPct / 100), swingLow * (1-(cfg.initStopBufferPct??1.5)/100))
-                };
-              }
-            } else {
-              if (b.high > pos.maxHigh) pos.maxHigh = b.high;
-              const isHardStop = b.close <= pos.initStop;
-              if (sr.check(i, pos) || isHardStop) {
-                const pts = Number((b.close - pos.buyPrice).toFixed(2));
-                trades.push({
-                  ...pos,
-                  sellIdx: i,
-                  sellDate: b.date,
-                  sellPrice: b.close,
-                  sellPowerPct: Math.round(buyPowers[i] * 100),
-                  profitPoints: pts,
-                  isClosed: true,
-                  exitTag: isHardStop ? '動態停損' : sr.name
-                });
-                pos = null;
+              } else {
+                if (kb.high > p.maxHigh) p.maxHigh = kb.high;
+                if (sr.check(k, p) || kb.close <= p.initStop) {
+                  const pts = kb.close - p.buyPrice;
+                  totalPts += pts;
+                  cnt++;
+                  if (pts > 0) wins++;
+                  p = null;
+                }
               }
             }
+            if (p) {
+              const pts = bars[uptoIdx].close - p.buyPrice;
+              totalPts += pts;
+              cnt++;
+              if (pts > 0) wins++;
+            }
+            if (cnt === 0) continue;
+            const winRate = (wins / cnt) * 100;
+            const score = totalPts + (winRate >= 55 ? 2 : 0) - (cnt > 6 ? (cnt - 6) * 0.5 : 0);
+            if (!best || score > best.score) best = { br, sr, score };
           }
-          if (pos) {
-            const lastB = bars[bars.length - 1];
-            const pts = Number((lastB.close - pos.buyPrice).toFixed(2));
-            trades.push({
-              ...pos,
-              sellIdx: bars.length - 1,
-              sellDate: lastB.date,
-              sellPrice: lastB.close,
-              sellPowerPct: Math.round(buyPowers[bars.length - 1] * 100),
-              profitPoints: pts,
-              isClosed: false,
-              exitTag: '續抱中'
-            });
+        }
+        return best ? { br: best.br, sr: best.sr } : { br: buyRules[0], sr: sellRules[0] };
+      };
+
+      const trades = [];
+      let pos = null;
+      let activePair = null;
+      let nextReevalIdx = 10;
+
+      for (let i = 1; i < bars.length; i++) {
+        const b = bars[i];
+        if (!pos) {
+          if (i >= 10 && (!activePair || i >= nextReevalIdx)) {
+            activePair = pickBestPairUpTo(i - 1);
+            nextReevalIdx = i + reevalDays;
           }
-          if (trades.length === 0) return;
-          const totalPts = trades.reduce((acc, t) => acc + t.profitPoints, 0);
-          const wins = trades.filter(t => t.profitPoints > 0).length;
-          const winRate = Math.round((wins / trades.length) * 100);
-          // 獲利最佳化：優先追求最大總獲利點數，同時給予高勝率與較少無效頻繁進出加分
-          const score = totalPts + (winRate >= 55 ? 2 : 0) - (trades.length > 6 ? (trades.length - 6) * 0.5 : 0);
-          if (!bestPlan || score > bestPlan.score) {
-            bestPlan = {
-              buyRule: br,
-              sellRule: sr,
-              trades,
-              totalPts: Number(totalPts.toFixed(2)),
-              winRate,
-              score,
-              todayPowerPct: Math.round(buyPowers[bars.length - 1] * 100),
-              todayTrapReasons: checkAiBuyTrapReasons(bars, bars.length - 1, buyPowers),
-              todayTriggerBuy: br.check(bars.length - 1),
-              lastBar: bars[bars.length - 1]
+          if (i >= 10 && activePair && activePair.br.check(i)) {
+            pos = {
+              buyIdx: i,
+              buyDate: b.date,
+              entryMarketLots: b.vol,
+              buyPrice: b.close,
+              buyPowerPct: Math.round(buyPowers[i] * 100),
+              maxHigh: b.high,
+              initStop: calcInitStop(i),
+              buyRuleName: activePair.br.name,
+              sellRuleName: activePair.sr.name,
+              _br: activePair.br,
+              _sr: activePair.sr
             };
           }
+        } else {
+          if (b.high > pos.maxHigh) pos.maxHigh = b.high;
+          const isHardStop = b.close <= pos.initStop;
+          if (pos._sr.check(i, pos) || isHardStop) {
+            const pts = Number((b.close - pos.buyPrice).toFixed(2));
+            trades.push({
+              buyIdx: pos.buyIdx,
+              buyDate: pos.buyDate,
+              entryMarketLots: pos.entryMarketLots,
+              buyPrice: pos.buyPrice,
+              buyPowerPct: pos.buyPowerPct,
+              maxHigh: pos.maxHigh,
+              initStop: pos.initStop,
+              buyRuleName: pos.buyRuleName,
+              sellRuleName: pos.sellRuleName,
+              sellIdx: i,
+              sellDate: b.date,
+              sellPrice: b.close,
+              sellPowerPct: Math.round(buyPowers[i] * 100),
+              profitPoints: pts,
+              isClosed: true,
+              exitTag: isHardStop ? '動態停損' : pos.sellRuleName
+            });
+            pos = null;
+          }
+        }
+      }
+
+      const lastB = bars[bars.length - 1];
+      if (pos) {
+        const pts = Number((lastB.close - pos.buyPrice).toFixed(2));
+        trades.push({
+          buyIdx: pos.buyIdx,
+          buyDate: pos.buyDate,
+          entryMarketLots: pos.entryMarketLots,
+          buyPrice: pos.buyPrice,
+          buyPowerPct: pos.buyPowerPct,
+          maxHigh: pos.maxHigh,
+          initStop: pos.initStop,
+          buyRuleName: pos.buyRuleName,
+          sellRuleName: pos.sellRuleName,
+          sellIdx: bars.length - 1,
+          sellDate: lastB.date,
+          sellPrice: lastB.close,
+          sellPowerPct: Math.round(buyPowers[bars.length - 1] * 100),
+          profitPoints: pts,
+          isClosed: false,
+          exitTag: '續抱中'
         });
-      });
+      }
+
+      if (!activePair) activePair = pickBestPairUpTo(bars.length - 1);
+      const dispBr = pos ? pos._br : activePair.br;
+      const dispSr = pos ? pos._sr : activePair.sr;
+      const totalPts = trades.reduce((acc, t) => acc + t.profitPoints, 0);
+      const wins = trades.filter(t => t.profitPoints > 0).length;
+      const winRate = trades.length ? Math.round((wins / trades.length) * 100) : 0;
+      const score = totalPts + (winRate >= 55 ? 2 : 0) - (trades.length > 6 ? (trades.length - 6) * 0.5 : 0);
+
+      const bestPlan = trades.length ? {
+        buyRule: dispBr,
+        sellRule: dispSr,
+        trades,
+        totalPts: Number(totalPts.toFixed(2)),
+        winRate,
+        score,
+        todayPowerPct: Math.round(buyPowers[bars.length - 1] * 100),
+        todayTrapReasons: checkAiBuyTrapReasons(bars, bars.length - 1, buyPowers),
+        todayTriggerBuy: dispBr.check(bars.length - 1),
+        lastBar: lastB
+      } : null;
 
       stock._aiPowerPlanSig = sig; stock._aiPowerPlanCache = bestPlan; stock._aiPowerMulti16413.set(sig,bestPlan); if(stock._aiPowerMulti16413.size>12)stock._aiPowerMulti16413.delete(stock._aiPowerMulti16413.keys().next().value);
       return bestPlan;
@@ -12854,7 +12998,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.131';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.134';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
