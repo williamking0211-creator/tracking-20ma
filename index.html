@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.136｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.137｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -442,10 +442,10 @@ html:not(.mobile164) #historyClosed164 td:last-child{
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.136 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.137 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.136</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.137</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -6935,7 +6935,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.136';
+    window.wOfficialMonitorVersion='16.4.137';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -7646,7 +7646,7 @@ function lineTradeAmount161(t,close=false){
           _ndEl.classList.add('hidden');
         }
       }
-      if(!frozen) lineV14Snapshot = endDate < lineV14Day() ? null : { trades: boughtTrades.map(t=>({...t})), keys: allStocks.map(t=>({code:t.code,name:t.name,date:t.keyKDate,price:t.yestClose})), openBreakouts: allStocks.filter(t=>t.status==='BREAKOUT').map(t=>{const kh=Number(t.yestHigh||t.keyHigh||0);const ld=lineV14Day();const prevB=Array.isArray(t.realBars)?t.realBars.filter(b=>b.date!=='今日'&&b.date<ld).at(-1):null;const prevC=Number(prevB?.close||0);return {code:t.code,name:t.name,keyDate:t.keyKDate||'',keyHigh:kh,prevClose:prevC,prevAboveKeyHigh:Boolean(kh>0&&prevC>kh),open:Number(t.todayOpen||0),price:Number(t.todayPrice||0)};}), gWatch: (isOfficialEngine16416 && currentExitStrategy === 'AI_POWER_90D' && typeof collectStrategyGWatch16498 === 'function') ? collectStrategyGWatch16498(boughtTrades) : [], nextDayPlan: (currentExitStrategy !== 'AI_POWER_90D' && typeof buildNextDayCapitalPlan16499 === 'function') ? buildNextDayCapitalPlan16499(availableCash, boughtTrades, lotMode, perStockBudget, feeRate, priorityMode) : null, strategy: stratLabelMap[currentExitStrategy] || currentExitStrategy, config: JSON.stringify([getExitStrategyConfig(),getCurrentFilterOptions(),startDate,endDate,initCapital,lotMode,perStockBudget,withdrawParam,profitRule,includeFees,sectorMode,trimN,volume164,document.getElementById("simPrioritySelect")?.value,simManualCloseMap]), dataDate: rawAllLoadedStocks.reduce((d,t)=>String(t.latestTradeDate||'')>d?String(t.latestTradeDate):d,''), report: {initCapital,totalNetProfit,totalRoiPct,realizedProfit,unrealizedProfit,availableCash,holdingCnt, equity:initCapital+totalNetProfit} };
+      if(!frozen) lineV14Snapshot = endDate < lineV14Day() ? null : { trades: boughtTrades.map(t=>({...t})), keys: allStocks.map(t=>({code:t.code,name:t.name,date:t.keyKDate,price:t.yestClose})), openBreakouts: (allStocks.length ? allStocks : rawAllLoadedStocks.filter(s => stockMatchTodayPool16490(s) && (!sectorMode.length || matchesSimSectorFilter(s, sectorMode)) && poolCandidate1646(s, getCurrentFilterOptions(), s.closedBreakdownInfo))).filter(t=>t.status==='BREAKOUT').map(t=>{const kh=Number(t.yestHigh||t.keyHigh||0);const ld=lineV14Day();const prevB=Array.isArray(t.realBars)?t.realBars.filter(b=>b.date!=='今日'&&b.date<ld).at(-1):null;const prevC=Number(prevB?.close||0);return {code:t.code,name:t.name,keyDate:t.keyKDate||'',keyHigh:kh,prevClose:prevC,prevAboveKeyHigh:Boolean(kh>0&&prevC>kh),open:Number(t.todayOpen||0),price:Number(t.todayPrice||0)};}), gWatch: (isOfficialEngine16416 && currentExitStrategy === 'AI_POWER_90D' && typeof collectStrategyGWatch16498 === 'function') ? collectStrategyGWatch16498(boughtTrades) : [], nextDayPlan: (currentExitStrategy !== 'AI_POWER_90D' && typeof buildNextDayCapitalPlan16499 === 'function') ? buildNextDayCapitalPlan16499(availableCash, boughtTrades, lotMode, perStockBudget, feeRate, priorityMode) : null, strategy: stratLabelMap[currentExitStrategy] || currentExitStrategy, config: JSON.stringify([getExitStrategyConfig(),getCurrentFilterOptions(),startDate,endDate,initCapital,lotMode,perStockBudget,withdrawParam,profitRule,includeFees,sectorMode,trimN,volume164,document.getElementById("simPrioritySelect")?.value,simManualCloseMap]), dataDate: rawAllLoadedStocks.reduce((d,t)=>String(t.latestTradeDate||'')>d?String(t.latestTradeDate):d,''), report: {initCapital,totalNetProfit,totalRoiPct,realizedProfit,unrealizedProfit,availableCash,holdingCnt, equity:initCapital+totalNetProfit} };
       const aiCmpBox = document.getElementById("simAiStrategyCompareBox");
       if (aiCmpBox && !aiCmpBox.classList.contains("hidden")) {
         if (window._skipNextAiCapOptInSim) {
@@ -7822,7 +7822,7 @@ function lineTradeAmount161(t,close=false){
 
       rawAllLoadedStocks.forEach(s => {
         // 1. 動態解析該股在目前篩選條件下是否有跨日或隔日待確認/今日確認之關鍵K (如 4561 11/11關鍵K -> 11/13確認K)
-        const candUnfiltered = _liveCfg.strategy === "AI_POWER_90D" ? null : resolveCandidateKeyKForToday(s, null);
+        const candUnfiltered = resolveCandidateKeyKForToday(s, null);
         if (candUnfiltered) {
           applyCandidateKeyKToStock(s, candUnfiltered);
         }
@@ -13166,7 +13166,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.136';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.137';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
