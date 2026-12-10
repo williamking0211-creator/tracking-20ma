@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.138｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.139｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.138 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.139 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.138</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.139</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -1230,6 +1230,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
     <label><input type="checkbox" id="lineREPORT" checked>13:45報告</label>
   </div>
   <div class="line420Actions"><label class="line420Mode">通知對象 <select id="line155Mode"><option value="personal">僅本人</option><option value="broadcast" selected>全體好友</option></select></label><button type="button" onclick="line155Save()">儲存通知對象</button><button type="button" class="line420Test" style="background:#0369a1;border-color:#38bdf8" onclick="tgTest16463()">測試 TG</button><button type="button" onclick="monitorStatus164()">檢查 TG 狀態</button><span id="line155Status" class="line420ModeStatus">尚未讀取</span></div>
+  <div class="line420Actions"><span class="line420Muted" style="font-weight:700;color:#cbd5e1">盤後手動發送：</span><button type="button" onclick="tgResend164139('daily_report',this)" style="background:#6d28d9;border-color:#a78bfa">📊 發送盤後每日報告</button><button type="button" onclick="tgResend164139('confirm_close',this)" style="background:#0f766e;border-color:#2dd4bf">📌 發送收盤確認K明細</button><button type="button" onclick="tgResend164139('nextday_buy',this)" style="background:#b45309;border-color:#f59e0b">🌙 發送明日準備買入清單</button></div>
   <details class="line420Details"><summary>查看 TG 通知及監控狀態</summary><p id="lineStatus">等待通知測試</p><p id="monitorStatus164">尚未讀取後台狀態</p></details>
   <div id="lineTodayLogBox16450" style="margin-top:6px;padding:10px;border-radius:8px;border:1px solid #1e3a5f;background:#0a1526;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
@@ -7094,7 +7095,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.138';
+    window.wOfficialMonitorVersion='16.4.139';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -7160,6 +7161,26 @@ async function loadTodayLineLogs16450(){
 }
 async function line155Save(){try{const mode=document.getElementById('line155Mode').value;if(mode==='broadcast'&&!confirm('全體好友將收到正式交易通知及測試訊息，並消耗訊息額度。確定？'))return;await dev15Req('line-mode',{mode});await line155Load();}catch(e){lineV14Status('儲存失敗：'+e.message);}}
 async function lineTestV14(){try{await line155Load();if(!line155Actual)throw Error('無法確認通知對象');if(line155Actual==='broadcast'&&!confirm('確定向全體好友發送測試通知？'))return;const result=await lineV14Post({test:true,mode:line155Actual});if(result.accepted!==true||result.mode!==line155Actual)throw Error('後台版本不符，請更新 V15.6');lineV14Status('LINE API 已受理（'+(result.mode==='broadcast'?'全體好友':'僅本人')+'），請確認手機實際收件');await loadTodayLineLogs16450();}catch(e){lineV14Status(e.message);}}
+async function tgResend164139(action,btn){
+  if(!dev15Token)return showToast('請先登入開發者模式','info');
+  const labelMap={daily_report:'盤後每日報告',confirm_close:'收盤確認K明細',nextday_buy:'明日準備買入清單'};
+  const label=labelMap[action]||'TG 通知';
+  const orig=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='⏳ 發送中...';}
+  try{
+    const r=await dev15Req('tg-resend',{action});
+    const el=document.getElementById('lineStatus');
+    if(el)el.textContent=`✅ 已發送「${label}」（${r.dataDate||''}・${r.status||'TG 已發送'}）`;
+    showToast(`已發送「${label}」至 TG`,'success');
+    if(typeof loadTodayLineLogs16450==='function')await loadTodayLineLogs16450();
+  }catch(e){
+    const el=document.getElementById('lineStatus');
+    if(el)el.textContent=`❌ 發送「${label}」失敗：`+e.message;
+    showToast(e.message,'error');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=orig;}
+  }
+}
 async function tgTest16463(){try{lineV14Status('正在發送 Telegram 測試通知…');const r=await dev15Req('tg-test',{});lineV14Status('TG 已發送（Chat ID：'+(r.chats||[]).join(', ')+'）');await loadTodayLineLogs16450();}catch(e){lineV14Status('TG 失敗：'+e.message);}}
 function lineTradeAmount161(t,close=false){
  const lots=Number(t.lots), buy=Number(t.buyPrice), sell=Number(t.exitOrNowPrice);
@@ -13430,7 +13451,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.138';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.139';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
