@@ -1800,6 +1800,17 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
                class="w-full bg-transparent text-xs text-white focus:outline-none" />
         <button type="button" onclick="clearInputField('apiUrlInput', false)" title="清空網址欄" class="clear-input-btn">✕</button>
       </div>
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] text-slate-400">自動重連 GitHub Gist ID（重啟後自動抓新網址）</span>
+          <button type="button" onclick="manualSyncFromGist164()" class="text-[11px] text-sky-400 hover:text-sky-300 font-medium">立即從 Gist 抓取</button>
+        </div>
+        <div class="flex items-center bg-slate-950 border border-slate-700 focus-within:border-blue-500 rounded-lg px-3 py-1.5 gap-2">
+          <input type="text" id="gistIdInput" placeholder="929d735097429805423e3ae9a89b3255"
+                 class="w-full bg-transparent text-xs text-slate-200 focus:outline-none font-mono" />
+          <button type="button" onclick="clearInputField('gistIdInput', false)" title="清空 Gist ID" class="clear-input-btn">✕</button>
+        </div>
+      </div>
       
       <label class="flex items-center gap-2 text-xs text-slate-300 mb-4 cursor-pointer">
         <input type="checkbox" id="autoSyncCheckbox" checked onchange="saveUserSettingsToStorage(false)" class="rounded bg-slate-800 border-slate-600 text-blue-500" />
@@ -1856,6 +1867,57 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
 
   <script>
     const DEFAULT_API_URL = "https://preservation-staffing-meeting-become.trycloudflare.com/stocks";
+    const DEFAULT_GIST_ID = "929d735097429805423e3ae9a89b3255";
+    const GIST_ID_STORAGE_KEY = "custom_tunnel_gist_id";
+    let isApiDisconnected164 = false;
+    let reconnectTimer164 = null;
+    let lastGistCheck164 = 0;
+
+    function getConfiguredGistId164() {
+      const saved = String(safeGetStorage(GIST_ID_STORAGE_KEY, DEFAULT_GIST_ID) || '').trim();
+      return saved || DEFAULT_GIST_ID;
+    }
+
+    async function resolveApiUrlFromGist164(force = false) {
+      if (['localhost', '127.0.0.1'].includes(location.hostname) && location.port === '3000') return null;
+      if (location.pathname.endsWith('/monitor161.html')) return null;
+      const gistId = getConfiguredGistId164();
+      if (!gistId) return null;
+      const now = Date.now();
+      if (!force && now - lastGistCheck164 < 5000) return null;
+      lastGistCheck164 = now;
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}?_t=${now}`, {
+          cache: 'no-store',
+          headers: { 'Accept': 'application/vnd.github+json' },
+          signal: AbortSignal.timeout(10000)
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const fileObj = data?.files?.['w-tunnel.json'];
+        if (!fileObj?.content) return null;
+        const parsed = JSON.parse(fileObj.content);
+        const rawUrl = parsed?.apiUrl || parsed?.tunnelUrl;
+        if (!rawUrl) return null;
+        const normalized = normalizeApi161(rawUrl);
+        return { apiUrl: normalized, updatedAt: parsed?.updatedAt || null };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function scheduleAutoReconnect164(delayMs = 6000) {
+      if (location.pathname.endsWith('/monitor161.html')) return;
+      if (reconnectTimer164) return;
+      reconnectTimer164 = setTimeout(() => {
+        reconnectTimer164 = null;
+        if (document.hidden || fullAiBusy || capitalAiBusy) {
+          scheduleAutoReconnect164(delayMs);
+          return;
+        }
+        fetchStocksData(true);
+      }, delayMs);
+    }
     const USER_SETTINGS_STORAGE_KEY = "ma20_dashboard_user_settings_v2";
 
     function safeGetStorage(key, fallback = "") {
@@ -2222,6 +2284,8 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
 
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("apiUrlInput").value = apiUrl;
+      const gistInputInit164 = document.getElementById("gistIdInput");
+      if (gistInputInit164) gistInputInit164.value = getConfiguredGistId164();
       if(!location.pathname.endsWith('/monitor161.html')){
       try {
         if (!localStorage.getItem('w_v124_defaults_migrated')) {
@@ -4553,7 +4617,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       const u=new URL(apiUrl,location.href);u.protocol=u.protocol==='https:'?'wss:':'ws:';u.pathname=u.pathname.replace(/\/stocks\/?$/,'/live-quotes');u.search='';
       const codes=[...new Set([selectedStockCode,...(lastSimTradesSnapshot||[]).map(t=>t.code),...(filteredStocks||[]).map(t=>t.code)].filter(Boolean).map(String))].slice(0,200);const key=codes.join(',');
       if(ws162&&ws162.url!==u.href){ws162.close();ws162=null;}
-      if(!ws162||ws162.readyState>=2){try{const w=new WebSocket(u.href);ws162=w;wsLast162=0;wsKey162='';w.onmessage=e=>{if(w!==ws162)return;try{const m=JSON.parse(e.data);wsLast162=Date.now();if(m.type==='quotes')for(const r of m.rows)wsPending162.set(r.c,r);}catch(e){}};w.onerror=()=>w.close();}catch(e){}}
+      if(!ws162||ws162.readyState>=2){try{const w=new WebSocket(u.href);ws162=w;wsLast162=0;wsKey162='';w.onmessage=e=>{if(w!==ws162)return;try{const m=JSON.parse(e.data);wsLast162=Date.now();if(m.type==='quotes')for(const r of m.rows)wsPending162.set(r.c,r);}catch(e){}};w.onerror=()=>{w.close();if(!isApiDisconnected164&&!stockSync161)scheduleAutoReconnect164(4000);};}catch(e){}}
       if(ws162?.readyState===1&&wsKey162!==key){ws162.send(JSON.stringify({type:'subscribe',codes}));wsKey162=key;}
       if(ws162?.readyState!==1){pollAllLiveQuotes();}
       const cs=window._lastCustomInspectedStock;
@@ -4839,7 +4903,20 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
               throw primaryErr;
             }
           } else {
-            throw primaryErr;
+            const gistResolved164 = (primaryErr.status !== 503) ? await resolveApiUrlFromGist164(false) : null;
+            if (gistResolved164 && gistResolved164.apiUrl && gistResolved164.apiUrl !== apiUrl) {
+              if (generation !== syncGeneration161) return;
+              apiUrl = gistResolved164.apiUrl;
+              safeSetStorage('custom_stock_api_url', apiUrl);
+              const apiInputEl = document.getElementById("apiUrlInput");
+              if (apiInputEl) apiInputEl.value = apiUrl;
+              if (statusText) statusText.textContent = "偵測到後端新網址，自動重新連線中...";
+              const sep2 = apiUrl.includes("?") ? "&" : "?";
+              rawData = await fetchWithTimeoutRetry(`${apiUrl}${sep2}_t=${Date.now()}`, (isMobileFetch164 ? 45000 : 25000), 1);
+              showToast("已自動切換至最新後端網址並重新連線", "info");
+            } else {
+              throw primaryErr;
+            }
           }
         }
         if (generation!==syncGeneration161 || fullAiBusy || capitalAiBusy) return;
@@ -4868,6 +4945,8 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
           localStorage.setItem(STOCKS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: compact }));
         } catch (e) {}
 
+        isApiDisconnected164 = false;
+        if (reconnectTimer164) { clearTimeout(reconnectTimer164); reconnectTimer164 = null; }
         statusDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
         const syncModeStr = isHolidayMarketOpen ? "假日開市・1秒盯盤" : (isTaipeiTradingHours() ? "開市・1秒盯盤" : "盤後/假日・10分同步");
         statusText.textContent = `${syncModeStr} (${rawAllLoadedStocks.length}檔)`;
@@ -4879,12 +4958,14 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       } catch (err) {
         if(generation!==syncGeneration161)return;
         if(err.status===503){statusDot.className='w-2 h-2 rounded-full bg-amber-400 animate-pulse';statusText.textContent='後台正在建立歷史行情，15秒後再檢查';clearTimeout(warmupTimer161);warmupTimer161=setTimeout(()=>fetchStocksData(true),15000);return;}
-        statusDot.className = "w-2 h-2 rounded-full bg-rose-500";
+        isApiDisconnected164 = true;
+        statusDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
         statusText.textContent = rawAllLoadedStocks.length > 0
-          ? `同步失敗(目前顯示快取或已載入資料)：${err.message}`
-          : `連線失敗: ${err.message}`;
+          ? `等待後端重連 (${rawAllLoadedStocks.length}檔快取顯示中 · 每6秒自動重試)...`
+          : `連線中斷，每6秒自動嘗試從 Gist 重連中... (${err.message})`;
+        scheduleAutoReconnect164(6000);
         if (!isSilent && rawAllLoadedStocks.length === 0) {
-          document.getElementById("stockTableBody").innerHTML = `<tr><td colspan="7" class="py-10 text-center text-rose-400">無法連線至 API (${apiUrl})，錯誤：${err.message}（請確認後端與 ngrok 正常運行後點擊右上角「刷新報價」）</td></tr>`;
+          document.getElementById("stockTableBody").innerHTML = `<tr><td colspan="7" class="py-10 text-center text-amber-300">目前無法連線至後端 (${apiUrl})，系統正在每 6 秒自動向 GitHub Gist 偵測最新網址並重連中…</td></tr>`;
         }
       }
     }
@@ -12596,11 +12677,40 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
       }
     }
 
-    function openApiModal() { document.getElementById("apiModal").classList.remove("hidden"); document.getElementById("apiModal").classList.add("flex"); }
+    function openApiModal() {
+      const apiEl = document.getElementById("apiUrlInput");
+      if (apiEl) apiEl.value = apiUrl;
+      const gistEl = document.getElementById("gistIdInput");
+      if (gistEl) gistEl.value = getConfiguredGistId164();
+      document.getElementById("apiModal").classList.remove("hidden");
+      document.getElementById("apiModal").classList.add("flex");
+    }
     function closeApiModal() { document.getElementById("apiModal").classList.add("hidden"); document.getElementById("apiModal").classList.remove("flex"); }
+    async function manualSyncFromGist164() {
+      const gistEl = document.getElementById("gistIdInput");
+      if (gistEl) {
+        const gid = gistEl.value.trim() || DEFAULT_GIST_ID;
+        safeSetStorage(GIST_ID_STORAGE_KEY, gid);
+        gistEl.value = gid;
+      }
+      showToast("正在從 GitHub Gist 讀取最新後端網址...", "info");
+      const resolved = await resolveApiUrlFromGist164(true);
+      if (!resolved || !resolved.apiUrl) {
+        showToast("尚未在 Gist 讀到有效的後端網址（請確認後端與一鍵啟動已執行）", "warn");
+        return;
+      }
+      const apiEl = document.getElementById("apiUrlInput");
+      if (apiEl) apiEl.value = resolved.apiUrl;
+      showToast("已取得最新網址，請按「儲存並立即同步」或自動套用", "info");
+    }
     function saveAndSyncApi() {
+      const gistEl = document.getElementById("gistIdInput");
+      if (gistEl) {
+        const gid = gistEl.value.trim() || DEFAULT_GIST_ID;
+        safeSetStorage(GIST_ID_STORAGE_KEY, gid);
+      }
       const inputVal = document.getElementById("apiUrlInput").value.trim();
-      if (inputVal) { try { apiUrl = normalizeApi161(inputVal); } catch(e) { showToast("API 網址格式錯誤", "warn"); return; } syncGeneration161++; clearTimeout(warmupTimer161); safeSetStorage("custom_stock_api_url", apiUrl); }
+      if (inputVal) { try { apiUrl = normalizeApi161(inputVal); } catch(e) { showToast("API 網址格式錯誤", "warn"); return; } syncGeneration161++; clearTimeout(warmupTimer161); if (reconnectTimer164) { clearTimeout(reconnectTimer164); reconnectTimer164 = null; } safeSetStorage("custom_stock_api_url", apiUrl); }
       saveUserSettingsToStorage(false);
       closeApiModal();
       fetchStocksData();
