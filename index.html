@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.144｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.145｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.144 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.145 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.144</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.145</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -5939,12 +5939,12 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
     function preSeed1642(rows,pool){for(const r of rows){const k=r.strategyKey,cfg=_aiCapitalBestParamsMap[k],sc=_aiCapitalBestStep1Map[k];if(!cfg||!sc||!Array.isArray(r.cachedEvents))continue;const by=new Map();for(const ev of r.cachedEvents){const id=String(ev.code);if(!by.has(id))by.set(id,[]);by.get(id).push(ev);}for(const st of pool)preCache1642.set(preKey1642(k,cfg,sc,st),by.get(String(st.code))||[]);}}
     async function applyPre1642(){if(capitalAiBusy||fullAiBusy||preRun1642)return showToast('請等待目前 AI 運算完成','info');if(!rawAllLoadedStocks.length)return showToast('請先同步行情','info');let cfg;try{cfg=readPre1642();}catch(e){return showToast(e.message,'error');}const old=preCfg1642;const oldVolume415=volume164;preCfg1642=cfg;volume164={...volume164,mode:'all'};preStarted1642=Date.now();preReport1642(0,'檢查快取及成交量');if(!_lastAiCapitalResultsCache?.length||!dev15Keys.every(k=>_aiCapitalBestParamsMap[k]&&_aiCapitalBestStep1Map[k])){preId1642('preApply1642').disabled=true;preReport1642(0,'尚無完整快取，執行 AI 尋優；請查看 AI 尋優進度');try{await runAiCapitalStrategyOptimizer(true);}finally{preId1642('preApply1642').disabled=false;}return;}
       capitalAiBusy=true;_aiCapitalLifecycleCache=new Map();preRun1642=true;preCancel1642=false;preId1642('preApply1642').disabled=true;preId1642('preCancel1642').disabled=false;
-      try{const curPriority=document.getElementById('simPrioritySelect')?.value||'HIGH_PRICE';const pool=prePool1642(cfg), jobs=[], rows=[];let hits=0,done=0;for(const r of _lastAiCapitalResultsCache){const k=r.strategyKey,pc={..._aiCapitalBestParamsMap[k],priorityMode:curPriority},sc=_aiCapitalBestStep1Map[k],items=[];_aiCapitalBestParamsMap[k]=pc;for(const st of pool){const key=preKey1642(k,pc,sc,st);items.push({st,key});if(preCache1642.has(key))hits++;}jobs.push({r,k,pc,sc,items});}const total=pool.length*jobs.length,missing=total-hits;preReport1642(10,`市場 ${rawAllLoadedStocks.length} 檔／符合 ${pool.length} 檔｜快取 ${hits}、待補 ${missing}（股票×策略）`);await aiYield();
-      for(const job of jobs){const {r,k,pc,sc,items}=job;const all=[];for(const {st,key} of items){if(preCancel1642)throw Error('已中斷');if(!preCache1642.has(key)){const res=await simulateCapitalForStrategy(k,pc,preOpts1642(sc,[st]),curPriority);preCache1642.set(key,res.cachedEvents);done++;preReport1642(10+70*done/Math.max(1,missing),`${r.label}｜${st.code} ${st.name}｜補算 ${done}/${missing}｜快取 ${hits}`,done?(Date.now()-preStarted1642)/1000/done*(missing-done):null);if(done%5===0)await aiYield();}all.push(...preCache1642.get(key));}if(preCancel1642)throw Error('已中斷');const allowed415=new Set(items.map(x=>String(x.st.code)));const result=await simulateCapitalForStrategy(k,pc,{},curPriority,all.filter(t=>allowed415.has(String(t.code))));rows.push({...r,...result,bestPriority:curPriority});preReport1642(80+19*rows.length/7,`重新分配資金 ${rows.length}/7｜${r.label}｜快取 ${hits}／補算 ${done}`);await aiYield();}
+      try{const curPriority=document.getElementById('simPrioritySelect')?.value||'HIGH_PRICE';const curPanelOpts164=getCurrentFilterOptions();const curPanelSc164={reqMaUp:!!curPanelOpts164.requireMa20Up,reqRed:!!curPanelOpts164.requireSolidRedK,minG:curPanelOpts164.minGain,maxG:curPanelOpts164.maxGain,minV:curPanelOpts164.validVolThreshold};const pool=prePool1642(cfg), jobs=[], rows=[];let hits=0,done=0;for(const r of _lastAiCapitalResultsCache){const k=r.strategyKey;const isCurStrat=(k===currentExitStrategy);const pc=isCurStrat?{...getExitStrategyConfig(k),priorityMode:curPriority}:{..._aiCapitalBestParamsMap[k],priorityMode:curPriority};const sc=isCurStrat?{...(k==='AI_POWER_90D'?{independent:true}:{}),...curPanelSc164,exitPatch:pc,exitTag:buildExitParamTag(k,pc)}:_aiCapitalBestStep1Map[k];const items=[];_aiCapitalBestParamsMap[k]=pc;_aiCapitalBestStep1Map[k]=sc;for(const st of pool){const key=preKey1642(k,pc,sc,st);items.push({st,key});if(preCache1642.has(key))hits++;}jobs.push({r,k,pc,sc,items,isCurStrat});}const total=pool.length*jobs.length,missing=total-hits;preReport1642(10,`市場 ${rawAllLoadedStocks.length} 檔／符合 ${pool.length} 檔｜快取 ${hits}、待補 ${missing}（目前策略同步面板參數）`);await aiYield();
+      for(const job of jobs){const {r,k,pc,sc,items,isCurStrat}=job;const all=[];for(const {st,key} of items){if(preCancel1642)throw Error('已中斷');if(!preCache1642.has(key)){const res=await simulateCapitalForStrategy(k,pc,preOpts1642(sc,[st]),curPriority);preCache1642.set(key,res.cachedEvents);done++;preReport1642(10+70*done/Math.max(1,missing),`${r.label}｜${st.code} ${st.name}｜補算 ${done}/${missing}｜快取 ${hits}`,done?(Date.now()-preStarted1642)/1000/done*(missing-done):null);if(done%5===0)await aiYield();}all.push(...preCache1642.get(key));}if(preCancel1642)throw Error('已中斷');const allowed415=new Set(items.map(x=>String(x.st.code)));const result=await simulateCapitalForStrategy(k,pc,{},curPriority,all.filter(t=>allowed415.has(String(t.code))));const updatedTag=isCurStrat?buildExitParamTag(k,pc):(r.bestTag||buildExitParamTag(k,pc));rows.push({...r,...result,bestTag:updatedTag,bestPriority:curPriority,s1Best:sc});preReport1642(80+19*rows.length/7,`重新分配資金 ${rows.length}/7｜${r.label}｜快取 ${hits}／補算 ${done}`);await aiYield();}
       if(preCancel1642)throw Error('已中斷');validateCapital1644(rows);
         const previousProfit=winningCapitalProfit(_lastAiCapitalResultsCache) || readProfitHistory('capital').current;
         capitalFrozen1644=true;_lastAiCapitalResultsCache=rows;
-        recordProfit('capital',winningCapitalProfit(rows),previousProfit);window._preShownDay16460=lineV14Day();preShown1642={savedDay:window._preShownDay16460,codes:pool.map(st=>String(st.code)),results:rows,params:_aiCapitalBestParamsMap,step1:_aiCapitalBestStep1Map};saveCapitalCards1641(rows);renderAiCapitalCompareCardsOnly();try{await preStore1642(true);preReport1642(100,`完成｜讀取 ${hits}、補算 ${done}｜沿用上次最佳參數`);}catch(e){preReport1642(100,'完成，但永久快取儲存失敗；本頁仍可使用');}showAiProgress('capital',100,'快取重算完成（非重新尋優）');window._skipNextAiCapOptInSim=true;runPortfolioCapitalSimulation();applyFiltersAndRender();refreshVolumePanels164();
+        recordProfit('capital',winningCapitalProfit(rows),previousProfit);window._preShownDay16460=lineV14Day();preShown1642={savedDay:window._preShownDay16460,codes:pool.map(st=>String(st.code)),results:rows,params:_aiCapitalBestParamsMap,step1:_aiCapitalBestStep1Map};saveCapitalCards1641(rows);renderAiCapitalCompareCardsOnly();try{await preStore1642(true);preReport1642(100,`完成｜讀取 ${hits}、補算 ${done}｜已套用目前面板條件`);}catch(e){preReport1642(100,'完成，但永久快取儲存失敗；本頁仍可使用');}showAiProgress('capital',100,'已套用目前面板條件重算完成');window._skipNextAiCapOptInSim=true;runPortfolioCapitalSimulation();applyFiltersAndRender();refreshVolumePanels164();
       }catch(e){preCfg1642=old;volume164=oldVolume415;try{await preStore1642(true);}catch(_){}preReport1642(0,e.message+'；保留上次結果');}finally{capitalAiBusy=false;preRun1642=false;preId1642('preApply1642').disabled=false;preId1642('preCancel1642').disabled=true;}}
 
     let volume164={mode:'all',basis:'buy',lo:1000,hi:10000};
@@ -7218,7 +7218,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.144';
+    window.wOfficialMonitorVersion='16.4.145';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -13620,7 +13620,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.144';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.145';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
