@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.146｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.148｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.146 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.148 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.146</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.148</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -3029,9 +3029,40 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
 
     const aiYield = (()=>{const queue=[],channel=new MessageChannel();channel.port1.onmessage=()=>queue.shift()?.();return ()=>new Promise(resolve=>{queue.push(resolve);channel.port2.postMessage(0);});})();
     let aiRunMemo16416=null;
-    function beginAiMemo16416(){aiRunMemo16416={bars:new WeakMap(),sig:new WeakMap(),config:new WeakMap(),eligibility:new WeakMap(),stocks:new Map(rawAllLoadedStocks.map(st=>[String(st.code),st])),asof:new WeakMap(),stats:{skipped:0,checks:0}};}
+    function beginAiMemo16416(){aiRunMemo16416={bars:new WeakMap(),sig:new WeakMap(),config:new WeakMap(),eligibility:new WeakMap(),crossovers:new WeakMap(),stocks:new Map(rawAllLoadedStocks.map(st=>[String(st.code),st])),asof:new WeakMap(),stats:{skipped:0,checks:0}};}
     function endAiMemo16416(){aiRunMemo16416=null;}
-    function canEnter16416(st,opts,key){const memo=aiRunMemo16416;if(!memo)return true;let m=memo.eligibility.get(st);if(!m){m=new Map();memo.eligibility.set(st,m);}if(m.has(key))return m.get(key);const bars=buildStockDailyBarsWithToday(st);let eligible=false;for(let i=1;i<bars.length-1;i++)if(checkBarPassesStep1Filter(bars,i,opts)){eligible=true;break;}m.set(key,eligible);memo.stats.checks++;return eligible;}
+    function canEnter16416(st,opts,key){
+      const memo=aiRunMemo16416;if(!memo)return true;
+      let m=memo.eligibility.get(st);if(!m){m=new Map();memo.eligibility.set(st,m);}
+      if(m.has(key))return m.get(key);
+      let cx=memo.crossovers.get(st);
+      if(!cx){
+        const bars=buildStockDailyBarsWithToday(st);
+        cx=[];
+        for(let i=1;i<bars.length-1;i++){
+          const prevB=bars[i-1],keyB=bars[i];
+          if(!(prevB.ma20>0&&keyB.ma20>0&&prevB.close<=prevB.ma20&&keyB.close>keyB.ma20&&keyB.close>prevB.close))continue;
+          const gainPct=prevB.close>0?((keyB.close-prevB.close)/prevB.close)*100:0;
+          let avg5=1;
+          if(i>=5){let s5=0;for(let m5=i-5;m5<i;m5++)s5+=(bars[m5].vol||0);avg5=s5/5;}
+          else if(i>=1){let s5=0;for(let m5=0;m5<i;m5++)s5+=(bars[m5].vol||0);avg5=s5/i;}
+          const vRatio=avg5>0?Math.round((keyB.vol/avg5)*100):100;
+          cx.push({ma20Up:keyB.ma20>=prevB.ma20,solidRed:keyB.close>keyB.open,gainPct,vRatio});
+        }
+        memo.crossovers.set(st,cx);
+      }
+      let eligible=false;
+      for(let j=0;j<cx.length;j++){
+        const c=cx[j];
+        if(opts.requireMa20Up&&!c.ma20Up)continue;
+        if(opts.requireSolidRedK&&!c.solidRed)continue;
+        if(opts.useGainRange&&(c.gainPct<opts.minGain||c.gainPct>opts.maxGain))continue;
+        if(opts.volOp==="GTE"&&c.vRatio<opts.validVolThreshold)continue;
+        if(opts.volOp==="LTE"&&c.vRatio>opts.validVolThreshold)continue;
+        eligible=true;break;
+      }
+      m.set(key,eligible);memo.stats.checks++;return eligible;
+    }
 
     function showAiProgress(kind, pct, label) {
       if(kind==='capital'&&typeof window.reportAiProgress164==='function')try{void window.reportAiProgress164(pct,label);}catch(_){}
@@ -6679,6 +6710,16 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       grid.innerHTML = results.map(r => {
         const isWin = winner && r.strategyKey === winner.strategyKey;
         const isCur = r.strategyKey === currentExitStrategy;
+        if (r._pendingLive) {
+          return `
+            <div class="min-w-0 rounded-lg p-3 border transition ${r._runningLive ? 'bg-amber-950/30 border-amber-400/70 ring-1 ring-amber-400/40' : 'bg-slate-900/60 border-slate-800/80 opacity-75'}">
+              <div class="flex flex-wrap items-center justify-between gap-1 font-bold text-slate-200">
+                <span class="break-words">${r.strategyKey ? getStrategyDisplayName(r.strategyKey) : String(r.label||'').replace(/AI買賣90天/g,'AI買賣')}</span>
+              </div>
+              <div class="text-xs font-bold mt-2 ${r._runningLive ? 'text-amber-300 animate-pulse' : 'text-slate-400'}">${r._runningLive ? '🔍 尋優計算中…' : '⏳ 排隊待算中…'}</div>
+            </div>
+          `;
+        }
         const pCls = r.totalNetProfit >= 0 ? "text-rose-400" : "text-emerald-400";
         const topStr = r.topTrade
           ? `<div class="text-[9.5px] text-amber-300 mt-1 break-words" title="${r.topTrade.code} ${r.topTrade.name}">👑 ${r.topTrade.code} ${r.topTrade.name} (${fmtMoney(Math.round(r.topTrade.netProfit))})</div>`
@@ -6831,9 +6872,45 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       const _prefilteredPool = getPoolStocksWithCrossovers();
       const curPriority = document.getElementById("simPrioritySelect")?.value || "HIGH_PRICE";
       const results = [];
+      const liveResults164 = defs.map((defItem, idx) => ({
+        ...defItem,
+        strategyKey: defItem.key,
+        _pendingLive: true,
+        _runningLive: idx === 0,
+        tradeCount: 0,
+        totalNetProfit: 0,
+        totalRoiPct: 0,
+        finalEquity: 0,
+        winRate: 0,
+        bestTag: '計算中…'
+      }));
+      let _lastLiveCardsPaintTs = 0;
+      const pushLiveCapitalCards164 = (force = false) => {
+        if (optimizerRunId !== _aiCapitalOptimizerRunId) return;
+        const nowTs = Date.now();
+        if (!force && nowTs - _lastLiveCardsPaintTs < 600) return;
+        _lastLiveCardsPaintTs = nowTs;
+        _lastAiCapitalResultsCache = liveResults164;
+        manualCapitalSnapshot = {
+          savedAt: nowTs,
+          isLive: true,
+          isLiveSearching: true,
+          rows: liveResults164.map(r => ({
+            strategyKey: r.strategyKey,
+            totalNetProfit: r.totalNetProfit,
+            tradeCount: r.tradeCount,
+            _pendingLive: !!r._pendingLive,
+            _runningLive: !!r._runningLive
+          }))
+        };
+        renderAiCapitalCompareCardsOnly();
+      };
+      pushLiveCapitalCards164(true);
       for (let defIdx = 0; defIdx < defs.length; defIdx++) {
         if (optimizerRunId !== _aiCapitalOptimizerRunId) return;
         const d = defs[defIdx];
+        liveResults164.forEach((item, idx) => { item._runningLive = (idx === defIdx); });
+        pushLiveCapitalCards164(true);
         if (progressEl) progressEl.textContent = `AI 尋優中：${d.label}（${defIdx + 1}/7）`;
         await new Promise(resolve => setTimeout(resolve, 0));
         const capReport = (f,label) => showAiProgress("capital",85*(defIdx+f)/defs.length, `${d.label} (${defIdx+1}/7) · ${label}`);
@@ -6864,18 +6941,60 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         let bestPriority = curPriority;
         const makeOpts = (sc) => ({ requireMa20Up: sc.reqMaUp, requireSolidRedK: sc.reqRed, useGainRange: true, minGain: sc.minG, maxGain: sc.maxG, volOp: "GTE", validVolThreshold: sc.minV, _prefilteredPool });
 
-        if(mode48==="quick") {s1Candidates.splice(d.key === "AI_POWER_90D" ? 1 : 2); cands.splice(2);} else if(d.key==="AI_POWER_90D") {s1Candidates.splice(1);} else { for(const reqMaUp of [false,true]) for(const reqRed of [false,true]) for(const minG of [4,5,6,7,8,9,10]) for(const minV of [50,100,150,200,300,400,450,500]) if(!s1Candidates.some(x=>x.reqMaUp===reqMaUp&&x.reqRed===reqRed&&x.minG===minG&&x.minV===minV))s1Candidates.push({reqMaUp,reqRed,minG,maxG:10.5,minV}); }
         const seenConfigs=new Set();for(let i=0;i<cands.length;){const key=stableConfig16413({...baseCfg,...cands[i].patch});if(seenConfigs.has(key))cands.splice(i,1);else{seenConfigs.add(key);i++;}}
-        let simDone=0; const simTotal=cands.length*s1Candidates.length+4;
+        if(mode48==="quick") {s1Candidates.splice(d.key === "AI_POWER_90D" ? 1 : 2); cands.splice(2);}
+        else if(d.key==="AI_POWER_90D") {s1Candidates.splice(1);}
+        const isTwoStage164 = (mode48 !== "quick" && d.key !== "AI_POWER_90D");
+        const coarseS1 = [...s1Candidates];
+        const fineS1 = [];
+        if (isTwoStage164) {
+          for (const reqMaUp of [false, true]) for (const minG of [4, 6, 8]) for (const minV of [50, 150, 300]) {
+            if (!coarseS1.some(x => x.reqMaUp === reqMaUp && x.reqRed === false && x.minG === minG && x.minV === minV)) {
+              coarseS1.push({ reqMaUp, reqRed: false, minG, maxG: 10.5, minV });
+            }
+          }
+          coarseS1.splice(10);
+          for (const reqMaUp of [false, true]) for (const reqRed of [false, true]) for (const minG of [4, 5, 6, 7, 8, 9, 10]) for (const minV of [50, 100, 150, 200, 300, 450]) {
+            if (!coarseS1.some(x => x.reqMaUp === reqMaUp && x.reqRed === reqRed && x.minG === minG && x.minV === minV)) {
+              fineS1.push({ reqMaUp, reqRed, minG, maxG: 10.5, minV });
+            }
+          }
+        }
+        let simDone=0;
+        const topExitCount = Math.min(2, cands.length);
+        const simTotal = isTwoStage164 ? (cands.length * coarseS1.length + topExitCount * fineS1.length + 2) : (cands.length * coarseS1.length + 4);
         const simulateWithProgress = async (...args) => { const result=await simulateCapitalForStrategy(...args); capReport(0.5+0.5*(++simDone/Math.max(1,simTotal)),`資金回測 ${simDone}/${simTotal}｜交易快取 ${sharedStats16413.hits.toLocaleString()} / 新算 ${sharedStats16413.misses.toLocaleString()}｜無進場訊號略過 ${(aiRunMemo16416?.stats.skipped||0).toLocaleString()}｜${Math.round((Date.now()-preStarted1642)/1000)}秒`); await yieldSearch(); return result; };
+        const candBestScores = [];
         for (const c of cands) {
           const testCfg = { ...baseCfg, ...c.patch };
-          for (const sc of s1Candidates) {
+          let candBest = null;
+          for (const sc of coarseS1) {
             const simRes = await simulateWithProgress(d.key, testCfg, makeOpts(sc), bestPriority);
+            if (betterCapitalTrial(simRes, candBest)) candBest = simRes;
             if (betterCapitalTrial(simRes,bestRes)) {
               bestRes = simRes;
               bestPatch = { ...c.patch };
               bestS1 = { ...sc };
+              liveResults164[defIdx] = { ...d, strategyKey: d.key, ...bestRes, bestTag: buildExitParamTag(d.key, bestPatch), bestPriority, s1Best: bestS1, _pendingLive: false, _runningLive: true };
+              pushLiveCapitalCards164(false);
+            }
+          }
+          candBestScores.push({ c, candBest });
+        }
+        if (isTwoStage164 && fineS1.length > 0) {
+          candBestScores.sort((a, b) => betterCapitalTrial(a.candBest, b.candBest) ? -1 : 1);
+          const topCands = candBestScores.slice(0, topExitCount).map(x => x.c);
+          for (const c of topCands) {
+            const testCfg = { ...baseCfg, ...c.patch };
+            for (const sc of fineS1) {
+              const simRes = await simulateWithProgress(d.key, testCfg, makeOpts(sc), bestPriority);
+              if (betterCapitalTrial(simRes,bestRes)) {
+                bestRes = simRes;
+                bestPatch = { ...c.patch };
+                bestS1 = { ...sc };
+                liveResults164[defIdx] = { ...d, strategyKey: d.key, ...bestRes, bestTag: buildExitParamTag(d.key, bestPatch), bestPriority, s1Best: bestS1, _pendingLive: false, _runningLive: true };
+                pushLiveCapitalCards164(false);
+              }
             }
           }
         }
@@ -6885,12 +7004,12 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
           for (const atrM of [1.2, 1.5, 2.0, 0]) {
             const testPatch = { ...bestPatch, aiPowerAtrMult: atrM };
             const simRes = await simulateWithProgress(d.key, { ...baseCfg, ...testPatch }, makeOpts(bestS1), bestPriority);
-            if (betterCapitalTrial(simRes, bestRes)) { bestRes = simRes; bestPatch = testPatch; }
+            if (betterCapitalTrial(simRes, bestRes)) { bestRes = simRes; bestPatch = testPatch; liveResults164[defIdx] = { ...d, strategyKey: d.key, ...bestRes, bestTag: buildExitParamTag(d.key, bestPatch), bestPriority, s1Best: bestS1, _pendingLive: false, _runningLive: true }; pushLiveCapitalCards164(false); }
           }
           for (const maxStop of [4, 5, 6, 8]) {
             const testPatch = { ...bestPatch, aiPowerMaxStopPct: maxStop };
             const simRes = await simulateWithProgress(d.key, { ...baseCfg, ...testPatch }, makeOpts(bestS1), bestPriority);
-            if (betterCapitalTrial(simRes, bestRes)) { bestRes = simRes; bestPatch = testPatch; }
+            if (betterCapitalTrial(simRes, bestRes)) { bestRes = simRes; bestPatch = testPatch; liveResults164[defIdx] = { ...d, strategyKey: d.key, ...bestRes, bestTag: buildExitParamTag(d.key, bestPatch), bestPriority, s1Best: bestS1, _pendingLive: false, _runningLive: true }; pushLiveCapitalCards164(false); }
           }
         }
         // 尊重使用者於「04 交易成本及資金風險」所選之同日多檔優先順序，不於 AI 尋優中覆寫
@@ -6901,7 +7020,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         }
         _aiCapitalBestParamsMap[d.key] = { ...baseCfg, ...bestPatch, priorityMode: bestPriority };
         capReport(1,"策略完成");
-        results.push({ ...d, ...(bestRes || { totalNetProfit: -Infinity }), bestTag, bestPriority, s1Best: bestS1 });
+        const doneRow164 = { ...d, strategyKey: d.key, ...(bestRes || { totalNetProfit: -Infinity }), bestTag, bestPriority, s1Best: bestS1 };
+        results.push(doneRow164);
+        liveResults164[defIdx] = { ...doneRow164, _pendingLive: false, _runningLive: false };
+        pushLiveCapitalCards164(true);
         if (progressEl) progressEl.textContent = `AI 尋優中：已完成 ${defIdx + 1}/7 個策略`;
         await new Promise(resolve => setTimeout(resolve, 0));
       }
@@ -6926,7 +7048,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       const finalists=[...results].sort((a,b)=>Number(b.tradeCount>0)-Number(a.tradeCount>0)||b.totalNetProfit-a.totalNetProfit).slice(0,mode48==="quick"?3:7);
       for(const [i,row] of finalists.entries()){
         const k=row.strategyKey; let sc=_aiCapitalBestStep1Map[k], patch={...sc.exitPatch}, prio=row.bestPriority;
-        const tryOne=async(nextS,nextP)=>{const res=await simulateCapitalForStrategy(k,nextP,{requireMa20Up:nextS.reqMaUp,requireSolidRedK:nextS.reqRed,useGainRange:true,minGain:nextS.minG,maxGain:nextS.maxG,volOp:'GTE',validVolThreshold:nextS.minV,_prefilteredPool},prio);if(betterCapitalTrial(res,row)){Object.assign(row,res);sc=nextS;patch=nextP;}await yieldSearch();};
+        const tryOne=async(nextS,nextP)=>{const res=await simulateCapitalForStrategy(k,nextP,{requireMa20Up:nextS.reqMaUp,requireSolidRedK:nextS.reqRed,useGainRange:true,minGain:nextS.minG,maxGain:nextS.maxG,volOp:'GTE',validVolThreshold:nextS.minV,_prefilteredPool},prio);if(betterCapitalTrial(res,row)){Object.assign(row,res);sc=nextS;patch=nextP;const li=liveResults164.findIndex(x=>x.strategyKey===k);if(li>=0){liveResults164[li]={...row,bestTag:buildExitParamTag(k,patch),s1Best:sc,_pendingLive:false,_runningLive:false};pushLiveCapitalCards164(false);}}await yieldSearch();};
         if(k !== "AI_POWER_90D") for(const g of [sc.minG-1,sc.minG+1].filter(x=>x>=4&&x<=10))await tryOne({...sc,minG:g},patch);
         if(k !== "AI_POWER_90D") for(const v of [sc.minV-50,sc.minV+50].filter(x=>x>=50&&x<=500))await tryOne({...sc,minV:v},patch);
         for(const axis of getExitParamAxesForStrategy(k))for(const val of axis.values)await tryOne(sc,{...patch,...val});
@@ -7221,7 +7343,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.146';
+    window.wOfficialMonitorVersion='16.4.148';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -7357,7 +7479,7 @@ function lineTradeAmount161(t,close=false){
     function saveCapitalCards1641(results){if(results.length!==7||!results.every(r=>Number.isFinite(r.totalNetProfit)))return;manualCapitalSnapshot={savedAt:Date.now(),rows:results.map(r=>({strategyKey:r.strategyKey,totalNetProfit:r.totalNetProfit,tradeCount:r.tradeCount}))};try{localStorage.setItem(capitalCardsCacheKey1641,JSON.stringify(manualCapitalSnapshot));}catch(e){showToast('七大策略快取無法永久儲存','error');}paintManualCapitalCards();}
     function paintManualCapitalCards() {
       const status=document.getElementById('manualCapitalStatus');
-      if(status)status.textContent=manualCapitalSnapshot?(manualCapitalSnapshot.isLive?'即時試算：'+new Date(manualCapitalSnapshot.savedAt).toLocaleString('zh-TW')+' ｜ 依目前條件與同日多檔優先順序':'AI 最後運算時間：'+new Date(manualCapitalSnapshot.savedAt).toLocaleString('zh-TW')+' ｜ 固定快取'):'尚無快取，請執行 AI 實戰找最大收益';
+      if(status)status.textContent=manualCapitalSnapshot?(manualCapitalSnapshot.isLiveSearching?'AI 實戰尋優即時更新中（'+new Date(manualCapitalSnapshot.savedAt).toLocaleTimeString('zh-TW')+'）':(manualCapitalSnapshot.isLive?'即時試算：'+new Date(manualCapitalSnapshot.savedAt).toLocaleString('zh-TW')+' ｜ 依目前條件與同日多檔優先順序':'AI 最後運算時間：'+new Date(manualCapitalSnapshot.savedAt).toLocaleString('zh-TW')+' ｜ 固定快取')):'尚無快取，請執行 AI 實戰找最大收益';
       const rows=manualCapitalSnapshot?.rows||[];
       const winner=capitalWinnerRow(rows);
       document.querySelectorAll('#manualCapitalGrid button').forEach(b=>{
@@ -7369,8 +7491,9 @@ function lineTradeAmount161(t,close=false){
         let badge=b.querySelector('.capitalWinnerBadge164');
         if(win){if(!badge){badge=document.createElement('div');badge.className='capitalWinnerBadge164';b.prepend(badge);}badge.textContent='🏆 AI 最佳策略 ｜ '+(r.totalNetProfit>=0?'+':'-')+'$'+Math.abs(r.totalNetProfit).toLocaleString();}else badge?.remove();
         const el=b.querySelector('[data-return]');
-        el.textContent=r?.tradeCount===0?'無成交（0 筆）':r ? (r.totalNetProfit>=0?'+':'-')+'$'+Math.abs(r.totalNetProfit).toLocaleString() : '請先執行 AI 尋優';
-        el.style.color=r?(r.totalNetProfit>=0?'#fda4af':'#6ee7b7'):'';
+        if(r?._pendingLive){el.textContent=r._runningLive?'🔍 尋優計算中…':'⏳ 排隊待算中…';el.style.color=r._runningLive?'#fbbf24':'#94a3b8';}
+        else{el.textContent=r?.tradeCount===0?'無成交（0 筆）':r ? (r.totalNetProfit>=0?'+':'-')+'$'+Math.abs(r.totalNetProfit).toLocaleString() : '請先執行 AI 尋優';
+        el.style.color=r?(r.totalNetProfit>=0?'#fda4af':'#6ee7b7'):'';}
       });
     }
     async function chooseManualCapitalStrategy(k) {
@@ -8211,7 +8334,7 @@ function lineTradeAmount161(t,close=false){
         const res = _evaluateStockTrackingLifecycleCore(stock, filterOpts, cfg, null);
         stock._lcCacheKey = lcKey;
         stock._lcCache = res;
-        stock._lcMulti163.set(lcKey,res);if(stock._lcMulti163.size>96)stock._lcMulti163.delete(stock._lcMulti163.keys().next().value);
+        stock._lcMulti163.set(lcKey,res);const _lcMax164=aiRunMemo16416?1024:96;if(stock._lcMulti163.size>_lcMax164)stock._lcMulti163.delete(stock._lcMulti163.keys().next().value);
         return res;
       }
       return _evaluateStockTrackingLifecycleCore(stock, filterOpts, cfg, overrideBars);
@@ -13650,7 +13773,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.146';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.148';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
