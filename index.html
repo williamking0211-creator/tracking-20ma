@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.143｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.144｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.143 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.144 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.143</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.144</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -6029,29 +6029,42 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       } finally {capitalAiBusy=false;if(pendingTrimRefresh){pendingTrimRefresh=false;setTimeout(onTrimTopWinnersChanged,0);}}
     }
 
-    function applyOutlierTrimToEvents(events, trimN, includeFees) {
+    function applyOutlierTrimToEvents(events, trimN, includeFees, boughtTradesForTrim = null) {
       if (!trimN || trimN <= 0 || events.length === 0) {
         return { filteredEvents: events, trimmedItems: [] };
       }
-      const feeRate = includeFees ? 0.001425 * 0.6 : 0;
-      const taxRate = includeFees ? 0.003 : 0;
-      const scored = events.map(ev => {
-        const buyCost = ev.buyPrice * 1000 + Math.round(ev.buyPrice * 1000 * feeRate);
-        const sellGross = ev.exitOrNowPrice * 1000;
-        const sellNet = sellGross - (Math.round(sellGross * feeRate) + Math.round(sellGross * taxRate));
-        return { ev, estNet1Lot: sellNet - buyCost };
-      });
-      const byCode=new Map();
-      for(const x of scored){const prev=byCode.get(x.ev.code);if(prev)prev.estNet1Lot+=x.estNet1Lot;else byCode.set(x.ev.code,{...x});}
+      const byCode = new Map();
+      if (Array.isArray(boughtTradesForTrim) && boughtTradesForTrim.length > 0) {
+        for (const bt of boughtTradesForTrim) {
+          const code = String(bt.code || '');
+          if (!code) continue;
+          const profit = Number(bt.netProfit || 0);
+          const prev = byCode.get(code);
+          if (prev) prev.estNet1Lot += profit;
+          else byCode.set(code, { ev: bt, estNet1Lot: profit });
+        }
+      } else {
+        const feeRate = includeFees ? 0.001425 * 0.6 : 0;
+        const taxRate = includeFees ? 0.003 : 0;
+        for (const ev of events) {
+          const buyCost = ev.buyPrice * 1000 + Math.round(ev.buyPrice * 1000 * feeRate);
+          const sellGross = ev.exitOrNowPrice * 1000;
+          const sellNet = sellGross - (Math.round(sellGross * feeRate) + Math.round(sellGross * taxRate));
+          const profit = sellNet - buyCost;
+          const prev = byCode.get(ev.code);
+          if (prev) prev.estNet1Lot += profit;
+          else byCode.set(ev.code, { ev, estNet1Lot: profit });
+        }
+      }
       const positiveSorted = [...byCode.values()].filter(x => x.estNet1Lot > 0).sort((a, b) => b.estNet1Lot - a.estNet1Lot);
-      const toRemoveUids = new Set(positiveSorted.slice(0, trimN).map(x => x.ev.code));
+      const toRemoveUids = new Set(positiveSorted.slice(0, trimN).map(x => String(x.ev.code)));
       const trimmedItems = positiveSorted.slice(0, trimN).map(x => ({
         code: x.ev.code,
         name: x.ev.name,
         estNet1Lot: Math.round(x.estNet1Lot)
       }));
       return {
-        filteredEvents: events.filter(ev => !toRemoveUids.has(ev.code)),
+        filteredEvents: events.filter(ev => !toRemoveUids.has(String(ev.code))),
         trimmedItems
       };
     }
@@ -6336,11 +6349,18 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       const trimN = getTrimTopWinnersCount();
       const windowEvents = capitalWindowEvents(events,startDate,endDate);
       const volumeEvents = smartEntryEvents16418(filterVolume164(windowEvents));
-      const trimRes = applyOutlierTrimToEvents(volumeEvents,trimN,includeFees);
-      const effEvents = trimRes.filteredEvents;
       const feeRate = includeFees ? 0.001425 * 0.6 : 0;
       const taxRate = includeFees ? 0.003 : 0;
-      let {availableCash,lockedVault,boughtTrades,skippedTrades}=allocateCapital1643(effEvents,initCapital,perStockBudget,withdrawParam,lotMode,profitRule,feeRate,taxRate,priorityMode);
+      let allocRes = allocateCapital1643(volumeEvents,initCapital,perStockBudget,withdrawParam,lotMode,profitRule,feeRate,taxRate,priorityMode);
+      let trimRes = { filteredEvents: volumeEvents, trimmedItems: [] };
+      if (trimN > 0 && allocRes.boughtTrades.length > 0) {
+        trimRes = applyOutlierTrimToEvents(volumeEvents, trimN, includeFees, allocRes.boughtTrades);
+        if (trimRes.trimmedItems.length > 0) {
+          allocRes = allocateCapital1643(trimRes.filteredEvents,initCapital,perStockBudget,withdrawParam,lotMode,profitRule,feeRate,taxRate,priorityMode);
+        }
+      }
+      const effEvents = trimRes.filteredEvents;
+      let {availableCash,lockedVault,boughtTrades,skippedTrades} = allocRes;
       let realizedProfit = 0, unrealizedProfit = 0, holdingMarketValue = 0, winCnt = 0;
       let topTrade = null;
       boughtTrades.forEach(bt => {
@@ -7198,7 +7218,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.143';
+    window.wOfficialMonitorVersion='16.4.144';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -7514,8 +7534,8 @@ function lineTradeAmount161(t,close=false){
       });
 
       const trimN = getTrimTopWinnersCount();
-      const trimRes = frozen ? {filteredEvents:[],trimmedItems:_lastAiCapitalResultsCache.find(r=>r.strategyKey===currentExitStrategy).trimmedItems||[]} : applyOutlierTrimToEvents(smartEntryEvents16418(filterVolume164(capitalWindowEvents(events,startDate,endDate))), trimN, includeFees);
-      const effEvents = trimRes.filteredEvents;
+      const basePortEvents = frozen ? [] : smartEntryEvents16418(filterVolume164(capitalWindowEvents(events,startDate,endDate)));
+      let trimRes = frozen ? {filteredEvents:[],trimmedItems:_lastAiCapitalResultsCache.find(r=>r.strategyKey===currentExitStrategy).trimmedItems||[]} : {filteredEvents:basePortEvents,trimmedItems:[]};
       const trimBadge = document.getElementById("simTrimmedInfoBadge");
       if (trimBadge) {
         if (trimRes.trimmedItems.length > 0) {
@@ -7530,7 +7550,23 @@ function lineTradeAmount161(t,close=false){
       const taxRate = includeFees ? 0.003 : 0;
 
       const priorityMode=document.getElementById("simPrioritySelect")?.value||"HIGH_PRICE";
-      let {availableCash,lockedVault,boughtTrades,skippedTrades}=frozen ? {...frozen,boughtTrades:frozen.boughtTrades.map(t=>({...t})),skippedTrades:frozen.skippedTrades.map(t=>({...t}))} : allocateCapital1643(effEvents,initCapital,perStockBudget,withdrawParam,lotMode,profitRule,feeRate,taxRate,priorityMode);
+      let portAlloc = frozen ? {...frozen,boughtTrades:frozen.boughtTrades.map(t=>({...t})),skippedTrades:frozen.skippedTrades.map(t=>({...t}))} : allocateCapital1643(basePortEvents,initCapital,perStockBudget,withdrawParam,lotMode,profitRule,feeRate,taxRate,priorityMode);
+      if (!frozen && trimN > 0 && portAlloc.boughtTrades.length > 0) {
+        trimRes = applyOutlierTrimToEvents(basePortEvents, trimN, includeFees, portAlloc.boughtTrades);
+        if (trimRes.trimmedItems.length > 0) {
+          portAlloc = allocateCapital1643(trimRes.filteredEvents,initCapital,perStockBudget,withdrawParam,lotMode,profitRule,feeRate,taxRate,priorityMode);
+        }
+      }
+      const effEvents = trimRes.filteredEvents;
+      if (trimBadge) {
+        if (trimRes.trimmedItems.length > 0) {
+          trimBadge.textContent = "已剔除極端獲利王：" + trimRes.trimmedItems.map(x => `${x.code} ${x.name}(+$${x.estNet1Lot.toLocaleString()})`).join("、");
+          trimBadge.classList.remove("hidden");
+        } else {
+          trimBadge.classList.add("hidden");
+        }
+      }
+      let {availableCash,lockedVault,boughtTrades,skippedTrades} = portAlloc;
       if (frozen && !isOfficialEngine16416 && rawAllLoadedStocks.length) {
         const liveMap16489 = new Map(rawAllLoadedStocks.map(s => [String(s.code), s]));
         for (const bt of boughtTrades) {
@@ -13584,7 +13620,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.143';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.144';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
