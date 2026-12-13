@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.150｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.153｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.150 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.153 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.150</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.153</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -6215,13 +6215,27 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         if (st && ev.buyPrice > 0) {
           const bars = Array.isArray(st.realBars) && st.realBars.length ? st.realBars : buildStockDailyBarsWithToday(st);
           let prevHigh = 0;
-          const prior = [];
-          for (const b of bars) {
-            const bd = b.date === '今日' ? (st.latestTradeDate || ev.buyDate) : String(b.date || '');
-            if (bd < ev.buyDate) prior.push(Number(b.high || b.close || 0));
+          if (Number.isInteger(ev.buyIdx) && ev.buyIdx > 0 && ev.buyIdx < bars.length && (bars[ev.buyIdx]?.date === ev.buyDate || (bars[ev.buyIdx]?.date === '今日' && st.latestTradeDate === ev.buyDate))) {
+            const startB = Math.max(0, ev.buyIdx - 60);
+            for (let bi = startB; bi < ev.buyIdx; bi++) {
+              const h = Number(bars[bi].high || bars[bi].close || 0);
+              if (h > prevHigh) prevHigh = h;
+            }
+          } else {
+            let endIdx = bars.length;
+            for (let bi = bars.length - 1; bi >= 0; bi--) {
+              const bd = bars[bi].date === '今日' ? (st.latestTradeDate || ev.buyDate) : String(bars[bi].date || '');
+              if (bd < ev.buyDate) { endIdx = bi + 1; break; }
+            }
+            const startB = Math.max(0, endIdx - 60);
+            for (let bi = startB; bi < endIdx; bi++) {
+              const bd = bars[bi].date === '今日' ? (st.latestTradeDate || ev.buyDate) : String(bars[bi].date || '');
+              if (bd < ev.buyDate) {
+                const h = Number(bars[bi].high || bars[bi].close || 0);
+                if (h > prevHigh) prevHigh = h;
+              }
+            }
           }
-          const slice = prior.slice(-60);
-          for (const h of slice) if (h > prevHigh) prevHigh = h;
           if (prevHigh > 0) gap = (prevHigh - ev.buyPrice) / ev.buyPrice;
         }
         gapCache16482.set(k, gap);
@@ -6320,7 +6334,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
             uid, strategyKey, ...(strategyKey==="RR_LADDER"?{rrFloorChanges:tr.rrFloorChanges||[]}:{}), aiTradeNo:tr.aiTradeNo, isManualClosed:!!mc, entryReason:(tr.entryReason||tr.buyReason||((tr.keyKDate?String(tr.keyKDate).slice(5).replace(/-/g,'/')+' ':'')+'突破20MA關鍵K → 確認K站上關鍵高'+(Number(tr.keyKHigh||tr.keyHigh||s.yestHigh||0)>0?'('+Number(tr.keyKHigh||tr.keyHigh||s.yestHigh).toFixed(2)+')':'')+'買進')), initialStopPrice:tr.stopLossPrice, exitReason:tr.exitReason, holdingDays:tr.holdingDays,
             code: s.code,
             name: s.name,
-            entryMarketLots: tr.entryMarketLots, buyDate: tr.buyDate, buyTime:tr.buyTime||tr.entryTime||null, sellTime:tr.sellTime||tr.exitTime||null,
+            entryMarketLots: tr.entryMarketLots, buyIdx: tr.buyIdx, buyDate: tr.buyDate, buyTime:tr.buyTime||tr.entryTime||null, sellTime:tr.sellTime||tr.exitTime||null,
             keyKDate: tr.keyKDate || null,
             buyPrice: tr.buyPrice,
             isClosed: mc ? true : !!tr.isClosed,
@@ -6346,7 +6360,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
           });
         });
     }
-    async function simulateCapitalForStrategy(strategyKey, overrideCfg = null, overrideFilterOpts = null, overridePriorityMode = null, cachedEvents = null) {
+    async function simulateCapitalForStrategy(strategyKey, overrideCfg = null, overrideFilterOpts = null, overridePriorityMode = null, cachedEvents = null, onTick164 = null) {
       const capInput = document.getElementById("simInitCapitalInput");
       const startInput = document.getElementById("simStartDateInput");
       const lotMode = document.getElementById("simLotModeSelect")?.value || "ONE_LOT";
@@ -6377,15 +6391,35 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         volOp: filterOpts.volOp, validVolThreshold: filterOpts.validVolThreshold
       });
       const lifecycleCfgKey = JSON.stringify(cfg || {});
-      let lastYield16413=performance.now();
+      let lastYield16413=performance.now(), lastTickEmit164=0, lastTickEvLen164=-1, lastTickProf164=0, lastTickTrd164=0;
+      const emitLiveTick164 = (scannedCnt) => {
+        if (typeof onTick164 !== 'function') return;
+        const nowTick = performance.now();
+        if (nowTick - lastTickEmit164 < 350) return;
+        lastTickEmit164 = nowTick;
+        if (events.length > 0 && events.length !== lastTickEvLen164) {
+          lastTickEvLen164 = events.length;
+          let lp = 0, lt = 0;
+          const feeR = includeFees ? 0.001425 * 0.6 : 0, taxR = includeFees ? 0.003 : 0;
+          const partialEvs = smartEntryEvents16418(filterVolume164(capitalWindowEvents(events, startDate, endDate)));
+          if (partialEvs.length > 0) {
+            const pAlloc = allocateCapital1643(partialEvs, initCapital, perStockBudget, withdrawParam, lotMode, profitRule, feeR, taxR, priorityMode);
+            lt = pAlloc.boughtTrades.length;
+            for (let ti = 0; ti < pAlloc.boughtTrades.length; ti++) lp += (pAlloc.boughtTrades[ti].netProfit || 0);
+          }
+          lastTickProf164 = Math.round(lp);
+          lastTickTrd164 = lt;
+        }
+        onTick164({ scanned: scannedCnt, totalStocks: sourceStocks.length, eventCount: events.length, tradeCount: lastTickTrd164, liveProfit: lastTickProf164 });
+      };
       for (let stockIdx = 0; !cachedEvents && stockIdx < sourceStocks.length; stockIdx++) {
         const s = sourceStocks[stockIdx];
         if (!matchesSimSectorFilter(s, sectorMode)) continue;
-        if(strategyKey!=="AI_POWER_90D"&&!canEnter16416(s,filterOpts,lifecycleFilterKey)){aiRunMemo16416.stats.skipped++;if(performance.now()-lastYield16413>=16){await yieldSearch();lastYield16413=performance.now();}continue;}
+        if(strategyKey!=="AI_POWER_90D"&&!canEnter16416(s,filterOpts,lifecycleFilterKey)){aiRunMemo16416.stats.skipped++;if(performance.now()-lastYield16413>=40){emitLiveTick164(stockIdx+1);await yieldSearch();lastYield16413=performance.now();}continue;}
         const lc = strategyKey === "AI_POWER_90D" ? null : evaluateStockTrackingLifecycle(s, filterOpts, cfg);
         capitalEvents1643(s,strategyKey,cfg,lc,startDate,endDate,seenKey,events);
-        // 每 20 檔讓出主執行緒，避免長時間凍結畫面。
-        if (performance.now()-lastYield16413>=16) {await yieldSearch();lastYield16413=performance.now();}
+        // 每 16ms 讓出主執行緒並於 350ms 節流回報目前累積試算損益。
+        if (performance.now()-lastYield16413>=40) {emitLiveTick164(stockIdx+1);await yieldSearch();lastYield16413=performance.now();}
       }
 
       const trimN = getTrimTopWinnersCount();
@@ -6741,6 +6775,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
             <div class="text-[9.5px] text-cyan-300 font-mono mt-0.5 break-words">最佳出場：${r.bestTag}</div>
             ${r.s1Best ? `<div class="text-[9px] text-indigo-300 font-mono break-words">${r.s1Best.independent ? "STEP 1 不適用" : `STEP1：20MA(${r.s1Best.reqMaUp ? '✔' : '不限'}) 漲${r.s1Best.minG}~${r.s1Best.maxG}% 量≥${r.s1Best.minV}%`}</div>` : ''}
             <div class="${pCls} font-extrabold text-sm break-words mt-0.5 font-mono">${r.tradeCount===0?"無成交":fmtMoney(r.totalNetProfit)+" ("+(r.totalRoiPct>=0?"+":"")+r.totalRoiPct.toFixed(1)+"%)"}</div>
+            ${r._runningLive && r._trialLiveProfit != null ? `<div class="text-[10px] font-bold font-mono mt-0.5 ${r._trialLiveProfit>=0?'text-amber-300':'text-cyan-300'}">🔄 即時進出試算：${fmtMoney(r._trialLiveProfit)} (${r._trialTradeCount??0}筆${r._trialScanned?` · ${r._trialScanned}/${r._trialTotalStocks}檔`:''})</div>` : ''}
             <div class="text-[9.5px] text-slate-400 font-mono">權益:$${(r.finalEquity ?? 0).toLocaleString()}</div>
             <div class="text-[9.5px] text-slate-400 font-mono">${r.tradeCount ?? 0}筆 ｜ 勝率${r.winRate ?? 0}%</div>
             ${topStr}
@@ -6896,7 +6931,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       const pushLiveCapitalCards164 = (force = false) => {
         if (optimizerRunId !== _aiCapitalOptimizerRunId) return;
         const nowTs = Date.now();
-        if (!force && nowTs - _lastLiveCardsPaintTs < 600) return;
+        if (!force && nowTs - _lastLiveCardsPaintTs < 350) return;
         _lastLiveCardsPaintTs = nowTs;
         _lastAiCapitalResultsCache = liveResults164;
         manualCapitalSnapshot = {
@@ -6908,7 +6943,9 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
             totalNetProfit: r.totalNetProfit,
             tradeCount: r.tradeCount,
             _pendingLive: !!r._pendingLive,
-            _runningLive: !!r._runningLive
+            _runningLive: !!r._runningLive,
+            _trialLiveProfit: r._trialLiveProfit,
+            _trialTradeCount: r._trialTradeCount
           }))
         };
         renderAiCapitalCompareCardsOnly();
@@ -6930,7 +6967,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
           liveResults164[defIdx] = { ...d, strategyKey: d.key, ...quickSeedRes164, bestTag: buildExitParamTag(d.key, {}), bestPriority: curPriority, s1Best: quickSeedS1164, _pendingLive: false, _runningLive: true };
           pushLiveCapitalCards164(true);
         }
-        const s1Full = await computeAiBestFullStep1ForStrategy(d.key,(pct,label)=>capReport(pct/200,label), true);
+        const s1Full = _aiFullStep1PerStrategyMap[d.key] || null;
         // 實戰篩選結果不得覆寫上方全市場快取。
         const s1Candidates = [];
         if (s1Full) s1Candidates.push(s1Full);
@@ -6963,22 +7000,44 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         const coarseS1 = [...s1Candidates];
         const fineS1 = [];
         if (isTwoStage164) {
-          for (const reqMaUp of [false, true]) for (const minG of [4, 6, 8]) for (const minV of [50, 150, 300]) {
+          if (!coarseS1.some(x => x.reqMaUp === curS1.requireMa20Up && x.reqRed === curS1.requireSolidRedK && x.minG === curS1.minGain && x.minV === curS1.validVolThreshold)) {
+            coarseS1.unshift({ reqMaUp: !!curS1.requireMa20Up, reqRed: !!curS1.requireSolidRedK, minG: curS1.minGain, maxG: curS1.maxGain, minV: curS1.validVolThreshold });
+          }
+          for (const reqMaUp of [false, true]) for (const minG of [4, 7]) for (const minV of [50, 200]) {
             if (!coarseS1.some(x => x.reqMaUp === reqMaUp && x.reqRed === false && x.minG === minG && x.minV === minV)) {
               coarseS1.push({ reqMaUp, reqRed: false, minG, maxG: 10.5, minV });
             }
           }
-          coarseS1.splice(10);
-          for (const reqMaUp of [false, true]) for (const reqRed of [false, true]) for (const minG of [4, 5, 6, 7, 8, 9, 10]) for (const minV of [50, 100, 150, 200, 300, 450]) {
+          coarseS1.splice(6);
+          for (const reqMaUp of [false, true]) for (const reqRed of [false, true]) for (const minG of [4, 6, 8, 10]) for (const minV of [50, 150, 300, 450]) {
             if (!coarseS1.some(x => x.reqMaUp === reqMaUp && x.reqRed === reqRed && x.minG === minG && x.minV === minV)) {
               fineS1.push({ reqMaUp, reqRed, minG, maxG: 10.5, minV });
             }
           }
         }
         let simDone=0;
-        const topExitCount = Math.min(2, cands.length);
+        const topExitCount = 1;
         const simTotal = isTwoStage164 ? (cands.length * coarseS1.length + topExitCount * fineS1.length + 2) : (cands.length * coarseS1.length + 4);
-        const simulateWithProgress = async (...args) => { const result=await simulateCapitalForStrategy(...args); capReport(0.5+0.5*(++simDone/Math.max(1,simTotal)),`資金回測 ${simDone}/${simTotal}｜交易快取 ${sharedStats16413.hits.toLocaleString()} / 新算 ${sharedStats16413.misses.toLocaleString()}｜無進場訊號略過 ${(aiRunMemo16416?.stats.skipped||0).toLocaleString()}｜${Math.round((Date.now()-preStarted1642)/1000)}秒`); await yieldSearch(); return result; };
+        const simulateWithProgress = async (sKey, tCfg, tOpts, tPrio) => {
+          const onLiveTick = (tk) => {
+            const cur = liveResults164[defIdx];
+            if (!cur) return;
+            cur._trialLiveProfit = tk.liveProfit;
+            cur._trialTradeCount = tk.tradeCount;
+            cur._trialScanned = tk.scanned;
+            cur._trialTotalStocks = tk.totalStocks;
+            pushLiveCapitalCards164(false);
+          };
+          const result=await simulateCapitalForStrategy(sKey, tCfg, tOpts, tPrio, null, onLiveTick);
+          const curAfter = liveResults164[defIdx];
+          if (curAfter && result) {
+            curAfter._trialLiveProfit = result.totalNetProfit;
+            curAfter._trialTradeCount = result.tradeCount;
+            curAfter._trialScanned = null;
+            pushLiveCapitalCards164(false);
+          }
+          capReport(0.5+0.5*(++simDone/Math.max(1,simTotal)),`資金回測 ${simDone}/${simTotal}｜交易快取 ${sharedStats16413.hits.toLocaleString()} / 新算 ${sharedStats16413.misses.toLocaleString()}｜無進場訊號略過 ${(aiRunMemo16416?.stats.skipped||0).toLocaleString()}｜${Math.round((Date.now()-preStarted1642)/1000)}秒`); await yieldSearch(); return result;
+        };
         const candBestScores = [];
         for (const c of cands) {
           const testCfg = { ...baseCfg, ...c.patch };
@@ -7358,7 +7417,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.150';
+    window.wOfficialMonitorVersion='16.4.153';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -7506,9 +7565,25 @@ function lineTradeAmount161(t,close=false){
         let badge=b.querySelector('.capitalWinnerBadge164');
         if(win){if(!badge){badge=document.createElement('div');badge.className='capitalWinnerBadge164';b.prepend(badge);}badge.textContent='🏆 AI 最佳策略 ｜ '+(r.totalNetProfit>=0?'+':'-')+'$'+Math.abs(r.totalNetProfit).toLocaleString();}else badge?.remove();
         const el=b.querySelector('[data-return]');
-        if(r?._pendingLive){el.textContent=r._runningLive?'🔍 尋優計算中…':'⏳ 排隊待算中…';el.style.color=r._runningLive?'#fbbf24':'#94a3b8';}
-        else{el.textContent=r?.tradeCount===0?'無成交（0 筆）':r ? (r.totalNetProfit>=0?'+':'-')+'$'+Math.abs(r.totalNetProfit).toLocaleString() : '請先執行 AI 尋優';
-        el.style.color=r?(r.totalNetProfit>=0?'#fda4af':'#6ee7b7'):'';}
+        if(r?._pendingLive){
+          if(r._runningLive && r._trialLiveProfit!=null){
+            el.textContent='🔄 試算 '+(r._trialLiveProfit>=0?'+':'-')+'$'+Math.abs(r._trialLiveProfit).toLocaleString()+' ('+(r._trialTradeCount||0)+'筆)';
+            el.style.color=r._trialLiveProfit>=0?'#fbbf24':'#38bdf8';
+          }else{
+            el.textContent=r._runningLive?'🔍 尋優計算中…':'⏳ 排隊待算中…';
+            el.style.color=r._runningLive?'#fbbf24':'#94a3b8';
+          }
+        }
+        else{
+          const bestTxt=r?.tradeCount===0?'無成交（0 筆）':r ? (r.totalNetProfit>=0?'+':'-')+'$'+Math.abs(r.totalNetProfit).toLocaleString() : '請先執行 AI 尋優';
+          if(r?._runningLive && r._trialLiveProfit!=null){
+            const liveTxt=(r._trialLiveProfit>=0?'+':'-')+'$'+Math.abs(r._trialLiveProfit).toLocaleString();
+            el.textContent=`最高 ${bestTxt}｜試算 ${liveTxt} (${r._trialTradeCount||0}筆)`;
+          }else{
+            el.textContent=bestTxt;
+          }
+          el.style.color=r?(r.totalNetProfit>=0?'#fda4af':'#6ee7b7'):'';
+        }
       });
     }
     async function chooseManualCapitalStrategy(k) {
@@ -8365,6 +8440,22 @@ function lineTradeAmount161(t,close=false){
       }
 
       const lastIdx = bars.length - 1;
+      if (!bars._cxCache164) {
+        const cxList = [];
+        for (let idx = 1; idx < lastIdx; idx++) {
+          const pb = bars[idx - 1], kb = bars[idx];
+          if (!(pb.ma20 > 0 && kb.ma20 > 0 && pb.close <= pb.ma20 && kb.close > kb.ma20 && kb.close > pb.close)) continue;
+          const gainPct = pb.close > 0 ? ((kb.close - pb.close) / pb.close) * 100 : 0;
+          let avg5 = 1;
+          if (idx >= 5) { let s5 = 0; for (let m5 = idx - 5; m5 < idx; m5++) s5 += (bars[m5].vol || 0); avg5 = s5 / 5; }
+          else { let s5 = 0; for (let m5 = 0; m5 < idx; m5++) s5 += (bars[m5].vol || 0); avg5 = s5 / idx; }
+          const vRatio = avg5 > 0 ? Math.round((kb.vol / avg5) * 100) : 100;
+          cxList.push({ idx, ma20Up: kb.ma20 >= pb.ma20, solidRed: kb.close > kb.open, gainPct, vRatio });
+        }
+        bars._cxCache164 = cxList;
+      }
+      const cxList164 = bars._cxCache164;
+      let cxPtr164 = 0;
       let activePos = null;
       let latestFinishedPos = null;
       const closedTradesHistory = [];
@@ -8372,6 +8463,11 @@ function lineTradeAmount161(t,close=false){
       let pendingKeyK = null;
 
       for (let i = 1; i < bars.length; i++) {
+        if (!activePos && !pendingKeyK) {
+          while (cxPtr164 < cxList164.length && cxList164[cxPtr164].idx < i) cxPtr164++;
+          if (cxPtr164 >= cxList164.length) break;
+          if (cxList164[cxPtr164].idx > i) i = cxList164[cxPtr164].idx;
+        }
         const prevBar = bars[i - 1];
         const curBar = bars[i];
 
@@ -8947,7 +9043,9 @@ function lineTradeAmount161(t,close=false){
           }
 
           // 若當根 K 棒 (非今日最後一根) 符合突破20MA條件，設定/更新為最新待確認之關鍵K（例如 4770 在 10/01 出場後，10/20 重新突破 20MA）
-          if (i < lastIdx && checkBarPassesStep1Filter(bars, i, filterOpts)) {
+          while (cxPtr164 < cxList164.length && cxList164[cxPtr164].idx < i) cxPtr164++;
+          const _cx164 = (cxPtr164 < cxList164.length && cxList164[cxPtr164].idx === i) ? cxList164[cxPtr164] : null;
+          if (_cx164 && (!filterOpts.requireMa20Up || _cx164.ma20Up) && (!filterOpts.requireSolidRedK || _cx164.solidRed) && (!filterOpts.useGainRange || (_cx164.gainPct >= filterOpts.minGain && _cx164.gainPct <= filterOpts.maxGain)) && (filterOpts.volOp !== 'GTE' || _cx164.vRatio >= filterOpts.validVolThreshold) && (filterOpts.volOp !== 'LTE' || _cx164.vRatio <= filterOpts.validVolThreshold)) {
             const usePrevLow = prevBar.low < curBar.low;
             const baseStopLow = usePrevLow ? prevBar.low : curBar.low;
             const initStopFactor = 1 - ((cfg.initStopBufferPct ?? 2.0) / 100);
@@ -13788,7 +13886,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.150';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.153';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
