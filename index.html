@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.149｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.150｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.149 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.150 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.149</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.150</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -2855,11 +2855,13 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       };
       let totalNtd = 0, totalTrades = 0, wins = 0;
       const pools={open:0,closed:0,openCount:0,closedCount:0};
+      const exactFilterKey = aiRunMemo16416 ? `${reqMaUp}|${reqRed}|${minG}|${maxG}|${minV}` : '';
       for (let i = 0; i < poolStocks.length; i++) {
         const s = poolStocks[i];
         if(cfg.strategy==='AI_POWER_90D') {const a=gPoolRecord164(s,'open',cfg),b=gPoolRecord164(s,'closed',cfg);if(a||b){const open=Math.round((a?.profitPoints||0)*1000),closed=Math.round((b?.profitPoints||0)*1000);
           pools.open+=open;pools.closed+=closed;if(a)pools.openCount++;if(b)pools.closedCount++;
           const p=open+closed;totalNtd+=p;totalTrades++;if(p>0)wins++;}continue;}
+        if (aiRunMemo16416 && !canEnter16416(s, testOpts, exactFilterKey)) continue;
         const lc = evaluateStockTrackingLifecycle(s, testOpts, cfg);
         const p5Rec = (lc.closedBreakdown && !(s.isFirstDayBreak20Ma && s.status === "BREAKOUT")) ? lc.closedBreakdown : null;
         let uniqueRec = null;
@@ -3190,7 +3192,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       paintFullTimer16414(`${success?'總耗時':'未完成 · 已耗時'}：${sec.toLocaleString('en-US')} 秒`);
     }
     restoreFullTimer16414();
-    async function computeAiBestFullStep1ForStrategy(strategyKey = currentExitStrategy, report = () => {}) {
+    async function computeAiBestFullStep1ForStrategy(strategyKey = currentExitStrategy, report = () => {}, seedOnly = false) {
       if (!Array.isArray(rawAllLoadedStocks) || rawAllLoadedStocks.length === 0) return null;
       const poolStocks = getPoolStocksWithCrossovers(strategyKey === "AI_POWER_90D", fullDates());
       if (poolStocks.length === 0) return {pools:{open:0,closed:0,openCount:0,closedCount:0},reqMaUp:false,reqRed:false,minG:0,maxG:10.5,minV:0,cnt:0,winRate:0,avgProfitNtd:0,totalProfitNtd:0,exitPatch:getExitStrategyConfig(strategyKey),exitTag:"無符合樣本"};
@@ -3249,7 +3251,8 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
           { tag: 'AI買賣點(60天調整)', patch: { aiPowerReevalDays: 60, useTimeStop: false, globalConfirmMode: 'AUTO' } }
         ]
       };
-      const exitCands = exitPatchesMap[strategyKey] || [{ tag: '預設', patch: {} }];
+      const allExitCands164 = exitPatchesMap[strategyKey] || [{ tag: '預設', patch: {} }];
+      const exitCands = seedOnly ? allExitCands164.slice(0, 1) : allExitCands164;
       let overallBest = null;
       let exIndex = 0;
       for (const exCand of exitCands) {
@@ -6919,12 +6922,19 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         if (progressEl) progressEl.textContent = `AI 尋優中：${d.label}（${defIdx + 1}/7）`;
         await new Promise(resolve => setTimeout(resolve, 0));
         const capReport = (f,label) => showAiProgress("capital",85*(defIdx+f)/defs.length, `${d.label} (${defIdx+1}/7) · ${label}`);
-        const s1Full = await computeAiBestFullStep1ForStrategy(d.key,(pct,label)=>capReport(pct/200,label));
+        const curS1 = getCurrentFilterOptions();
+        const quickSeedCfg164 = getExitStrategyConfig(d.key);
+        const quickSeedS1164 = { reqMaUp: !!curS1.requireMa20Up, reqRed: !!curS1.requireSolidRedK, minG: curS1.minGain, maxG: curS1.maxGain, minV: curS1.validVolThreshold };
+        const quickSeedRes164 = await simulateCapitalForStrategy(d.key, quickSeedCfg164, { ...curS1, _prefilteredPool }, curPriority);
+        if (quickSeedRes164) {
+          liveResults164[defIdx] = { ...d, strategyKey: d.key, ...quickSeedRes164, bestTag: buildExitParamTag(d.key, {}), bestPriority: curPriority, s1Best: quickSeedS1164, _pendingLive: false, _runningLive: true };
+          pushLiveCapitalCards164(true);
+        }
+        const s1Full = await computeAiBestFullStep1ForStrategy(d.key,(pct,label)=>capReport(pct/200,label), true);
         // 實戰篩選結果不得覆寫上方全市場快取。
         const s1Candidates = [];
         if (s1Full) s1Candidates.push(s1Full);
         else if(d.key === "AI_POWER_90D") s1Candidates.push({independent:true,reqMaUp:false,reqRed:false,minG:0,maxG:10.5,minV:0});
-        const curS1 = getCurrentFilterOptions();
         [
           { reqMaUp: false, reqRed: false, minG: 4, maxG: 10.5, minV: 50 },
           { reqMaUp: true, reqRed: false, minG: 4, maxG: 10.5, minV: 100 },
@@ -6940,9 +6950,9 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         if (s1Full && s1Full.exitPatch) {
           cands.unshift({ tag: s1Full.exitTag || '全條件最佳', patch: { ...s1Full.exitPatch } });
         }
-        let bestRes = null;
+        let bestRes = quickSeedRes164 || null;
         let bestPatch = {};
-        let bestS1 = s1Full || s1Candidates[0];
+        let bestS1 = quickSeedRes164 ? quickSeedS1164 : (s1Full || s1Candidates[0]);
         let bestPriority = curPriority;
         const makeOpts = (sc) => ({ requireMa20Up: sc.reqMaUp, requireSolidRedK: sc.reqRed, useGainRange: true, minGain: sc.minG, maxGain: sc.maxG, volOp: "GTE", validVolThreshold: sc.minV, _prefilteredPool });
 
@@ -7348,7 +7358,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.149';
+    window.wOfficialMonitorVersion='16.4.150';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -13778,7 +13788,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.149';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.150';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
