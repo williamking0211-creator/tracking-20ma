@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.145｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.146｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.145 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.146 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.145</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.146</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -2909,7 +2909,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       add(fullDates());
       add(getSelectedSimSectors());
       if(capital){add(simManualCloseMap);add(getTrimTopWinnersCount());add(volume164);add(preCfg1642);}
-      for(const st of [...rawAllLoadedStocks].sort((a,b)=>String(a.code).localeCompare(String(b.code)))){add([st.code,st.name,st.latestTradeDate,st.todayPrice,st.todayOpen,st.todayHigh,st.todayLow,st.todayVol,st.todayBigBuyVol,st.todayBigSellVol,st.realBars]);}
+      for(const st of [...rawAllLoadedStocks].sort((a,b)=>String(a.code).localeCompare(String(b.code)))){add([st.code,st.name,st.latestTradeDate,st.todayPrice,st.todayOpen,st.todayHigh,st.todayLow,st.todayVol,st.todayBigBuyVol,st.todayBigSellVol,fastBarsSig164(st.realBars)]);}
       return `${capital?'v1639':'v1638'}-events-${capital?'cap':'full'}-${rawAllLoadedStocks.length}-${h>>>0}-${h2>>>0}`;
     }
     function aiV8Read(kind,key){try{const v=JSON.parse(localStorage.getItem('20ma-v160-'+kind)||'null');return v?.key===key?v.data:null;}catch(e){return null;}}
@@ -3903,9 +3903,16 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       };
     }
 
+    function fastBarsSig164(bars) {
+      if (!Array.isArray(bars) || bars.length === 0) return '0';
+      const n = bars.length;
+      const f = bars[0], p = n > 1 ? bars[n - 2] : f, l = bars[n - 1];
+      return `${n}|${f?.date || ''}:${f?.close || 0}|${p?.date || ''}:${p?.close || 0}:${p?.vol || 0}|${l?.date || ''}:${l?.open || 0}:${l?.high || 0}:${l?.low || 0}:${l?.close || 0}:${l?.vol || 0}:${l?.ma20 || 0}`;
+    }
+
     function buildStockDailyBarsWithToday(stock) {
       if(aiRunMemo16416?.bars.has(stock))return aiRunMemo16416.bars.get(stock);
-      const cacheSig = `${stock.todayPrice}|${stock.todayOpen}|${stock.todayHigh}|${stock.todayLow}|${stock.todayVol}|${stock.latestTradeDate}|${preHash1642([stock.realBars,stock.yestMa20])}`;
+      const cacheSig = `${stock.todayPrice}|${stock.todayOpen}|${stock.todayHigh}|${stock.todayLow}|${stock.todayVol}|${stock.latestTradeDate}|${fastBarsSig164(stock.realBars)}|${stock.yestMa20}`;
       if (stock._barsCacheSig === cacheSig && Array.isArray(stock._barsCache)) {
         aiRunMemo16416?.bars.set(stock,stock._barsCache);return stock._barsCache;
       }
@@ -3933,21 +3940,17 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         if (stock.todayVol > 0) lastBar.vol = stock.todayVol;
         lastBar.ma20 = computeDynamicTodayMa20(bars.slice(0, -1), stock.todayPrice, stock.yestMa20);
       }
+      let sum5 = 0, sum10 = 0, vSum5 = 0;
       for (let i = 0; i < bars.length; i++) {
-        let sum5 = 0;
-        const s5 = Math.max(0, i - 4);
-        for (let j = s5; j <= i; j++) sum5 += bars[j].close;
-        bars[i].ma5 = Number((sum5 / (i - s5 + 1)).toFixed(2));
-
-        let sum10 = 0;
-        const s10 = Math.max(0, i - 9);
-        for (let j = s10; j <= i; j++) sum10 += bars[j].close;
-        bars[i].ma10 = Number((sum10 / (i - s10 + 1)).toFixed(2));
-
-        let vSum5 = 0;
-        const vs5 = Math.max(0, i - 4);
-        for (let j = vs5; j <= i; j++) vSum5 += (bars[j].vol || 0);
-        bars[i].ma5Vol = vSum5 / (i - vs5 + 1);
+        const c = bars[i].close || 0, v = bars[i].vol || 0;
+        sum5 += c; if (i >= 5) sum5 -= (bars[i - 5].close || 0);
+        sum10 += c; if (i >= 10) sum10 -= (bars[i - 10].close || 0);
+        vSum5 += v; if (i >= 5) vSum5 -= (bars[i - 5].vol || 0);
+        const c5 = i < 5 ? (i + 1) : 5;
+        const c10 = i < 10 ? (i + 1) : 10;
+        bars[i].ma5 = Number((sum5 / c5).toFixed(2));
+        bars[i].ma10 = Number((sum10 / c10).toFixed(2));
+        bars[i].ma5Vol = vSum5 / c5;
       }
       stock._barsCacheSig = cacheSig;
       stock._barsCache = bars;
@@ -4634,7 +4637,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
     for(const type of ['pointerdown','focusin','input','change','keydown']) document.addEventListener(type,e=>{const el=e.target.closest?.('input,select,textarea,label,button,summary');if(el)uiInteractionUntil411=Date.now()+((el.tagName==='SELECT'||el.tagName==='INPUT')?6000:1200);},true);
     const _isTouchDev16472=()=>document.documentElement.classList.contains('mobile164')||matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     for(const type of ['touchstart','touchmove','scroll','wheel']) window.addEventListener(type,()=>{uiInteractionUntil411=Math.max(uiInteractionUntil411,Date.now()+(_isTouchDev16472()?1800:1200));},{passive:true,capture:true});
-    setInterval(()=>{if(fullAiBusy||capitalAiBusy||stockSync161)return;const now=Date.now();const isMob=_isTouchDev16472();const flushGap=document.hidden?5000:(isMob?Math.max(1000,perfModes163[perf163]):perfModes163[perf163]);if(wsPending162.size && now-lastFlush163 >= flushGap && !uiEditing411()){lastFlush163=now;const rows=[...wsPending162.values()];wsPending162.clear();applyQuoteRows162(rows);}const stratGap=isMob?15000:5000;if(dirty163&&now-lastStrategy163>=stratGap&&!document.hidden&&!uiEditing411()){dirty163=false;lastStrategy163=now;applyFiltersAndRender();}},250);
+    setInterval(()=>{if(fullAiBusy||capitalAiBusy||stockSync161)return;const now=Date.now();const isMob=_isTouchDev16472();const flushGap=document.hidden?5000:(isMob?Math.max(1000,perfModes163[perf163]):perfModes163[perf163]);if(wsPending162.size && now-lastFlush163 >= flushGap && !uiEditing411()){lastFlush163=now;const rows=[...wsPending162.values()];wsPending162.clear();applyQuoteRows162(rows);}const hasLongHist164=(rawAllLoadedStocks[0]?.realBars?.length||0)>400;const stratGap=isMob?(hasLongHist164?25000:15000):(hasLongHist164?10000:5000);if(dirty163&&now-lastStrategy163>=stratGap&&!document.hidden&&!uiEditing411()){dirty163=false;try{applyFiltersAndRender();}finally{lastStrategy163=Date.now();}}},250);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastStrategy163=0;});
     setInterval(()=>{if(focusedDailyQueued164&&!fullAiBusy&&!capitalAiBusy&&!isFocusedPolling){focusedDailyQueued164=false;void pollFocusedStockLivePrice(true);}},2000);
     async function pollFocusedStockLivePrice(forceDaily=false) {
@@ -5932,7 +5935,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
     function prePool1642(c){return rawAllLoadedStocks.filter(st=>{if(!matchesSimSectorFilter(st,getSelectedSimSectors()))return false;const historical=['today','buy','5','buy5'].includes(String(c.basis));if(!(historical||preMatches1642(c.mode==='all'?0:preValue1642(st,c),c)))return false;if(!c.priceLo&&!c.priceHi)return true;const bars=st.realBars||st.history||[];return prePriceMatches1642(st.todayPrice||st.yestClose,c)||bars.some(b=>prePriceMatches1642(b.close,c));});}
     function preHash1642(v){let a=2166136261,b=5381;const x=JSON.stringify(v)||'';for(let i=0;i<x.length;i++){a=Math.imul(a^x.charCodeAt(i),16777619);b=Math.imul(b,33)^x.charCodeAt(i);}return (a>>>0)+':'+(b>>>0);}
     function preOpts1642(sc,pool){return {requireMa20Up:!!sc.reqMaUp,requireSolidRedK:!!sc.reqRed,useGainRange:true,minGain:sc.minG,maxGain:sc.maxG,volOp:'GTE',validVolThreshold:sc.minV,_prefilteredPool:pool,_preExplicit1642:true};}
-    function preKey1642(k,cfg,sc,st){return 'v43|'+(k==='RR_LADDER'?'rr-floor-v1:':'')+k+'|'+st.code+'|'+preHash1642([cfg,sc.reqMaUp,sc.reqRed,sc.minG,sc.maxG,sc.minV,preId1642('simStartDateInput')?.value,capitalEndDate(),simManualCloseMap,st.todayPrice,st.todayOpen,st.todayHigh,st.todayLow,st.todayVol,st.latestTradeDate,st.volRatio,st.yestGainPct,st.todayBigBuyVol,st.todayBigSellVol,st.realBars]);}
+    function preKey1642(k,cfg,sc,st){return 'v43|'+(k==='RR_LADDER'?'rr-floor-v1:':'')+k+'|'+st.code+'|'+preHash1642([cfg,sc.reqMaUp,sc.reqRed,sc.minG,sc.maxG,sc.minV,preId1642('simStartDateInput')?.value,capitalEndDate(),simManualCloseMap,st.todayPrice,st.todayOpen,st.todayHigh,st.todayLow,st.todayVol,st.latestTradeDate,st.volRatio,st.yestGainPct,st.todayBigBuyVol,st.todayBigSellVol,fastBarsSig164(st.realBars)]);}
     function preDb1642(){return new Promise((resolve,reject)=>{const r=indexedDB.open('WTrading16415',1);r.onupgradeneeded=()=>r.result.createObjectStore('cache');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
     async function preStore1642(write){const db=await preDb1642();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('cache',write?'readwrite':'readonly'),os=tx.objectStore('cache');let value;const req=write?os.put({entryVolumeVersion:1,savedDay:lineV14Day(),entries:[...preCache1642],cfg:preCfg1642,shown:preShown1642},'snapshot'):os.get('snapshot');req.onsuccess=()=>value=req.result;tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}}
     async function preRestore1642(){try{const v=await preStore1642(false);if(v){preCache1642=new Map(v.entries||[]);if(saved151Exists()){preCfg1642=v.cfg||preCfg1642;for(const [id,k] of [['preMode1642','mode'],['preBasis1642','basis'],['preLo1642','lo'],['preHi1642','hi'],['priceLo48','priceLo'],['priceHi48','priceHi']])preId1642(id).value=preCfg1642[k]??'';}preShown1642=null;capitalFrozen1644=false;window._preShownDay16460=v.savedDay||'';if(rawAllLoadedStocks.length){runPortfolioCapitalSimulation();}preId1642('preStatus1642').textContent='已讀取增量快取：'+preCache1642.size+' 個股票／策略資料；按套用檢查最新行情。';}}catch(e){console.warn(e);}}
@@ -6747,7 +6750,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       preStarted1642=Date.now();
       const elapsed16416=document.getElementById("capitalElapsed16416");if(elapsed16416)elapsed16416.textContent="已執行：0 秒";const timer16416=setInterval(()=>{if(elapsed16416)elapsed16416.textContent=`已執行：${Math.floor((Date.now()-preStarted1642)/1000)} 秒`;},1000);
       try{preCfg1642=readPre1642();volume164={...volume164,mode:"all"};}catch(e){clearInterval(timer16416);capitalAiBusy=false;showToast(e.message,"error");return;}
-      const prePoolRun1642=prePool1642(preCfg1642);const preRunSignature1642=new Map(prePoolRun1642.map(st=>[String(st.code),preHash1642([st.todayPrice,st.todayVol,st.realBars,st.todayOpen,st.todayHigh,st.todayLow,st.latestTradeDate,st.volRatio,st.yestGainPct,st.todayBigBuyVol,st.todayBigSellVol])]));preScope1642=new Set(prePoolRun1642.map(st=>String(st.code)));preReport1642(0,`預先篩選：${prePoolRun1642.length}/${rawAllLoadedStocks.length} 檔｜完整 AI 尋優`);
+      const prePoolRun1642=prePool1642(preCfg1642);const preRunSignature1642=new Map(prePoolRun1642.map(st=>[String(st.code),preHash1642([st.todayPrice,st.todayVol,fastBarsSig164(st.realBars),st.todayOpen,st.todayHigh,st.todayLow,st.latestTradeDate,st.volRatio,st.yestGainPct,st.todayBigBuyVol,st.todayBigSellVol])]));preScope1642=new Set(prePoolRun1642.map(st=>String(st.code)));preReport1642(0,`預先篩選：${prePoolRun1642.length}/${rawAllLoadedStocks.length} 檔｜完整 AI 尋優`);
       const runKey=aiV8Key(true);
       aiV8RefreshFull(aiV8Key());
       const mode48=document.getElementById("aiMode48").value;
@@ -6933,7 +6936,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       checkSearch();endSearch("capital");validateCapital1644(results);capitalFrozen1644=true;
       _lastAiCapitalResultsCache = results;
       saveCapitalCards1641(results);
-      preSeed1642(results,prePoolRun1642.filter(st=>{const q=(preId1642("searchInput")?.value||"").trim().toLowerCase();return preRunSignature1642.get(String(st.code))===preHash1642([st.todayPrice,st.todayVol,st.realBars,st.todayOpen,st.todayHigh,st.todayLow,st.latestTradeDate,st.volRatio,st.yestGainPct,st.todayBigBuyVol,st.todayBigSellVol])&&(!q||String(st.code).toLowerCase().includes(q)||String(st.name).toLowerCase().includes(q));}));preShown1642={codes:prePoolRun1642.map(st=>String(st.code)),results,params:_aiCapitalBestParamsMap,step1:_aiCapitalBestStep1Map,exactKey16416,elapsedSeconds:Math.round((Date.now()-preStarted1642)/1000)};try{await preStore1642(true);preReport1642(100,"完整 AI 尋優完成，增量快取已儲存");}catch(e){preReport1642(100,"完成，但永久快取儲存失敗");}
+      preSeed1642(results,prePoolRun1642.filter(st=>{const q=(preId1642("searchInput")?.value||"").trim().toLowerCase();return preRunSignature1642.get(String(st.code))===preHash1642([st.todayPrice,st.todayVol,fastBarsSig164(st.realBars),st.todayOpen,st.todayHigh,st.todayLow,st.latestTradeDate,st.volRatio,st.yestGainPct,st.todayBigBuyVol,st.todayBigSellVol])&&(!q||String(st.code).toLowerCase().includes(q)||String(st.name).toLowerCase().includes(q));}));preShown1642={codes:prePoolRun1642.map(st=>String(st.code)),results,params:_aiCapitalBestParamsMap,step1:_aiCapitalBestStep1Map,exactKey16416,elapsedSeconds:Math.round((Date.now()-preStarted1642)/1000)};try{await preStore1642(true);preReport1642(100,"完整 AI 尋優完成，增量快取已儲存");}catch(e){preReport1642(100,"完成，但永久快取儲存失敗");}
       capitalV8Key=runKey;
       // 即時行情變更不阻止套用已完成的最佳參數。
       // 上方 AI 快取由上方尋優獨立存檔。
@@ -7218,7 +7221,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.145';
+    window.wOfficialMonitorVersion='16.4.146';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -8194,7 +8197,7 @@ function lineTradeAmount161(t,close=false){
     // 2. 20MA 控盤跌破 20MA 首根為「破20MA關鍵K」，反彈若未站回 20MA 之上不得解除警報；後續收盤跌破該關鍵K低點即觸發「破K確認平倉」(如 1303 南亞 10/30 關鍵K -> 11/03 確認K平倉)
     const sharedStats16413={hits:0,misses:0};
     function stableConfig16413(cfg){const m=aiRunMemo16416?.config;if(m&&cfg&&m.has(cfg))return m.get(cfg);const key=JSON.stringify(Object.keys(cfg||{}).sort().map(k=>[k,cfg[k]]));if(m&&cfg)m.set(cfg,key);return key;}
-    function sharedStockSignature16413(st){const memo=aiRunMemo16416?.sig;if(memo?.has(st))return memo.get(st);const key=preHash1642([st.todayPrice,st.todayOpen,st.todayHigh,st.todayLow,st.todayVol,st.latestTradeDate,st.yestMa20,st.realBars,st.tickPower,st.todayBigBuyVol,st.todayBigSellVol]);memo?.set(st,key);return key;}
+    function sharedStockSignature16413(st){const memo=aiRunMemo16416?.sig;if(memo?.has(st))return memo.get(st);const key=preHash1642([st.todayPrice,st.todayOpen,st.todayHigh,st.todayLow,st.todayVol,st.latestTradeDate,st.yestMa20,fastBarsSig164(st.realBars),st.tickPower,st.todayBigBuyVol,st.todayBigSellVol]);memo?.set(st,key);return key;}
     function evaluateStockTrackingLifecycle(stock, filterOpts, exitConfig = null, overrideBars = null) {
       const cfg = exitConfig || getExitStrategyConfig();
 
@@ -10148,7 +10151,7 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
       const maxStopPct = cfg.aiPowerMaxStopPct ?? 6;
       const atrMult = cfg.aiPowerAtrMult ?? 1.5;
       const bufPct = cfg.initStopBufferPct ?? 1.5;
-      const sig = `${stock.code}|wf164136|${reevalDays}|${bufPct}|${maxStopPct}|${atrMult}|${bars.map(b=>[b.date,b.open,b.high,b.low,b.close,b.vol,b.ma5,b.ma10,b.ma20,b.ma5Vol,b.isToday].join(",")).join(";")}|${stock.tickPower?.source}|${stock.tickPower?.outerPct}`;
+      const sig = `${stock.code}|wf164136|${reevalDays}|${bufPct}|${maxStopPct}|${atrMult}|${fastBarsSig164(bars)}|${stock.tickPower?.source}|${stock.tickPower?.outerPct}`;
       if(!stock._aiPowerMulti16413) Object.defineProperty(stock,'_aiPowerMulti16413',{value:new Map(),configurable:true});
       if(stock._aiPowerMulti16413.has(sig)){sharedStats16413.hits++;return stock._aiPowerMulti16413.get(sig);}
       sharedStats16413.misses++;
@@ -10169,68 +10172,95 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
         return ans >= 0 ? marketPrior.byDate.get(dates[ans]) : null;
       };
 
-      const calcInitStop = (i) => {
-        const b = bars[i];
-        const swingLow = Math.min(b.low, bars[i - 1].low || b.low);
-        let effStopPct = maxStopPct;
-        if (atrMult > 0 && b.close > 0) {
-          let trSum = 0, trCnt = 0;
-          for (let k = Math.max(1, i - 13); k <= i; k++) {
-            const kb = bars[k], pb = bars[k - 1];
-            const tr = Math.max(kb.high - kb.low, Math.abs(kb.high - pb.close), Math.abs(kb.low - pb.close));
-            if (Number.isFinite(tr) && tr >= 0) { trSum += tr; trCnt++; }
-          }
-          if (trCnt > 0) {
-            const atrPct = ((trSum / trCnt) / b.close) * 100;
-            effStopPct = Math.min(maxStopPct, Math.max(3, atrPct * atrMult));
-          }
-        }
-        return Math.max(b.close * (1 - effStopPct / 100), swingLow * (1 - bufPct / 100));
-      };
-
-      // Strictly causal entry filter (uses only bar i and i-1)
-      const isCausalEntryHealthy = (i) => {
+      // Precompute O(N) causal entry health and ATR14-based initial stop
+      const nBars = bars.length;
+      const isHealthyArr = new Uint8Array(nBars);
+      const initStopArr = new Float64Array(nBars);
+      const trArr = new Float64Array(nBars);
+      let trRunSum = 0, trRunCnt = 0;
+      for (let i = 1; i < nBars; i++) {
         const b = bars[i], pb = bars[i - 1];
-        if (!b || !pb || !(b.close > 0)) return false;
-        if (b.ma20 > 0 && b.close <= b.ma20) return false;
-        if (b.ma20 > 0 && pb.ma20 > 0 && b.ma20 < pb.ma20 * 0.998) return false;
-        if (b.close < b.open) return false;
-        if (pb.ma5Vol > 0 && b.vol < pb.ma5Vol * 0.85) return false;
-        return true;
-      };
+        const tr = Math.max(b.high - b.low, Math.abs(b.high - pb.close), Math.abs(b.low - pb.close));
+        if (Number.isFinite(tr) && tr >= 0) {
+          trArr[i] = tr;
+          trRunSum += tr;
+          trRunCnt++;
+        } else {
+          trArr[i] = -1;
+        }
+        if (i >= 15) {
+          const oldTr = trArr[i - 14];
+          if (oldTr >= 0) { trRunSum -= oldTr; trRunCnt--; }
+        }
+        const swingLow = Math.min(b.low, pb.low || b.low);
+        let effStopPct = maxStopPct;
+        if (atrMult > 0 && b.close > 0 && trRunCnt > 0) {
+          const atrPct = ((trRunSum / trRunCnt) / b.close) * 100;
+          effStopPct = Math.min(maxStopPct, Math.max(3, atrPct * atrMult));
+        }
+        initStopArr[i] = Math.max(b.close * (1 - effStopPct / 100), swingLow * (1 - bufPct / 100));
 
-      // Walk-forward causal selector: uses ONLY completed bars [0 .. uptoIdx] + market stats strictly < bars[uptoIdx+1].date
+        if (b && pb && b.close > 0 && !(b.ma20 > 0 && b.close <= b.ma20) && !(b.ma20 > 0 && pb.ma20 > 0 && b.ma20 < pb.ma20 * 0.998) && b.close >= b.open && !(pb.ma5Vol > 0 && b.vol < pb.ma5Vol * 0.85)) {
+          isHealthyArr[i] = 1;
+        }
+      }
+      const calcInitStop = (i) => initStopArr[i];
+      const isCausalEntryHealthy = (i) => isHealthyArr[i] === 1;
+
+      // Incremental walk-forward causal selector: advances [1..uptoIdx] once in O(N * 64) instead of O(N^2 * 64)
+      const nBuy = buyRules.length, nSell = sellRules.length;
+      const wfStates = new Array(nBuy * nSell);
+      for (let idx = 0; idx < wfStates.length; idx++) {
+        wfStates[idx] = { p: null, cnt: 0, wins: 0, sumPct: 0, gainPct: 0, lossPct: 0 };
+      }
+      let wfCursor = 0;
       const pickBestPairUpTo = (uptoIdx, nextBarDate) => {
         if (uptoIdx < 5) return null;
-        const mktMap = getMarketStatsBefore(nextBarDate);
-        let best = null;
-        for (let bi = 0; bi < buyRules.length; bi++) {
-          const br = buyRules[bi];
-          for (let si = 0; si < sellRules.length; si++) {
-            const sr = sellRules[si];
-            let p = null, cnt = 0, wins = 0, sumPct = 0, gainPct = 0, lossPct = 0;
-            for (let k = 1; k <= uptoIdx; k++) {
-              const kb = bars[k];
+        while (wfCursor < uptoIdx) {
+          wfCursor++;
+          const k = wfCursor;
+          const kb = bars[k];
+          const healthy = isHealthyArr[k] === 1;
+          const initStopK = initStopArr[k];
+          for (let bi = 0; bi < nBuy; bi++) {
+            const br = buyRules[bi];
+            let buyMatch = -1;
+            for (let si = 0; si < nSell; si++) {
+              const stObj = wfStates[bi * nSell + si];
+              let p = stObj.p;
               if (!p) {
-                if (isCausalEntryHealthy(k) && br.check(k)) {
-                  p = { buyPrice: kb.close, maxHigh: kb.high, initStop: calcInitStop(k), dynStop: 0 };
+                if (healthy) {
+                  if (buyMatch === -1) buyMatch = br.check(k) ? 1 : 0;
+                  if (buyMatch === 1) {
+                    stObj.p = { buyPrice: kb.close, maxHigh: kb.high, initStop: initStopK, dynStop: 0 };
+                  }
                 }
               } else {
                 if (kb.high > p.maxHigh) p.maxHigh = kb.high;
                 if (p.maxHigh >= p.buyPrice * 1.04) p.dynStop = Math.max(p.dynStop, p.buyPrice * 1.006);
                 if (p.maxHigh >= p.buyPrice * 1.10) p.dynStop = Math.max(p.dynStop, p.maxHigh * 0.94);
                 const effStop = Math.max(p.initStop, p.dynStop);
-                if (sr.check(k, p) || kb.close <= effStop) {
+                if (sellRules[si].check(k, p) || kb.close <= effStop) {
                   const retPct = ((kb.close - p.buyPrice) / p.buyPrice) * 100;
-                  sumPct += retPct;
-                  cnt++;
-                  if (retPct > 0) { wins++; gainPct += retPct; } else { lossPct += Math.abs(retPct); }
-                  p = null;
+                  stObj.sumPct += retPct;
+                  stObj.cnt++;
+                  if (retPct > 0) { stObj.wins++; stObj.gainPct += retPct; } else { stObj.lossPct += Math.abs(retPct); }
+                  stObj.p = null;
                 }
               }
             }
-            if (p) {
-              const retPct = ((bars[uptoIdx].close - p.buyPrice) / p.buyPrice) * 100;
+          }
+        }
+        const mktMap = getMarketStatsBefore(nextBarDate);
+        const uptoClose = bars[uptoIdx].close;
+        let best = null;
+        for (let bi = 0; bi < nBuy; bi++) {
+          const br = buyRules[bi];
+          for (let si = 0; si < nSell; si++) {
+            const stObj = wfStates[bi * nSell + si];
+            let cnt = stObj.cnt, wins = stObj.wins, sumPct = stObj.sumPct, gainPct = stObj.gainPct, lossPct = stObj.lossPct;
+            if (stObj.p) {
+              const retPct = ((uptoClose - stObj.p.buyPrice) / stObj.p.buyPrice) * 100;
               sumPct += retPct;
               cnt++;
               if (retPct > 0) { wins++; gainPct += retPct; } else { lossPct += Math.abs(retPct); }
@@ -10245,7 +10275,7 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
             const stockScore = (cnt > 0 ? (sumPct * 0.7 + sAvgPct * 1.5 + (sWinRate >= 50 ? 2 : -1) + pfBonus) : mAvgPct * 2);
             const mktScore = (mAvgPct * 3.0 + (mWinRate - 48) * 0.25);
             const combined = mktMap ? (0.60 * stockScore + 0.40 * mktScore) : stockScore;
-            if (!best || combined > best.score) best = { br, sr, score: combined, sAvgPct, mAvgPct, cnt, sWinRate, mWinRate };
+            if (!best || combined > best.score) best = { br, sr: sellRules[si], score: combined, sAvgPct, mAvgPct, cnt, sWinRate, mWinRate };
           }
         }
         if (!best) return null;
@@ -13620,7 +13650,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.145';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.146';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
