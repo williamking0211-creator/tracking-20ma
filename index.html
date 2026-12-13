@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.153｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.154｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.153 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.154 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.153</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.154</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -4915,13 +4915,23 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
 
       try {
         let rawData = null;
+        const isMobileFetch164 = matchMedia("(max-width: 768px)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (rawAllLoadedStocks.length === 0 || isApiDisconnected164) {
+          const preGist164 = await resolveApiUrlFromGist164(false);
+          if (preGist164 && preGist164.apiUrl && preGist164.apiUrl !== apiUrl) {
+            if (generation !== syncGeneration161) return;
+            apiUrl = preGist164.apiUrl;
+            safeSetStorage('custom_stock_api_url', apiUrl);
+            const apiInputEl = document.getElementById("apiUrlInput");
+            if (apiInputEl) apiInputEl.value = apiUrl;
+          }
+        }
         try {
           const sep = apiUrl.includes("?") ? "&" : "?";
-          const isMobileFetch164 = matchMedia("(max-width: 768px)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
           rawData = await fetchWithTimeoutRetry(
             `${apiUrl}${sep}_t=${Date.now()}`,
-            (isMobileFetch164 ? 90000 : 35000),
-            (isMobileFetch164 ? 2 : 1),
+            (isMobileFetch164 ? 45000 : 35000),
+            1,
             (curAttempt, maxAtt) => {
               if (statusText) statusText.textContent = `連線重試中 (${curAttempt}/${maxAtt})...`;
             }
@@ -4930,7 +4940,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
           let recovered164 = false;
           // 1. 優先向 GitHub Gist 查詢最新後端網址（桌機與手機皆適用）
           if (primaryErr.status !== 503) {
-            const gistResolved164 = await resolveApiUrlFromGist164(false);
+            const gistResolved164 = await resolveApiUrlFromGist164(true);
             if (gistResolved164 && gistResolved164.apiUrl && gistResolved164.apiUrl !== apiUrl) {
               if (generation !== syncGeneration161) return;
               apiUrl = gistResolved164.apiUrl;
@@ -7417,7 +7427,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.153';
+    window.wOfficialMonitorVersion='16.4.154';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -13886,7 +13896,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.153';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.154';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
