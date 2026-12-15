@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.157｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.158｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.157 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.158 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.157</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.158</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -4968,7 +4968,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
             if (apiInputEl) apiInputEl.value = apiUrl;
           }
           if (statusText) statusText.textContent = "正在偵測後端連線狀態...";
-          let hProbe = await probeBackendHealth164(apiUrl, 5000);
+          let hProbe = await probeBackendHealth164(apiUrl, isMobileFetch164 ? 8000 : 5000);
           if (!hProbe.ok && !isMobileFetch164 && apiUrl !== "http://localhost:3000/stocks") {
             const localProbe = await probeBackendHealth164("http://localhost:3000/stocks", 2500);
             if (localProbe.ok) {
@@ -4980,7 +4980,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
             }
           }
           if (!hProbe.ok) {
-            const e = Error('後端無回應或網址已變更');
+            let hostTag = apiUrl;
+            try { hostTag = new URL(apiUrl).hostname; } catch (_) {}
+            const reasonTag = hProbe.status ? `HTTP ${hProbe.status}` : (hProbe.error || '逾時/無回應');
+            const e = Error(`通道無回應 (${hostTag} · ${reasonTag})`);
             e.status = hProbe.status || 0;
             throw e;
           }
@@ -4991,11 +4994,12 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
           }
         }
         try {
-          if (statusText && rawAllLoadedStocks.length === 0) statusText.textContent = "已連線後端，正在下載完整行情資料...";
+          if (statusText && rawAllLoadedStocks.length === 0) statusText.textContent = isMobileFetch164 ? "已連線後端，正在載入行動精簡行情..." : "已連線後端，正在下載完整行情資料...";
           const sep = apiUrl.includes("?") ? "&" : "?";
+          const barsParam164 = isMobileFetch164 ? "bars=120&" : "";
           rawData = await fetchWithTimeoutRetry(
-            `${apiUrl}${sep}_t=${Date.now()}`,
-            (isMobileFetch164 ? 120000 : 90000),
+            `${apiUrl}${sep}${barsParam164}_t=${Date.now()}`,
+            (isMobileFetch164 ? 60000 : 90000),
             0
           );
         } catch (primaryErr) {
@@ -5011,7 +5015,8 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
               if (apiInputEl) apiInputEl.value = apiUrl;
               if (statusText) statusText.textContent = "偵測到後端新網址，自動重新連線中...";
               const sep2 = apiUrl.includes("?") ? "&" : "?";
-              rawData = await fetchWithTimeoutRetry(`${apiUrl}${sep2}_t=${Date.now()}`, (isMobileFetch164 ? 120000 : 90000), 0);
+              const barsParam2 = isMobileFetch164 ? "bars=120&" : "";
+              rawData = await fetchWithTimeoutRetry(`${apiUrl}${sep2}${barsParam2}_t=${Date.now()}`, (isMobileFetch164 ? 60000 : 90000), 0);
               showToast("已自動切換至最新後端網址並重新連線", "info");
               recovered164 = true;
             }
@@ -7489,7 +7494,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.157';
+    window.wOfficialMonitorVersion='16.4.158';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -13098,7 +13103,16 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
       }
       const apiEl = document.getElementById("apiUrlInput");
       if (apiEl) apiEl.value = resolved.apiUrl;
-      showToast("已取得最新網址，請按「儲存並立即同步」或自動套用", "info");
+      let tsLabel = "";
+      if (resolved.updatedAt) {
+        try { tsLabel = "（更新於 " + new Date(resolved.updatedAt).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }) + "）"; } catch (_) {}
+      }
+      const hChk = await probeBackendHealth164(resolved.apiUrl, 6000);
+      if (hChk.ok) {
+        showToast(`已取得最新網址且後端在線${tsLabel}，請按「儲存並立即同步」`, "info");
+      } else {
+        showToast(`已從 Gist 取得網址${tsLabel}，但目前通道無回應 (${hChk.status || hChk.error || '逾時'})，請確認電腦端後台與通道是否開啟`, "warn");
+      }
     }
     function saveAndSyncApi() {
       const gistEl = document.getElementById("gistIdInput");
@@ -13958,7 +13972,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.157';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.158';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
