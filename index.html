@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.158｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.161｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.158 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.161 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.158</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.161</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -1871,6 +1871,15 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
     const GIST_ID_STORAGE_KEY = "custom_tunnel_gist_id";
     let isApiDisconnected164 = false;
     let reconnectTimer164 = null;
+    function createTimeoutSignal164(ms) {
+      if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+        return { signal: AbortSignal.timeout(ms), cancel: () => {} };
+      }
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(Error('timeout')), ms);
+      return { signal: ctrl.signal, cancel: () => clearTimeout(tid) };
+    }
+
     let lastGistCheck164 = 0;
     let lastGistCache164 = null;
 
@@ -1896,11 +1905,12 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         return { apiUrl: normalizeApi161(rawUrl), updatedAt: parsed?.updatedAt || null };
       };
       try {
+        const t1 = createTimeoutSignal164(8000);
         const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}?_t=${now}`, {
           cache: 'no-store',
           headers: { 'Accept': 'application/vnd.github+json' },
-          signal: AbortSignal.timeout(8000)
-        });
+          signal: t1.signal
+        }).finally(() => t1.cancel());
         if (res.ok) {
           const data = await res.json();
           if (data?.owner?.login) safeSetStorage(`gist_owner_${gistId}`, data.owner.login);
@@ -1918,10 +1928,11 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       try {
         const cachedOwner = String(safeGetStorage(`gist_owner_${gistId}`, '') || '').trim() || (gistId === DEFAULT_GIST_ID ? 'williamking0211-creator' : '');
         if (cachedOwner) {
+          const t2 = createTimeoutSignal164(8000);
           const rawRes = await fetch(`https://gist.githubusercontent.com/${encodeURIComponent(cachedOwner)}/${encodeURIComponent(gistId)}/raw/w-tunnel.json?_t=${now}`, {
             cache: 'no-store',
-            signal: AbortSignal.timeout(8000)
-          });
+            signal: t2.signal
+          }).finally(() => t2.cancel());
           if (rawRes.ok) {
             const out = parseTunnelJson(await rawRes.text());
             if (out) {
@@ -1938,9 +1949,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       try {
         const hUrl = String(targetApiUrl || '').replace(/\/stocks(\?.*)?$/, '/health');
         const sep = hUrl.includes('?') ? '&' : '?';
-        const opts = { cache: 'no-store', signal: AbortSignal.timeout(timeoutMs) };
+        const tp = createTimeoutSignal164(timeoutMs);
+        const opts = { cache: 'no-store', signal: tp.signal };
         if (hUrl.includes('ngrok')) opts.headers = { 'ngrok-skip-browser-warning': 'true' };
-        const r = await fetch(`${hUrl}${sep}_t=${Date.now()}`, opts);
+        const r = await fetch(`${hUrl}${sep}_t=${Date.now()}`, opts).finally(() => tp.cancel());
         if (!r.ok) return { ok: false, status: r.status };
         const j = await r.json().catch(() => ({}));
         return { ok: true, ready: Boolean(j?.ready), loading: Boolean(j?.loading), status: r.status };
@@ -5041,6 +5053,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
           }
         }
         if (generation!==syncGeneration161 || fullAiBusy || capitalAiBusy) return;
+        window._mobileCompactBars164 = Boolean(isMobileFetch164);
         const list = Array.isArray(rawData) ? rawData : (rawData.data || []);
 
         const prevPriceMap = new Map();
@@ -5082,7 +5095,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         isApiDisconnected164 = true;
         statusDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
         statusText.textContent = rawAllLoadedStocks.length > 0
-          ? `等待後端重連 (${rawAllLoadedStocks.length}檔快取顯示中 · 每6秒自動重試)...`
+          ? `等待後端重連 (${rawAllLoadedStocks.length}檔快取 · ${err.message})`
           : `連線中斷，每6秒自動嘗試從 Gist 重連中... (${err.message})`;
         scheduleAutoReconnect164(6000);
         if (!isSilent && rawAllLoadedStocks.length === 0) {
@@ -6576,6 +6589,14 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       const box = document.getElementById("simAiStrategyCompareBox");
       const isOn = Boolean(chk && chk.checked);
       if (isOn) {
+        if (window._mobileCompactBars164 && typeof window.startBackendAiCapital164 === 'function') {
+          chk.checked = false;
+          if (confirm('📱 手機版為確保連線穩定僅載入近 120 日行情，若直接用手機前景運算只會回測近半年（收益會與電腦 2020 年起算差很多）且容易閃退。\n\n要改交由「電腦後端背景尋優」以完整 2020 年歷史資料計算（結果與電腦完全一致）嗎？')) {
+            if (box) box.classList.remove("hidden");
+            void window.startBackendAiCapital164();
+          }
+          return;
+        }
         if(box) box.classList.remove("hidden");
         runAiCapitalStrategyOptimizer(true);
       } else if (box) {
@@ -7494,7 +7515,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.158';
+    window.wOfficialMonitorVersion='16.4.161';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -13639,7 +13660,7 @@ function refreshVolumeCells411(changed){const map=new Map((changed||rawAllLoaded
     bkWrap.id='backendAiWrap16480';
     bkWrap.className='ufSetting';
     bkWrap.style.cssText='display:flex;flex-direction:column;gap:6px;margin-top:4px';
-    bkWrap.innerHTML='<button type="button" id="btnBackendAiCapital164" onclick="startBackendAiCapital164()" style="width:100%;padding:10px 12px;border-radius:8px;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;font-weight:800;font-size:13px;border:1px solid #7dd3fc;cursor:pointer">🖥️ 交給後端背景尋優（可切App／關網頁）</button><div id="backendAiStatus164" style="font-size:12px;color:#93c5fd;line-height:1.4">待機中：送出後可切換 App，算完自動 TG 通知並同步畫面</div>';
+    bkWrap.innerHTML='<button type="button" id="btnBackendAiCapital164" onclick="startBackendAiCapital164()" style="width:100%;padding:10px 12px;border-radius:8px;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;font-weight:800;font-size:13px;border:1px solid #7dd3fc;cursor:pointer">🖥️ 交給後端背景尋優（可切App／關網頁）</button><button type="button" id="btnBackendAiCancel164" onclick="cancelBackendAiCapital164()" style="display:none;width:100%;padding:9px 12px;border-radius:8px;background:linear-gradient(90deg,#be123c,#dc2626);color:#fff;font-weight:800;font-size:13px;border:1px solid #fda4af;cursor:pointer">🛑 中止後端背景尋優</button><div id="backendAiStatus164" style="font-size:12px;color:#93c5fd;line-height:1.4">待機中：送出後可切換 App，算完自動 TG 通知並同步畫面</div>';
     byId('ufAi16417').append(bkWrap);
     // The primary Apply button remains the same business-logic function (applyPre1642).
     const summary=smart.querySelector('.sfSummary'),actions=smart.querySelector('.sfActions'),progress=smart.querySelector('.sfProgress');
@@ -13972,7 +13993,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.158';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.161';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
@@ -13984,7 +14005,7 @@ window.resolveBuyTime16454 = function(t) {
       b = document.createElement('div');
       b.id = 'backendAiBanner16483';
       b.style.cssText = 'position:sticky;top:6px;z-index:9999;margin:6px auto;padding:10px 14px;border-radius:10px;border:2px solid #38bdf8;background:rgba(15,23,42,0.96);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,0.45);display:none;max-width:960px';
-      b.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><strong style="font-size:14px;color:#7dd3fc">🖥️ 後端 AI 背景尋優進度</strong><span id="backendAiBannerPct16483" style="font-size:20px;font-weight:900;color:#fde047">0%</span></div><progress id="backendAiBannerBar16483" max="100" value="0" style="width:100%;height:10px;border-radius:6px;accent-color:#38bdf8"></progress><div id="backendAiBannerStage16483" style="font-size:12px;color:#e2e8f0;margin-top:4px"></div>';
+      b.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><strong style="font-size:14px;color:#7dd3fc">🖥️ 後端 AI 背景尋優進度</strong><div style="display:flex;align-items:center;gap:8px"><button type="button" id="btnBannerCancel164" onclick="cancelBackendAiCapital164()" style="padding:3px 10px;border-radius:6px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;border:1px solid #fda4af;cursor:pointer">🛑 中止</button><span id="backendAiBannerPct16483" style="font-size:20px;font-weight:900;color:#fde047">0%</span></div></div><progress id="backendAiBannerBar16483" max="100" value="0" style="width:100%;height:10px;border-radius:6px;accent-color:#38bdf8"></progress><div id="backendAiBannerStage16483" style="font-size:12px;color:#e2e8f0;margin-top:4px"></div>';
       const main = document.querySelector('main') || document.body;
       main.prepend(b);
     }
@@ -14009,6 +14030,8 @@ window.resolveBuyTime16454 = function(t) {
   function setBtnDisabled(dis){
     const btn = document.getElementById('btnBackendAiCapital164');
     if (btn) { btn.disabled = !!dis; btn.style.opacity = dis ? '0.6' : '1'; }
+    const cBtn = document.getElementById('btnBackendAiCancel164');
+    if (cBtn) { cBtn.style.display = dis ? 'block' : 'none'; cBtn.disabled = false; cBtn.textContent = '🛑 中止後端背景尋優'; }
   }
   async function applyBackendResult(jobId){
     const u = apiUrl.replace(/\/stocks(\?.*)?$/, '/ai-capital/result');
@@ -14038,7 +14061,7 @@ window.resolveBuyTime16454 = function(t) {
     if (typeof renderAiCapitalCompareCardsOnly === 'function') renderAiCapitalCompareCardsOnly();
     if (typeof paintManualCapitalCards === 'function') paintManualCapitalCards();
     const win = d.winner || (typeof capitalWinnerRow === 'function' ? capitalWinnerRow(d.results) : null);
-    if (activeRun164125 && win && typeof selectAiOptimizedCapitalStrategy === 'function') {
+    if ((activeRun164125 || window._mobileCompactBars164) && win && typeof selectAiOptimizedCapitalStrategy === 'function') {
       activeRun164125 = false;
       await selectAiOptimizedCapitalStrategy(win.strategyKey);
     } else if (typeof runPortfolioCapitalSimulation === 'function') {
@@ -14079,12 +14102,42 @@ window.resolveBuyTime16454 = function(t) {
           if (st.jobId && (st.jobId !== appliedId || activeRun164125) && !capitalAiBusy && !fullAiBusy && rawAllLoadedStocks.length) {
             await applyBackendResult(st.jobId);
           }
+        } else if (st.status === 'cancelled') {
+          activeRun164125 = false;
+          setStatus('🛑 已手動中止後端背景尋優', '#fda4af');
         } else if (st.status === 'error') {
           setStatus(`⚠️ 後端尋優失敗：${st.error || '未知錯誤'}`, '#fda4af');
         }
       }
     } catch (_) {}
   }
+  window.cancelBackendAiCapital164 = async function(){
+    const cBtn = document.getElementById('btnBackendAiCancel164');
+    const bBtn = document.getElementById('btnBannerCancel164');
+    if (cBtn) { cBtn.disabled = true; cBtn.textContent = '⏳ 正在中止後端尋優...'; }
+    if (bBtn) { bBtn.disabled = true; bBtn.textContent = '中止中...'; }
+    try {
+      const u = apiUrl.replace(/\/stocks(\?.*)?$/, '/ai-capital/cancel');
+      const r = await fetch(u, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' }
+      });
+      if (!r.ok) throw Error('HTTP ' + r.status);
+      activeRun164125 = false;
+      if (pollTimer16480) { clearInterval(pollTimer16480); pollTimer16480 = null; }
+      setBtnDisabled(false);
+      showBanner16483(false, 0, '');
+      setStatus('🛑 已手動中止後端背景尋優', '#fda4af');
+      if (typeof showAiProgress === 'function') showAiProgress('capital', 0, '已手動中止後端背景尋優');
+      if (typeof showToast === 'function') showToast('已中止電腦後端背景尋優', 'info');
+    } catch (e) {
+      if (cBtn) { cBtn.disabled = false; cBtn.textContent = '🛑 中止後端背景尋優'; }
+      if (bBtn) { bBtn.disabled = false; bBtn.textContent = '🛑 中止'; }
+      if (typeof showToast === 'function') showToast('中止失敗：' + e.message, 'warn');
+    } finally {
+      if (bBtn) { bBtn.disabled = false; bBtn.textContent = '🛑 中止'; }
+    }
+  };
   window.startBackendAiCapital164 = async function(){
     if (!rawAllLoadedStocks.length) return typeof showToast === 'function' ? showToast('請先等待行情載入', 'info') : null;
     const ids = ['simInitCapitalInput','simStartDateInput','simEndDateInput','simLotModeSelect','simPerStockBudgetInput','simProfitRuleSelect','simWithdrawValInput','simIncludeFeesChk','simPrioritySelect','simTrimTopWinnersSelect','aiMode48','preBasis1642','preMode1642','preLo1642','preHi1642','priceLo48','priceHi48'];
