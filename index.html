@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.156｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.157｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.156 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.157 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.156</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.157</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -1872,6 +1872,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
     let isApiDisconnected164 = false;
     let reconnectTimer164 = null;
     let lastGistCheck164 = 0;
+    let lastGistCache164 = null;
 
     function getConfiguredGistId164() {
       const saved = String(safeGetStorage(GIST_ID_STORAGE_KEY, DEFAULT_GIST_ID) || '').trim();
@@ -1884,26 +1885,67 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
       const gistId = getConfiguredGistId164();
       if (!gistId) return null;
       const now = Date.now();
-      if (!force && now - lastGistCheck164 < 5000) return null;
+      if (!force && now - lastGistCheck164 < 30000) {
+        return (lastGistCache164 && lastGistCache164.gistId === gistId) ? lastGistCache164.result : null;
+      }
       lastGistCheck164 = now;
+      const parseTunnelJson = (txt) => {
+        const parsed = JSON.parse(txt);
+        const rawUrl = parsed?.apiUrl || parsed?.tunnelUrl;
+        if (!rawUrl) return null;
+        return { apiUrl: normalizeApi161(rawUrl), updatedAt: parsed?.updatedAt || null };
+      };
       try {
         const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}?_t=${now}`, {
           cache: 'no-store',
           headers: { 'Accept': 'application/vnd.github+json' },
-          signal: AbortSignal.timeout(10000)
+          signal: AbortSignal.timeout(8000)
         });
-        if (!res.ok) return null;
-        const data = await res.json();
-        const allFiles = Object.values(data?.files || {});
-        const fileObj = data?.files?.['w-tunnel.json'] || allFiles.find(x => x && typeof x.content === 'string' && x.content.includes('trycloudflare'));
-        if (!fileObj?.content) return null;
-        const parsed = JSON.parse(fileObj.content);
-        const rawUrl = parsed?.apiUrl || parsed?.tunnelUrl;
-        if (!rawUrl) return null;
-        const normalized = normalizeApi161(rawUrl);
-        return { apiUrl: normalized, updatedAt: parsed?.updatedAt || null };
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.owner?.login) safeSetStorage(`gist_owner_${gistId}`, data.owner.login);
+          const allFiles = Object.values(data?.files || {});
+          const fileObj = data?.files?.['w-tunnel.json'] || allFiles.find(x => x && typeof x.content === 'string' && x.content.includes('trycloudflare'));
+          if (fileObj?.content) {
+            const out = parseTunnelJson(fileObj.content);
+            if (out) {
+              lastGistCache164 = { gistId, result: out, ts: now };
+              return out;
+            }
+          }
+        }
+      } catch (e) {}
+      try {
+        const cachedOwner = String(safeGetStorage(`gist_owner_${gistId}`, '') || '').trim() || (gistId === DEFAULT_GIST_ID ? 'williamking0211-creator' : '');
+        if (cachedOwner) {
+          const rawRes = await fetch(`https://gist.githubusercontent.com/${encodeURIComponent(cachedOwner)}/${encodeURIComponent(gistId)}/raw/w-tunnel.json?_t=${now}`, {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(8000)
+          });
+          if (rawRes.ok) {
+            const out = parseTunnelJson(await rawRes.text());
+            if (out) {
+              lastGistCache164 = { gistId, result: out, ts: now };
+              return out;
+            }
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function probeBackendHealth164(targetApiUrl, timeoutMs = 5000) {
+      try {
+        const hUrl = String(targetApiUrl || '').replace(/\/stocks(\?.*)?$/, '/health');
+        const sep = hUrl.includes('?') ? '&' : '?';
+        const opts = { cache: 'no-store', signal: AbortSignal.timeout(timeoutMs) };
+        if (hUrl.includes('ngrok')) opts.headers = { 'ngrok-skip-browser-warning': 'true' };
+        const r = await fetch(`${hUrl}${sep}_t=${Date.now()}`, opts);
+        if (!r.ok) return { ok: false, status: r.status };
+        const j = await r.json().catch(() => ({}));
+        return { ok: true, ready: Boolean(j?.ready), loading: Boolean(j?.loading), status: r.status };
       } catch (e) {
-        return null;
+        return { ok: false, status: 0, error: e?.message || 'timeout' };
       }
     }
 
@@ -4925,22 +4967,42 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
             const apiInputEl = document.getElementById("apiUrlInput");
             if (apiInputEl) apiInputEl.value = apiUrl;
           }
+          if (statusText) statusText.textContent = "正在偵測後端連線狀態...";
+          let hProbe = await probeBackendHealth164(apiUrl, 5000);
+          if (!hProbe.ok && !isMobileFetch164 && apiUrl !== "http://localhost:3000/stocks") {
+            const localProbe = await probeBackendHealth164("http://localhost:3000/stocks", 2500);
+            if (localProbe.ok) {
+              if (generation !== syncGeneration161) return;
+              apiUrl = "http://localhost:3000/stocks";
+              const apiInputEl = document.getElementById("apiUrlInput");
+              if (apiInputEl) apiInputEl.value = apiUrl;
+              hProbe = localProbe;
+            }
+          }
+          if (!hProbe.ok) {
+            const e = Error('後端無回應或網址已變更');
+            e.status = hProbe.status || 0;
+            throw e;
+          }
+          if (!hProbe.ready) {
+            const e = Error('後台正在建立歷史行情');
+            e.status = 503;
+            throw e;
+          }
         }
         try {
+          if (statusText && rawAllLoadedStocks.length === 0) statusText.textContent = "已連線後端，正在下載完整行情資料...";
           const sep = apiUrl.includes("?") ? "&" : "?";
           rawData = await fetchWithTimeoutRetry(
             `${apiUrl}${sep}_t=${Date.now()}`,
-            (isMobileFetch164 ? 45000 : 35000),
-            1,
-            (curAttempt, maxAtt) => {
-              if (statusText) statusText.textContent = `連線重試中 (${curAttempt}/${maxAtt})...`;
-            }
+            (isMobileFetch164 ? 120000 : 90000),
+            0
           );
         } catch (primaryErr) {
           let recovered164 = false;
-          // 1. 優先向 GitHub Gist 查詢最新後端網址（桌機與手機皆適用）
+          // 1. 優先向 GitHub Gist 查詢最新後端網址（桌機與手機皆適用，遵守 30s 節流避免觸發 GitHub API 限流）
           if (primaryErr.status !== 503) {
-            const gistResolved164 = await resolveApiUrlFromGist164(true);
+            const gistResolved164 = await resolveApiUrlFromGist164(false);
             if (gistResolved164 && gistResolved164.apiUrl && gistResolved164.apiUrl !== apiUrl) {
               if (generation !== syncGeneration161) return;
               apiUrl = gistResolved164.apiUrl;
@@ -4949,7 +5011,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
               if (apiInputEl) apiInputEl.value = apiUrl;
               if (statusText) statusText.textContent = "偵測到後端新網址，自動重新連線中...";
               const sep2 = apiUrl.includes("?") ? "&" : "?";
-              rawData = await fetchWithTimeoutRetry(`${apiUrl}${sep2}_t=${Date.now()}`, (isMobileFetch164 ? 45000 : 25000), 1);
+              rawData = await fetchWithTimeoutRetry(`${apiUrl}${sep2}_t=${Date.now()}`, (isMobileFetch164 ? 120000 : 90000), 0);
               showToast("已自動切換至最新後端網址並重新連線", "info");
               recovered164 = true;
             }
@@ -4959,7 +5021,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
             const localFallbackUrl = "http://localhost:3000/stocks";
             if (apiUrl !== localFallbackUrl && primaryErr.status !== 503 && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !matchMedia("(pointer: coarse)").matches) {
               try {
-                rawData = await fetchWithTimeoutRetry(`${localFallbackUrl}?_t=${Date.now()}`, 5000, 0);
+                rawData = await fetchWithTimeoutRetry(`${localFallbackUrl}?_t=${Date.now()}`, 10000, 0);
                 if(generation!==syncGeneration161)return;
                 apiUrl = localFallbackUrl;
                 const apiInputEl = document.getElementById("apiUrlInput");
@@ -7427,7 +7489,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.156';
+    window.wOfficialMonitorVersion='16.4.157';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -13896,7 +13958,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.156';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.157';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
