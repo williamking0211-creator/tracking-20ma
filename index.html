@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.163｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.164｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.163 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.164 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.163</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.164</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -789,9 +789,14 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
             <button onclick="quickSetVol(300)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">≥300%</button>
             <button onclick="quickSetVol(500)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">≥500%</button>
           </div>
-          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition">
-            📥 匯出 CSV
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button onclick="exportExcel164('current')" class="px-3 py-1.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-800/70 text-xs text-emerald-200 border border-emerald-500/40 font-semibold transition">
+              📊 匯出本池 Excel
+            </button>
+            <button onclick="exportExcel164('all')" class="px-3 py-1.5 rounded-lg bg-sky-900/60 hover:bg-sky-800/70 text-xs text-sky-200 border border-sky-500/40 font-semibold transition">
+              📚 匯出全7池 Excel
+            </button>
+          </div>
         </div>
       </div>
 
@@ -7236,15 +7241,32 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
           await yieldSearch();
         }
       }
-      // 深入微調初步收益前三名；其他策略保留已實測最佳候選。
-      const finalists=[...results].sort((a,b)=>Number(b.tradeCount>0)-Number(a.tradeCount>0)||b.totalNetProfit-a.totalNetProfit).slice(0,mode48==="quick"?3:7);
+      // 深入微調初步收益前三名（強制擴大模式才微調全部 7 策略）；其他策略保留已實測最佳候選。
+      const finalists=[...results].sort((a,b)=>Number(b.tradeCount>0)-Number(a.tradeCount>0)||b.totalNetProfit-a.totalNetProfit).slice(0,mode48==="fresh"?7:3);
       for(const [i,row] of finalists.entries()){
         const k=row.strategyKey; let sc=_aiCapitalBestStep1Map[k], patch={...sc.exitPatch}, prio=row.bestPriority;
-        const tryOne=async(nextS,nextP)=>{const res=await simulateCapitalForStrategy(k,nextP,{requireMa20Up:nextS.reqMaUp,requireSolidRedK:nextS.reqRed,useGainRange:true,minGain:nextS.minG,maxGain:nextS.maxG,volOp:'GTE',validVolThreshold:nextS.minV,_prefilteredPool},prio);if(betterCapitalTrial(res,row)){Object.assign(row,res);sc=nextS;patch=nextP;const li=liveResults164.findIndex(x=>x.strategyKey===k);if(li>=0){liveResults164[li]={...row,bestTag:buildExitParamTag(k,patch),s1Best:sc,_pendingLive:false,_runningLive:false};pushLiveCapitalCards164(false);}}await yieldSearch();};
-        if(k !== "AI_POWER_90D") for(const g of [sc.minG-1,sc.minG+1].filter(x=>x>=4&&x<=10))await tryOne({...sc,minG:g},patch);
-        if(k !== "AI_POWER_90D") for(const v of [sc.minV-50,sc.minV+50].filter(x=>x>=50&&x<=500))await tryOne({...sc,minV:v},patch);
-        for(const axis of getExitParamAxesForStrategy(k))for(const val of axis.values)await tryOne(sc,{...patch,...val});
+        const trials164=[];
+        const seenFinal164=new Set([`${sc.reqMaUp}|${sc.reqRed}|${sc.minG}|${sc.maxG}|${sc.minV}|${stableConfig16413(patch)}`]);
+        const queueFinal164=(nextS,nextP)=>{const fk=`${nextS.reqMaUp}|${nextS.reqRed}|${nextS.minG}|${nextS.maxG}|${nextS.minV}|${stableConfig16413(nextP)}`;if(!seenFinal164.has(fk)){seenFinal164.add(fk);trials164.push({nextS,nextP});}};
+        if(k!=="AI_POWER_90D"){
+          for(const g of [sc.minG-1,sc.minG+1].filter(x=>x>=4&&x<=10))queueFinal164({...sc,minG:g},patch);
+          for(const v of [sc.minV-50,sc.minV+50].filter(x=>x>=50&&x<=500))queueFinal164({...sc,minV:v},patch);
+          for(const axis of getExitParamAxesForStrategy(k))for(const val of axis.values)queueFinal164(sc,{...patch,...val});
+        } else if(mode48==="fresh"){
+          for(const axis of getExitParamAxesForStrategy(k))for(const val of axis.values)queueFinal164(sc,{...patch,...val});
+        }
+        const totalFin164=Math.max(1,trials164.length);
+        for(let tIdx=0;tIdx<trials164.length;tIdx++){
+          const {nextS,nextP}=trials164[tIdx];
+          showAiProgress('capital',85+14*(i+(tIdx/totalFin164))/finalists.length,`策略精調 ${i+1}/${finalists.length} (${row.label}) · ${tIdx+1}/${trials164.length}`);
+          const li=liveResults164.findIndex(x=>x.strategyKey===k);
+          const onFineTick=li>=0?(tk)=>{const cur=liveResults164[li];if(!cur)return;cur._trialLiveProfit=tk.liveProfit;cur._trialTradeCount=tk.tradeCount;pushLiveCapitalCards164(false);}:null;
+          const res=await simulateCapitalForStrategy(k,nextP,{requireMa20Up:nextS.reqMaUp,requireSolidRedK:nextS.reqRed,useGainRange:true,minGain:nextS.minG,maxGain:nextS.maxG,volOp:'GTE',validVolThreshold:nextS.minV,_prefilteredPool},prio,null,onFineTick);
+          if(betterCapitalTrial(res,row)){Object.assign(row,res);sc=nextS;patch=nextP;if(li>=0){liveResults164[li]={...row,bestTag:buildExitParamTag(k,patch),s1Best:sc,_pendingLive:false,_runningLive:false};pushLiveCapitalCards164(false);}}
+          await yieldSearch();
+        }
         row.bestTag=buildExitParamTag(k,patch);row.s1Best=sc;_aiCapitalBestStep1Map[k]={...sc,exitPatch:patch,exitTag:row.bestTag};_aiCapitalBestParamsMap[k]={...patch,priorityMode:prio};
+        releaseAiSearchCaches164(k==='AI_POWER_90D');
         showAiProgress('capital',85+14*(i+1)/finalists.length,`策略精調 ${i+1}/${finalists.length}`);
       }
       checkSearch();endSearch("capital");validateCapital1644(results);capitalFrozen1644=true;
@@ -7535,7 +7557,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.163';
+    window.wOfficialMonitorVersion='16.4.164';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -13168,40 +13190,219 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
       fetchStocksData();
     }
 
-    function exportCSV() {
-      if (filteredStocks.length === 0) {
-        showToast("目前沒有可匯出的資料", "warn");
-        return;
+    function buildXlsxBlob164(sheets) {
+      const enc = new TextEncoder();
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[i] = c >>> 0;
       }
-      if (isPnlPoolActive()) {
-        const poolName = currentFilter === 'BREAKDOWN' ? '破底K損益池清單' : '確認K追蹤池清單';
-        const headers = ["股票代號", "股票名稱", "關鍵K日期", "確認K買入日(或基準日)", "平倉或最新日期", "持倉期間", "買入(或基準)收盤價", "平倉或目前收盤價", "獲利點數", "賺多少錢(1張)", "獲利%", "控盤模式", "破線關鍵K高/低", "20MA", "持倉天數", "追蹤/破K狀態"];
-        const rows = filteredStocks.map(s => {
-          const t = getPoolTrackInfo(s);
-          const bDate = formatShortDateSlash(t.buyDate);
-          const sDate = t.isClosed ? formatShortDateSlash(t.sellDate) : formatShortDateSlash(s.latestTradeDate);
-          const periodStr = `${bDate}~${sDate}`;
-          const ctrlMode = t.isDirectKeyBreakdown ? "未過高直接破低" : (t.ma20ControlArmed ? `20MA控盤(${t.ma20ArmedDate || ''}起)` : `初始停損(${t.stopLossPrice})`);
-          const bdText = t.lastBreakdownEvent ? `${t.lastBreakdownEvent.keyDate}(高:${t.lastBreakdownEvent.high}/低:${t.lastBreakdownEvent.low})` : "無";
-          const statusStr = t.isClosed ? `持倉${t.holdingDays}天平倉(${bDate}~${sDate})-${t.exitReason}` : `續抱第${t.holdingDays}天`;
-          return [s.code, s.name, t.keyKDate, t.buyDate, t.isClosed ? t.sellDate : s.latestTradeDate, periodStr, t.buyPrice, t.isClosed ? t.sellPrice : s.todayPrice, t.profitPoints, Math.round(t.profitPoints * 1000), `${t.profitPct}%`, ctrlMode, bdText, t.currentMa20, t.holdingDays, statusStr];
-        });
-        const blob = new Blob(["\uFEFF" + [headers, ...rows].map(e => e.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `${poolName}_${new Date().toISOString().slice(0, 10)}.csv`;
-        link.click();
-        return;
+      const crc32 = (u8) => {
+        let c = 0xffffffff;
+        for (let i = 0; i < u8.length; i++) c = crcTable[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      };
+      const escXml = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+      const colRef = (idx) => {
+        let s = '', n = idx + 1;
+        while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+        return s;
+      };
+      const cleanSheetName = (name, idx) => {
+        const s = String(name || `Sheet${idx + 1}`).replace(/[\\\/?*\[\]:]/g, '_').slice(0, 31);
+        return s || `Sheet${idx + 1}`;
+      };
+      const usedNames = new Set();
+      const normSheets = sheets.map((sh, idx) => {
+        let nm = cleanSheetName(sh.name, idx);
+        while (usedNames.has(nm)) nm = cleanSheetName(nm.slice(0, 28) + '_' + (idx + 1), idx);
+        usedNames.add(nm);
+        return { name: nm, headers: sh.headers || [], rows: sh.rows || [] };
+      });
+      const files = [];
+      const addFile = (path, text) => files.push({ name: enc.encode(path), data: enc.encode(text) });
+      addFile('[Content_Types].xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        normSheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') +
+        '</Types>'
+      );
+      addFile('_rels/.rels',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+        '</Relationships>'
+      );
+      addFile('xl/styles.xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill></fills>' +
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>' +
+        '</styleSheet>'
+      );
+      addFile('xl/workbook.xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheets>' + normSheets.map((sh, i) => `<sheet name="${escXml(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets>' +
+        '</workbook>'
+      );
+      addFile('xl/_rels/workbook.xml.rels',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        normSheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') +
+        `<Relationship Id="rId${normSheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+        '</Relationships>'
+      );
+      normSheets.forEach((sh, sIdx) => {
+        const allRows = [sh.headers, ...sh.rows];
+        const xmlRows = allRows.map((row, rIdx) => {
+          const cells = (row || []).map((val, cIdx) => {
+            const ref = `${colRef(cIdx)}${rIdx + 1}`;
+            const stAttr = rIdx === 0 ? ' s="1"' : '';
+            if (rIdx > 0 && typeof val === 'number' && Number.isFinite(val)) {
+              return `<c r="${ref}"${stAttr} t="n"><v>${val}</v></c>`;
+            }
+            return `<c r="${ref}"${stAttr} t="inlineStr"><is><t>${escXml(val)}</t></is></c>`;
+          }).join('');
+          return `<row r="${rIdx + 1}">${cells}</row>`;
+        }).join('');
+        addFile(`xl/worksheets/sheet${sIdx + 1}.xml`,
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          `<sheetData>${xmlRows}</sheetData></worksheet>`
+        );
+      });
+      const chunks = [];
+      const central = [];
+      let offset = 0;
+      const u16 = (v) => { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v, true); return b; };
+      const u32 = (v) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v, true); return b; };
+      for (const f of files) {
+        const crc = crc32(f.data);
+        const lh = new Uint8Array(30 + f.name.length);
+        const dv = new DataView(lh.buffer);
+        dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+        dv.setUint16(8, 0, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0x5421, true);
+        dv.setUint32(14, crc, true); dv.setUint32(18, f.data.length, true); dv.setUint32(22, f.data.length, true);
+        dv.setUint16(26, f.name.length, true); dv.setUint16(28, 0, true);
+        lh.set(f.name, 30);
+        chunks.push(lh, f.data);
+        const ch = new Uint8Array(46 + f.name.length);
+        const cdv = new DataView(ch.buffer);
+        cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+        cdv.setUint16(8, 0x0800, true); cdv.setUint16(10, 0, true); cdv.setUint16(12, 0, true);
+        cdv.setUint16(14, 0x5421, true); cdv.setUint32(16, crc, true);
+        cdv.setUint32(20, f.data.length, true); cdv.setUint32(24, f.data.length, true);
+        cdv.setUint16(28, f.name.length, true); cdv.setUint16(30, 0, true); cdv.setUint16(32, 0, true);
+        cdv.setUint16(34, 0, true); cdv.setUint16(36, 0, true); cdv.setUint32(38, 0, true);
+        cdv.setUint32(42, offset, true);
+        ch.set(f.name, 46);
+        central.push(ch);
+        offset += lh.length + f.data.length;
       }
+      const cSize = central.reduce((s, b) => s + b.length, 0);
+      const eocd = new Uint8Array(22);
+      const edv = new DataView(eocd.buffer);
+      edv.setUint32(0, 0x06054b50, true); edv.setUint16(4, 0, true); edv.setUint16(6, 0, true);
+      edv.setUint16(8, files.length, true); edv.setUint16(10, files.length, true);
+      edv.setUint32(12, cSize, true); edv.setUint32(16, offset, true); edv.setUint16(20, 0, true);
+      return new Blob([...chunks, ...central, eocd], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    }
 
-      const headers = ["股票代號", "股票名稱", "關鍵K日期", "關鍵K漲幅%", "關鍵K_20MA", "20MA斜率", "K棒型態", "關鍵K高", "關鍵K低", "關鍵K收", "初始停損價(-2%)", "前5日均量(張)", "關鍵K成交量(張)", "比前5日均量增減%", "關鍵K量比%", "今日開盤", "今日現價", "今日漲跌幅%", "今日成交量", "確認狀態"];
-      const rows = filteredStocks.map(s => [s.code, s.name, s.keyKDate, `+${s.yestGainPct}%`, s.yestMa20, s.isMa20SlopeUp ? "向上" : "下彎", s.isBullishRedK ? "實體紅K" : "跳空/十字", s.yestHigh, s.yestLow, s.yestClose, s.candidateStopLossPrice, s.avgVol5, s.yestVol, `${s.volExtraPct >= 0 ? '+' : ''}${s.volExtraPct}%`, `${s.volRatio}%`, s.todayOpen, s.todayPrice, `${s.changePct}%`, `${s.todayVol}張`, s.status]);
-      const blob = new Blob(["\uFEFF" + [headers, ...rows].map(e => e.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+    function buildPoolSheet164(poolKey) {
+      const candHeaders = ["股票代號", "股票名稱", "關鍵K日期", "關鍵K漲幅%", "關鍵K_20MA", "20MA斜率", "K棒型態", "關鍵K高", "關鍵K低", "關鍵K收", "初始停損價", "前5日均量(張)", "關鍵K成交量(張)", "量比%", "今日開盤", "今日現價", "今日漲跌幅%", "今日成交量(張)", "確認狀態"];
+      const mapCandRows = (arr) => arr.map(s => [
+        String(s.code || ''), String(s.name || ''), String(s.keyKDate || ''), Number(s.yestGainPct || 0), Number(s.yestMa20 || 0),
+        s.isMa20SlopeUp ? "向上" : "下彎", s.isBullishRedK ? "實體紅K" : "跳空/十字",
+        Number(s.yestHigh || 0), Number(s.yestLow || 0), Number(s.yestClose || 0), Number(s.candidateStopLossPrice || 0),
+        Number(s.avgVol5 || 0), Number(s.yestVol || 0), Number(s.volRatio || 0),
+        Number(s.todayOpen || 0), Number(s.todayPrice || 0), Number(s.changePct || 0), Number(s.todayVol || 0), String(s.status || '')
+      ]);
+      const pnlHeaders = ["股票代號", "股票名稱", "關鍵K日期", "確認K買入日", "平倉或最新日期", "持倉期間", "買入收盤價", "平倉或目前價", "獲利點數", "賺多少錢(1張)", "獲利%", "控盤模式", "破線關鍵K高/低", "20MA", "持倉天數", "狀態"];
+      const mapPnlRows = (arr) => arr.map(s => {
+        const t = getPoolTrackInfo(s);
+        if (!t) return [String(s.code || ''), String(s.name || ''), '', '', '', '', 0, 0, 0, 0, 0, '', '', 0, 0, ''];
+        const bDate = formatShortDateSlash(t.buyDate);
+        const sDate = t.isClosed ? formatShortDateSlash(t.sellDate) : formatShortDateSlash(s.latestTradeDate);
+        const ctrlMode = t.isDirectKeyBreakdown ? "未過高直接破低" : (t.ma20ControlArmed ? `20MA控盤(${t.ma20ArmedDate || ''}起)` : `初始停損(${t.stopLossPrice})`);
+        const bdText = t.lastBreakdownEvent ? `${t.lastBreakdownEvent.keyDate}(高:${t.lastBreakdownEvent.high}/低:${t.lastBreakdownEvent.low})` : "無";
+        const statusStr = t.isClosed ? `持倉${t.holdingDays}天平倉(${bDate}~${sDate})-${t.exitReason}` : `續抱第${t.holdingDays}天`;
+        return [
+          String(s.code || ''), String(s.name || ''), String(t.keyKDate || ''), String(t.buyDate || ''),
+          String(t.isClosed ? t.sellDate : s.latestTradeDate || ''), `${bDate}~${sDate}`,
+          Number(t.buyPrice || 0), Number((t.isClosed ? t.sellPrice : s.todayPrice) || 0),
+          Number(t.profitPoints || 0), Math.round(Number(t.profitPoints || 0) * 1000), Number(t.profitPct || 0),
+          ctrlMode, bdText, Number(t.currentMa20 || 0), Number(t.holdingDays || 0), statusStr
+        ];
+      });
+      const nextHeaders = ["股票代號", "股票名稱", "關鍵K日", "方向", "目前/13:30收盤", "目標價(高/低)", "13:20距離%", "追蹤狀態"];
+      const mapNextRows = (arr, isObs) => arr.map(item => {
+        const isBuy = item.side === 'BUY';
+        const targetPx = isBuy ? item.keyHigh : item.keyLow;
+        const liveSt = rawAllLoadedStocks.find(s => s.code === item.code);
+        const curPx = liveSt?.todayPrice || item.close1330 || item.price1320 || 0;
+        const stLabel = isObs
+          ? `13:30 收盤 ${Number(item.close1330||curPx).toFixed(2)} 未過（${item.date||''} 納入觀察）`
+          : (item.state === 'PENDING_NEXT_OPEN' ? `13:30 已突破（${Number(item.close1330||curPx).toFixed(2)}），隔天開盤發訊` : `13:20 納入追蹤，等待 13:30 收盤確認`);
+        return [String(item.code || ''), String(item.name || ''), String(item.keyDate || ''), isBuy ? '買進確認K' : '賣出確認K', Number(curPx || 0), Number(targetPx || 0), item.gapPct1320 != null ? Number(Number(item.gapPct1320).toFixed(2)) : '', stLabel];
+      });
+
+      if (poolKey === 'ALL') return { name: '股池1_全部候選', headers: candHeaders, rows: mapCandRows(allStocks || []) };
+      if (poolKey === 'BREAKOUT') return { name: '股池2_突破確認K', headers: candHeaders, rows: mapCandRows((allStocks || []).filter(s => s.status === 'BREAKOUT')) };
+      if (poolKey === 'CONSOLIDATE') return { name: '股池3_盤整觀察', headers: candHeaders, rows: mapCandRows((allStocks || []).filter(s => s.status === 'CONSOLIDATE')) };
+      if (poolKey === 'TRACKING') return { name: '股池4_確認K續抱損益', headers: pnlHeaders, rows: mapPnlRows(trackingStocks || []) };
+      if (poolKey === 'BREAKDOWN') return { name: '股池5_破底K平倉損益', headers: pnlHeaders, rows: mapPnlRows(breakdownPoolStocks || []) };
+      if (poolKey === 'NEXTDAY') return { name: '股池6_明日準備買入', headers: nextHeaders, rows: mapNextRows(window.nextDayPools16451?.nextDayWatch || [], false) };
+      if (poolKey === 'OBSERVE') return { name: '股池7_觀察股票池', headers: nextHeaders, rows: mapNextRows(window.nextDayPools16451?.observePool || [], true) };
+      if (poolKey === 'SIM') {
+        const simHeaders = ["股票代號", "股票名稱", "買進日", "賣出/最新日", "買進價", "賣出/現價", "張數", "投入金額", "淨損益(元)", "報酬率%", "持倉天數", "狀態/出場原因"];
+        const simRows = (lastSimTradesSnapshot || []).map(t => [
+          String(t.code || ''), String(t.name || ''), String(t.buyDate || ''), String(t.sellDate || ''),
+          Number(t.buyPrice || 0), Number(t.sellPrice || 0), Number(t.lots || 0), Math.round(Number(t.cost || 0)),
+          Math.round(Number(t.netProfit || 0)), Number(Number(t.roiPct || 0).toFixed(2)), Number(t.holdingDays || 0),
+          t.isClosed ? `已平倉 (${t.exitReason || ''})` : '續抱中'
+        ]);
+        return { name: '實戰資金模擬明細', headers: simHeaders, rows: simRows };
+      }
+      return null;
+    }
+
+    function exportExcel164(mode = 'current') {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      let sheets = [];
+      let filename = '';
+      if (mode === 'all') {
+        const keys = ['ALL', 'BREAKOUT', 'CONSOLIDATE', 'TRACKING', 'BREAKDOWN', 'NEXTDAY', 'OBSERVE'];
+        if (Array.isArray(lastSimTradesSnapshot) && lastSimTradesSnapshot.length > 0) keys.push('SIM');
+        sheets = keys.map(k => buildPoolSheet164(k)).filter(Boolean);
+        filename = `W交易系統_全部7大股池_${todayStr}.xlsx`;
+      } else {
+        const sh = buildPoolSheet164(currentFilter || 'ALL');
+        if (!sh || sh.rows.length === 0) {
+          showToast("目前此股票池沒有可匯出的資料", "warn");
+          return;
+        }
+        sheets = [sh];
+        filename = `${sh.name}_${todayStr}.xlsx`;
+      }
+      const blob = buildXlsxBlob164(sheets);
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `首日突破20MA關鍵K清單_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = filename;
       link.click();
+      setTimeout(() => { try { URL.revokeObjectURL(link.href); } catch (_) {} }, 5000);
+      showToast(`已匯出 Excel：${filename}`, "info");
     }
+
+    function exportCSV() { exportExcel164('current'); }
   </script>
   <!-- 手動平倉彈窗 (取代瀏覽器原生 prompt，支援手機與 Canvas 預覽) -->
   <div id="manualCloseModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
@@ -14013,7 +14214,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.163';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.164';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
