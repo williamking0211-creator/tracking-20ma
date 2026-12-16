@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>W交易系統 V16.4.161｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
+  <title>W交易系統 V16.4.163｜關鍵K・突破20MA實戰決策與尾盤監控儀表板</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -455,10 +455,10 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         🔄 刷新報價
       </button>
     </div>
-  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.161 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
+  <div id="layout164"><label id="layoutVerLabel164" for="layoutSelect164">V16.4.163 版面</label><select id="layoutSelect164"><option value="auto">自動偵測</option><option value="mobile">手機版</option><option value="desktop">電腦版</option></select><span id="layoutStatus164" aria-live="polite"></span></div></header>
 <section id="dev15Panel" class="devPanel420" style="display:none" aria-label="開發者遠端控制">
   <div class="dev420Top">
-    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.161</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
+    <div><div class="dev420Eyebrow">🔐 W交易系統 · 開發者設定</div><h2>開發者遠端控制 <span class="dev420Version">V16.4.163</span></h2><p>登入、策略發布、TG 通知及帳密管理，依功能分區操作。</p></div>
     <button type="button" class="dev420Close" onclick="document.getElementById('dev15Panel').style.display='none'">✕ 關閉</button>
   </div>
   <div class="dev420Grid">
@@ -3086,7 +3086,26 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
     const aiYield = (()=>{const queue=[],channel=new MessageChannel();channel.port1.onmessage=()=>queue.shift()?.();return ()=>new Promise(resolve=>{queue.push(resolve);channel.port2.postMessage(0);});})();
     let aiRunMemo16416=null;
     function beginAiMemo16416(){aiRunMemo16416={bars:new WeakMap(),sig:new WeakMap(),config:new WeakMap(),eligibility:new WeakMap(),crossovers:new WeakMap(),stocks:new Map(rawAllLoadedStocks.map(st=>[String(st.code),st])),asof:new WeakMap(),stats:{skipped:0,checks:0}};}
-    function endAiMemo16416(){aiRunMemo16416=null;}
+    function releaseAiSearchCaches164(clearAiPower = true) {
+      if (typeof rawAllLoadedStocks !== 'undefined' && Array.isArray(rawAllLoadedStocks)) {
+        for (let i = 0; i < rawAllLoadedStocks.length; i++) {
+          const st = rawAllLoadedStocks[i];
+          if (!st) continue;
+          if (st._lcMulti163) st._lcMulti163.clear();
+          st._lcCache = null;
+          st._lcCacheKey = null;
+          if (clearAiPower) {
+            if (st._aiPowerMulti16413) st._aiPowerMulti16413.clear();
+            st._aiPowerPlanCache = null;
+            st._aiPowerPlanSig = null;
+          }
+        }
+      }
+      if (clearAiPower && typeof _aiMarketPriorCache164136 !== 'undefined') {
+        _aiMarketPriorCache164136 = { key: '', byDate: new Map() };
+      }
+    }
+    function endAiMemo16416(){aiRunMemo16416=null;releaseAiSearchCaches164(true);}
     function canEnter16416(st,opts,key){
       const memo=aiRunMemo16416;if(!memo)return true;
       let m=memo.eligibility.get(st);if(!m){m=new Map();memo.eligibility.set(st,m);}
@@ -6064,7 +6083,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
     async function preStore1642(write){const db=await preDb1642();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('cache',write?'readwrite':'readonly'),os=tx.objectStore('cache');let value;const req=write?os.put({entryVolumeVersion:1,savedDay:lineV14Day(),entries:[...preCache1642],cfg:preCfg1642,shown:preShown1642},'snapshot'):os.get('snapshot');req.onsuccess=()=>value=req.result;tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}}
     async function preRestore1642(){try{const v=await preStore1642(false);if(v){preCache1642=new Map(v.entries||[]);if(saved151Exists()){preCfg1642=v.cfg||preCfg1642;for(const [id,k] of [['preMode1642','mode'],['preBasis1642','basis'],['preLo1642','lo'],['preHi1642','hi'],['priceLo48','priceLo'],['priceHi48','priceHi']])preId1642(id).value=preCfg1642[k]??'';}preShown1642=null;capitalFrozen1644=false;window._preShownDay16460=v.savedDay||'';if(rawAllLoadedStocks.length){runPortfolioCapitalSimulation();}preId1642('preStatus1642').textContent='已讀取增量快取：'+preCache1642.size+' 個股票／策略資料；按套用檢查最新行情。';}}catch(e){console.warn(e);}}
     function preSeed1642(rows,pool){for(const r of rows){const k=r.strategyKey,cfg=_aiCapitalBestParamsMap[k],sc=_aiCapitalBestStep1Map[k];if(!cfg||!sc||!Array.isArray(r.cachedEvents))continue;const by=new Map();for(const ev of r.cachedEvents){const id=String(ev.code);if(!by.has(id))by.set(id,[]);by.get(id).push(ev);}for(const st of pool)preCache1642.set(preKey1642(k,cfg,sc,st),by.get(String(st.code))||[]);}}
-    async function applyPre1642(){if(capitalAiBusy||fullAiBusy||preRun1642)return showToast('請等待目前 AI 運算完成','info');if(!rawAllLoadedStocks.length)return showToast('請先同步行情','info');let cfg;try{cfg=readPre1642();}catch(e){return showToast(e.message,'error');}const old=preCfg1642;const oldVolume415=volume164;preCfg1642=cfg;volume164={...volume164,mode:'all'};preStarted1642=Date.now();preReport1642(0,'檢查快取及成交量');if(!_lastAiCapitalResultsCache?.length||!dev15Keys.every(k=>_aiCapitalBestParamsMap[k]&&_aiCapitalBestStep1Map[k])){preId1642('preApply1642').disabled=true;preReport1642(0,'尚無完整快取，執行 AI 尋優；請查看 AI 尋優進度');try{await runAiCapitalStrategyOptimizer(true);}finally{preId1642('preApply1642').disabled=false;}return;}
+    async function applyPre1642(){if(capitalAiBusy||fullAiBusy||preRun1642)return showToast('請等待目前 AI 運算完成','info');if(!rawAllLoadedStocks.length)return showToast('請先同步行情','info');if(window._mobileCompactBars164&&typeof window.startBackendAiCapital164==='function'){if(confirm('📱 手機版為確保連線穩定僅載入近 120 日行情，若直接在手機重算只會算近半年（收益會比電腦 2020 年起算少很多）。\n\n要改交由「電腦後端背景尋優」以完整 2020 年歷史資料計算（結果與電腦完全一致）嗎？')){void window.startBackendAiCapital164();}return;}let cfg;try{cfg=readPre1642();}catch(e){return showToast(e.message,'error');}const old=preCfg1642;const oldVolume415=volume164;preCfg1642=cfg;volume164={...volume164,mode:'all'};preStarted1642=Date.now();preReport1642(0,'檢查快取及成交量');if(!_lastAiCapitalResultsCache?.length||!dev15Keys.every(k=>_aiCapitalBestParamsMap[k]&&_aiCapitalBestStep1Map[k])){preId1642('preApply1642').disabled=true;preReport1642(0,'尚無完整快取，執行 AI 尋優；請查看 AI 尋優進度');try{await runAiCapitalStrategyOptimizer(true);}finally{preId1642('preApply1642').disabled=false;}return;}
       capitalAiBusy=true;_aiCapitalLifecycleCache=new Map();preRun1642=true;preCancel1642=false;preId1642('preApply1642').disabled=true;preId1642('preCancel1642').disabled=false;
       try{const curPriority=document.getElementById('simPrioritySelect')?.value||'HIGH_PRICE';const curPanelOpts164=getCurrentFilterOptions();const curPanelSc164={reqMaUp:!!curPanelOpts164.requireMa20Up,reqRed:!!curPanelOpts164.requireSolidRedK,minG:curPanelOpts164.minGain,maxG:curPanelOpts164.maxGain,minV:curPanelOpts164.validVolThreshold};const startDate164=document.getElementById('simStartDateInput')?.value||'2000-01-01';const endDate164=capitalEndDate();const sectorMode164=getSelectedSimSectors();const pool=prePool1642(cfg), jobs=[], rows=[];let hits=0,done=0;for(const r of _lastAiCapitalResultsCache){const k=r.strategyKey;const isCurStrat=(k===currentExitStrategy);const pc=isCurStrat?{...getExitStrategyConfig(k),priorityMode:curPriority}:{..._aiCapitalBestParamsMap[k],priorityMode:curPriority};const sc=isCurStrat?{...(k==='AI_POWER_90D'?{independent:true}:{}),...curPanelSc164,exitPatch:pc,exitTag:buildExitParamTag(k,pc)}:_aiCapitalBestStep1Map[k];const items=[];_aiCapitalBestParamsMap[k]=pc;_aiCapitalBestStep1Map[k]=sc;for(const st of pool){const key=preKey1642(k,pc,sc,st);items.push({st,key});if(preCache1642.has(key))hits++;}jobs.push({r,k,pc,sc,items,isCurStrat});}const total=pool.length*jobs.length,missing=total-hits;
       const prevLiveRows164=_lastAiCapitalResultsCache,prevManualSnap164=manualCapitalSnapshot;const livePreRows164=jobs.map((j,idx)=>({...j.r,strategyKey:j.k,_pendingLive:true,_runningLive:idx===0,tradeCount:0,totalNetProfit:0,totalRoiPct:0,finalEquity:0,winRate:0,bestTag:'重算中…'}));
@@ -7196,6 +7215,7 @@ html.mobile164 table.rwdCards164 thead tr.poolFilterRow164138 input{width:100%;f
         results.push(doneRow164);
         liveResults164[defIdx] = { ...doneRow164, _pendingLive: false, _runningLive: false };
         pushLiveCapitalCards164(true);
+        releaseAiSearchCaches164(d.key === 'AI_POWER_90D');
         if (progressEl) progressEl.textContent = `AI 尋優中：已完成 ${defIdx + 1}/7 個策略`;
         await new Promise(resolve => setTimeout(resolve, 0));
       }
@@ -7515,7 +7535,7 @@ setInterval(()=>{if(dev15Token)void monitorStatus164();},15000);
 setInterval(async()=>{if(dev15Monitor&&!lineV14Busy){await dev15Pull(false);await lineProcessV14();}},15000);
 
     let lineV14Snapshot=null, lineV14Busy=false;
-    window.wOfficialMonitorVersion='16.4.161';
+    window.wOfficialMonitorVersion='16.4.163';
     window.wBackendAiCapital164=async function(payload){
       apiUrl='http://127.0.0.1:3000/stocks';
       if(!Array.isArray(rawAllLoadedStocks)||!rawAllLoadedStocks.length){
@@ -8522,7 +8542,7 @@ function lineTradeAmount161(t,close=false){
         const res = _evaluateStockTrackingLifecycleCore(stock, filterOpts, cfg, null);
         stock._lcCacheKey = lcKey;
         stock._lcCache = res;
-        stock._lcMulti163.set(lcKey,res);const _isMobCap164=typeof _isTouchDev16472==='function'&&_isTouchDev16472();const _lcMax164=aiRunMemo16416?(_isMobCap164?64:1024):(_isMobCap164?32:96);if(stock._lcMulti163.size>_lcMax164)stock._lcMulti163.delete(stock._lcMulti163.keys().next().value);
+        stock._lcMulti163.set(lcKey,res);const _isMobCap164=typeof _isTouchDev16472==='function'&&_isTouchDev16472();const _lcMax164=aiRunMemo16416?(_isMobCap164?32:96):(_isMobCap164?24:64);if(stock._lcMulti163.size>_lcMax164)stock._lcMulti163.delete(stock._lcMulti163.keys().next().value);
         return res;
       }
       return _evaluateStockTrackingLifecycleCore(stock, filterOpts, cfg, overrideBars);
@@ -10722,7 +10742,7 @@ window.addEventListener('DOMContentLoaded',()=>{updateManualToolbar161();void lo
         lastBar: lastB
       } : null;
 
-      stock._aiPowerPlanSig = sig; stock._aiPowerPlanCache = bestPlan; stock._aiPowerMulti16413.set(sig,bestPlan); if(stock._aiPowerMulti16413.size>12)stock._aiPowerMulti16413.delete(stock._aiPowerMulti16413.keys().next().value);
+      stock._aiPowerPlanSig = sig; stock._aiPowerPlanCache = bestPlan; stock._aiPowerMulti16413.set(sig,bestPlan); const _aipMax164=aiRunMemo16416?2:12;if(stock._aiPowerMulti16413.size>_aipMax164)stock._aiPowerMulti16413.delete(stock._aiPowerMulti16413.keys().next().value);
       return bestPlan;
     }
 
@@ -13993,7 +14013,7 @@ window.resolveBuyTime16454 = function(t) {
 };
 </script>
 <script id="verSync16467">
-(()=>{const v='V16.4.161';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
+(()=>{const v='V16.4.163';window.W_UI_VERSION=v;const lb=document.getElementById('layoutVerLabel164')||document.querySelector('label[for="layoutSelect164"]');if(lb)lb.textContent=v+' 版面';document.querySelectorAll('.dev420Version').forEach(el=>{el.textContent=v;});})();
 </script>
 <!-- === [MODULE: BACKEND_AI_CLIENT] === -->
 <script id="backendAiClient16480">
